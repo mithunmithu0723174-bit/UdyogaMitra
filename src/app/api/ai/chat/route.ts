@@ -1,0 +1,48 @@
+import { NextResponse } from 'next/server';
+import { getServerSessionContext } from '@/lib/auth/session';
+import { searchJobs } from '@/lib/data/jobs-repository';
+import { generateAssistantReply } from '@/lib/ai/assistant';
+import { aiChatRequestSchema } from '@/lib/security/validation';
+import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
+
+export async function POST(request: Request) {
+  try {
+    const clientIp = getClientIdentifier(request);
+    const rl = await checkRateLimit({ key: `ai-chat:${clientIp}`, limit: 40, windowSeconds: 300 });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many chat messages. Please wait a moment.' },
+        { status: 429 }
+      );
+    }
+
+    const body = await request.json();
+    const parsed = aiChatRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Please enter a valid question.' },
+        { status: 400 }
+      );
+    }
+
+    const session = await getServerSessionContext();
+    const { jobs } = await searchJobs(
+      { includeDemo: true },
+      { exposeContact: session.authenticated }
+    );
+
+    const response = await generateAssistantReply({
+      message: parsed.data.message,
+      language: parsed.data.language,
+      userRole: session.profile?.role ?? 'guest',
+      userName: session.profile?.full_name ?? null,
+      history: parsed.data.history,
+      liveJobs: jobs,
+    });
+
+    return NextResponse.json(response);
+  } catch (err) {
+    console.error('POST /api/ai/chat error:', err);
+    return NextResponse.json({ error: 'Assistant temporarily unavailable.' }, { status: 500 });
+  }
+}

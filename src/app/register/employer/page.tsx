@@ -1,0 +1,240 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Briefcase } from 'lucide-react';
+import { Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { SEED_CATEGORIES } from '@/lib/data/seed-taxonomy';
+
+export default function EmployerRegisterPage() {
+  const { language } = useLanguage();
+  const router = useRouter();
+  const supabase = getSupabaseBrowserClient();
+
+  const [form, setForm] = useState({
+    businessName: '',
+    ownerName: '',
+    mobileNumber: '',
+    email: '',
+    businessCategory: 'Construction',
+    businessLocation: 'Bengaluru, Karnataka',
+    businessAddress: '',
+    district: 'Bengaluru Urban',
+    state: 'Karnataka',
+    password: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccess(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          role: 'employer',
+          fullName: form.ownerName,
+          ownerName: form.ownerName,
+          businessName: form.businessName,
+          mobileNumber: form.mobileNumber,
+          email: form.email,
+          businessCategory: form.businessCategory,
+          businessLocation: form.businessLocation,
+          businessAddress: form.businessAddress,
+          district: form.district,
+          state: form.state,
+          password: form.password,
+          preferredLanguage: language,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Registration failed.');
+        setLoading(false);
+        return;
+      }
+
+      if (supabase && data.loginEmail && !data.requiresEmailConfirmation) {
+        await supabase.auth.signInWithPassword({
+          email: data.loginEmail,
+          password: form.password,
+        });
+        router.push('/employer');
+        router.refresh();
+        return;
+      }
+
+      setSuccess(
+        data.requiresEmailConfirmation
+          ? 'Employer account created! Please verify your email link and then sign in.'
+          : 'Employer account created! Sign in to post jobs and upload verification documents.'
+      );
+    } catch {
+      setError('Network error during registration.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      {!supabase && (
+        <div className="mb-6">
+          <SetupRequiredBanner />
+        </div>
+      )}
+
+      <Card className="p-6 sm:p-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-[#0F3D7A]">
+            <Briefcase className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Employer Registration</h1>
+            <p className="text-sm text-slate-600">
+              Register your business, shop, farm, factory, or contracting firm.
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-sm font-bold text-slate-700">
+                Business / Employer Name *
+              </label>
+              <input
+                required
+                type="text"
+                value={form.businessName}
+                onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                placeholder="e.g. Sri Lakshmi Builders"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-slate-700">Owner / Contact Name *</label>
+              <input
+                required
+                type="text"
+                value={form.ownerName}
+                onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
+                placeholder="e.g. Mahesh Shetty"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-sm font-bold text-slate-700">Mobile Number *</label>
+              <input
+                required
+                type="tel"
+                value={form.mobileNumber}
+                onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
+                placeholder="10-digit mobile number"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-slate-700">Email *</label>
+              <input
+                required
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="owner@business.in"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-sm font-bold text-slate-700">Business Category *</label>
+              <select
+                value={form.businessCategory}
+                onChange={(e) => setForm({ ...form, businessCategory: e.target.value })}
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+              >
+                {SEED_CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.name_en}>
+                    {c.name_en}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-slate-700">Business Location *</label>
+              <input
+                required
+                type="text"
+                value={form.businessLocation}
+                onChange={(e) => setForm({ ...form, businessLocation: e.target.value })}
+                placeholder="City / Town, State"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-700">Full Business Address *</label>
+            <input
+              required
+              type="text"
+              value={form.businessAddress}
+              onChange={(e) => setForm({ ...form, businessAddress: e.target.value })}
+              placeholder="Shop/Site No., Street, Landmark, PIN Code"
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-700">Password *</label>
+            <input
+              required
+              minLength={8}
+              type="password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder="Minimum 8 characters"
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+            />
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-800">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
+              {success}
+            </div>
+          )}
+
+          <PrimaryButton type="submit" disabled={loading || !supabase} className="w-full">
+            {loading ? 'Creating Employer Account...' : 'Create Employer Account'}
+          </PrimaryButton>
+        </form>
+
+        <p className="mt-5 text-center text-sm text-slate-600">
+          Looking for work instead?{' '}
+          <Link href="/register/worker" className="font-bold text-[#15803D] hover:underline">
+            Worker Registration
+          </Link>
+        </p>
+      </Card>
+    </div>
+  );
+}

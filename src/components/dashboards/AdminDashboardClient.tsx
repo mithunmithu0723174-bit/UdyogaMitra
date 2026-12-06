@@ -1,0 +1,669 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Activity,
+  BarChart3,
+  Briefcase,
+  CheckCircle2,
+  Download,
+  FileWarning,
+  Megaphone,
+  Shield,
+  Tags,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import { AccentButton, Badge, Card, PrimaryButton, SecondaryButton } from '@/components/ui/Primitives';
+
+type AdminTab =
+  | 'analytics'
+  | 'users'
+  | 'verifications'
+  | 'reports'
+  | 'taxonomy'
+  | 'audit';
+
+interface AdminOverviewData {
+  metrics: {
+    totalWorkers: number;
+    totalEmployers: number;
+    activeJobs: number;
+    filledJobs: number;
+    totalApplications: number;
+    successfulMatches: number;
+    pendingVerifications: number;
+    openReports: number;
+  };
+  analytics: {
+    popularCategories: Array<{ name: string; count: number }>;
+    locationActivity: Array<{ district: string; count: number }>;
+    demandedSkills: Array<{ skill: string; count: number }>;
+  };
+  users: Array<{
+    id: string;
+    role: string;
+    full_name: string;
+    mobile_number: string | null;
+    email: string | null;
+    is_active: boolean;
+    is_suspended: boolean;
+    created_at: string;
+  }>;
+  jobs: Array<{
+    id: string;
+    title: string;
+    district: string;
+    status: string;
+    is_demo: boolean;
+    employer_profiles?: { business_name?: string } | null;
+  }>;
+  verifications: Array<{
+    id: string;
+    document_type: string;
+    document_number_masked: string;
+    status: string;
+    submitted_at: string;
+    employer_profiles?: { business_name?: string; owner_name?: string } | null;
+  }>;
+  reports: Array<{
+    id: string;
+    target_type: string;
+    target_id: string;
+    reason: string;
+    description: string;
+    status: string;
+    created_at: string;
+  }>;
+  auditLogs: Array<{
+    id: string;
+    actor_role: string | null;
+    action: string;
+    entity_type: string;
+    entity_id: string | null;
+    created_at: string;
+  }>;
+  announcement: { enabled?: boolean; title?: string; message?: string; level?: string } | null;
+}
+
+export function AdminDashboardClient() {
+  const [tab, setTab] = useState<AdminTab>('analytics');
+  const [data, setData] = useState<AdminOverviewData | null>(null);
+  const [banner, setBanner] = useState<string | null>(null);
+
+  const [catForm, setCatForm] = useState({
+    type: 'category' as 'category' | 'skill',
+    nameEn: '',
+    nameKn: '',
+    nameHi: '',
+  });
+
+  const [announcementForm, setAnnouncementForm] = useState({
+    title: 'UdyogaMitra Platform Notice',
+    message: '',
+    enabled: true,
+    broadcastToUsers: false,
+  });
+
+  const loadOverview = useCallback(async () => {
+    const res = await fetch('/api/admin/overview');
+    if (res.ok) {
+      const json = (await res.json()) as AdminOverviewData;
+      setData(json);
+      if (json.announcement) {
+        setAnnouncementForm((prev) => ({
+          ...prev,
+          title: json.announcement?.title ?? prev.title,
+          message: json.announcement?.message ?? '',
+          enabled: json.announcement?.enabled ?? true,
+        }));
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/overview')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: AdminOverviewData | null) => {
+        if (!active || !json) return;
+        setData(json);
+        if (json.announcement) {
+          setAnnouncementForm((prev) => ({
+            ...prev,
+            title: json.announcement?.title ?? prev.title,
+            message: json.announcement?.message ?? '',
+            enabled: json.announcement?.enabled ?? true,
+          }));
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSuspendUser = async (userId: string, suspend: boolean) => {
+    const res = await fetch(`/api/admin/users/${userId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        isSuspended: suspend,
+        reason: suspend ? 'Suspended by admin review' : 'Account reinstated',
+      }),
+    });
+    if (res.ok) {
+      setBanner(suspend ? 'User suspended.' : 'User activated.');
+      void loadOverview();
+    }
+  };
+
+  const handleVerifyDecision = async (verId: string, decision: 'approved' | 'rejected') => {
+    const res = await fetch(`/api/admin/verifications/${verId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision }),
+    });
+    if (res.ok) {
+      setBanner(`Employer verification ${decision}.`);
+      void loadOverview();
+    }
+  };
+
+  const handleReportDecision = async (
+    reportId: string,
+    status: 'resolved' | 'dismissed',
+    removeTargetJob = false
+  ) => {
+    const res = await fetch(`/api/admin/reports/${reportId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, removeTargetJob }),
+    });
+    if (res.ok) {
+      setBanner(`Report marked ${status}.`);
+      void loadOverview();
+    }
+  };
+
+  const handleRemoveJob = async (jobId: string) => {
+    const res = await fetch(`/api/jobs/${jobId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'removed' }),
+    });
+    if (res.ok) {
+      setBanner('Fraudulent/suspicious job listing removed.');
+      void loadOverview();
+    }
+  };
+
+  const handleCreateTaxonomy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(catForm),
+    });
+    if (res.ok) {
+      setBanner(`Added ${catForm.type}: ${catForm.nameEn}`);
+      setCatForm({ ...catForm, nameEn: '', nameKn: '', nameHi: '' });
+      void loadOverview();
+    }
+  };
+
+  const handleUpdateAnnouncement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/announcements', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(announcementForm),
+    });
+    if (res.ok) {
+      setBanner('Platform announcement saved!');
+      void loadOverview();
+    }
+  };
+
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 text-center text-sm font-semibold text-slate-500">
+        Loading Administrator Control Center...
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <Badge variant="blue">
+            <Shield className="h-3.5 w-3.5" /> Authorized Administrator Panel
+          </Badge>
+          <h1 className="mt-2 text-3xl font-extrabold text-slate-900">
+            UdyogaMitra Admin Control Center
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {(['jobs', 'applications', 'users', 'audit_logs'] as const).map((exportType) => (
+            <a
+              key={exportType}
+              href={`/api/admin/export?type=${exportType}`}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <Download className="h-3.5 w-3.5 text-[#0F3D7A]" />
+              Export {exportType.replace('_', ' ')} CSV
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {banner && (
+        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
+          {banner}
+        </div>
+      )}
+
+      {/* Metrics Grid */}
+      <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        {[
+          { label: 'Total Workers', value: data.metrics.totalWorkers, tone: 'text-[#0F3D7A]' },
+          { label: 'Total Employers', value: data.metrics.totalEmployers, tone: 'text-[#0F3D7A]' },
+          { label: 'Live Active Jobs', value: data.metrics.activeJobs, tone: 'text-[#15803D]' },
+          { label: 'Total Applications', value: data.metrics.totalApplications, tone: 'text-slate-900' },
+          { label: 'Successful Matches', value: data.metrics.successfulMatches, tone: 'text-[#15803D]' },
+          { label: 'Jobs Filled', value: data.metrics.filledJobs, tone: 'text-slate-900' },
+          { label: 'Pending Verifications', value: data.metrics.pendingVerifications, tone: 'text-amber-700' },
+          { label: 'Open Safety Reports', value: data.metrics.openReports, tone: 'text-rose-700' },
+        ].map((m) => (
+          <Card key={m.label} className="p-4">
+            <p className="text-xs font-bold uppercase text-slate-500">{m.label}</p>
+            <p className={`mt-1 text-3xl font-extrabold ${m.tone}`}>{m.value}</p>
+          </Card>
+        ))}
+      </div>
+
+      {/* Tabs */}
+      <div className="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        {[
+          { id: 'analytics', label: 'Analytics & Charts', icon: BarChart3 },
+          { id: 'users', label: `Users & Jobs (${data.users.length})`, icon: Users },
+          { id: 'verifications', label: `Verifications (${data.metrics.pendingVerifications})`, icon: CheckCircle2 },
+          { id: 'reports', label: `Reports (${data.metrics.openReports})`, icon: FileWarning },
+          { id: 'taxonomy', label: 'Categories & Announcements', icon: Tags },
+          { id: 'audit', label: 'Audit Logs', icon: Activity },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id as AdminTab)}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
+              tab === item.id
+                ? 'bg-[#0F3D7A] text-white'
+                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <item.icon className="h-4 w-4" />
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6">
+        {tab === 'analytics' && (
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Card className="p-5">
+              <h3 className="text-base font-extrabold text-slate-900">Popular Job Categories</h3>
+              <div className="mt-4 space-y-3">
+                {data.analytics.popularCategories.length === 0 ? (
+                  <p className="text-xs text-slate-500">No live jobs recorded yet.</p>
+                ) : (
+                  data.analytics.popularCategories.map((c) => {
+                    const max = Math.max(1, data.analytics.popularCategories[0]?.count ?? 1);
+                    return (
+                      <div key={c.name}>
+                        <div className="flex justify-between text-xs font-semibold">
+                          <span>{c.name}</span>
+                          <span>{c.count}</span>
+                        </div>
+                        <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-[#0F3D7A]"
+                            style={{ width: `${Math.round((c.count / max) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </Card>
+
+            <Card className="p-5">
+              <h3 className="text-base font-extrabold text-slate-900">Location-Wise Activity</h3>
+              <div className="mt-4 space-y-3">
+                {data.analytics.locationActivity.length === 0 ? (
+                  <p className="text-xs text-slate-500">No location activity yet.</p>
+                ) : (
+                  data.analytics.locationActivity.map((loc) => {
+                    const max = Math.max(1, data.analytics.locationActivity[0]?.count ?? 1);
+                    return (
+                      <div key={loc.district}>
+                        <div className="flex justify-between text-xs font-semibold">
+                          <span>{loc.district}</span>
+                          <span>{loc.count} jobs</span>
+                        </div>
+                        <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-[#15803D]"
+                            style={{ width: `${Math.round((loc.count / max) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </Card>
+
+            <Card className="p-5">
+              <h3 className="text-base font-extrabold text-slate-900">Most Demanded Skills</h3>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {data.analytics.demandedSkills.length === 0 ? (
+                  <p className="text-xs text-slate-500">No skill demand recorded yet.</p>
+                ) : (
+                  data.analytics.demandedSkills.map((sk) => (
+                    <Badge key={sk.skill} variant="blue">
+                      {sk.skill} ({sk.count})
+                    </Badge>
+                  ))
+                )}
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'users' && (
+          <div className="grid gap-8 lg:grid-cols-2">
+            <Card className="p-5">
+              <h2 className="text-lg font-extrabold text-slate-900">User Accounts</h2>
+              <div className="mt-4 space-y-3">
+                {data.users.map((u) => (
+                  <div
+                    key={u.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        {u.full_name}{' '}
+                        <Badge variant="neutral">{u.role.toUpperCase()}</Badge>
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {u.mobile_number || u.email} •{' '}
+                        {u.is_suspended ? 'SUSPENDED' : 'Active'}
+                      </p>
+                    </div>
+                    {u.role !== 'admin' && (
+                      <SecondaryButton
+                        type="button"
+                        onClick={() => void handleSuspendUser(u.id, !u.is_suspended)}
+                      >
+                        {u.is_suspended ? 'Activate' : 'Suspend'}
+                      </SecondaryButton>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card className="p-5">
+              <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
+                <Briefcase className="h-5 w-5 text-[#0F3D7A]" /> Job Moderation
+              </h2>
+              <div className="mt-4 space-y-3">
+                {data.jobs.map((j) => (
+                  <div
+                    key={j.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">{j.title}</p>
+                      <p className="text-xs text-slate-500">
+                        {j.employer_profiles?.business_name} • {j.district} • Status: {j.status}
+                        {j.is_demo ? ' (DEMO)' : ''}
+                      </p>
+                    </div>
+                    {j.status !== 'removed' && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRemoveJob(j.id)}
+                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Remove
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'verifications' && (
+          <div className="space-y-4">
+            {data.verifications.map((v) => (
+              <Card key={v.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
+                <div>
+                  <Badge
+                    variant={
+                      v.status === 'approved'
+                        ? 'green'
+                        : v.status === 'rejected'
+                        ? 'red'
+                        : 'amber'
+                    }
+                  >
+                    {v.status.toUpperCase()}
+                  </Badge>
+                  <h3 className="mt-2 text-base font-bold text-slate-900">
+                    {v.employer_profiles?.business_name ?? 'Employer'} —{' '}
+                    {v.document_type.replace('_', ' ').toUpperCase()} ({v.document_number_masked})
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Submitted {new Date(v.submitted_at).toLocaleString('en-IN')}
+                  </p>
+                </div>
+                {v.status === 'pending' && (
+                  <div className="flex gap-2">
+                    <AccentButton
+                      type="button"
+                      onClick={() => void handleVerifyDecision(v.id, 'approved')}
+                    >
+                      Approve & Grant Badge
+                    </AccentButton>
+                    <button
+                      type="button"
+                      onClick={() => void handleVerifyDecision(v.id, 'rejected')}
+                      className="min-h-11 rounded-xl border border-rose-200 px-4 text-xs font-bold text-rose-700 hover:bg-rose-50"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {tab === 'reports' && (
+          <div className="space-y-4">
+            {data.reports.length === 0 ? (
+              <Card className="p-8 text-center text-sm text-slate-600">No reports filed.</Card>
+            ) : (
+              data.reports.map((r) => (
+                <Card key={r.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
+                  <div>
+                    <Badge variant={r.status === 'resolved' ? 'green' : 'red'}>
+                      {r.status.toUpperCase()} • {r.target_type.toUpperCase()}
+                    </Badge>
+                    <h3 className="mt-2 text-base font-bold text-slate-900">
+                      Reason: {r.reason.replace('_', ' ')}
+                    </h3>
+                    <p className="text-sm text-slate-600">{r.description}</p>
+                  </div>
+                  {r.status !== 'resolved' && r.status !== 'dismissed' && (
+                    <div className="flex flex-wrap gap-2">
+                      {r.target_type === 'job' && (
+                        <button
+                          type="button"
+                          onClick={() => void handleReportDecision(r.id, 'resolved', true)}
+                          className="min-h-10 rounded-xl bg-rose-700 px-4 text-xs font-bold text-white hover:bg-rose-800"
+                        >
+                          Remove Job & Resolve
+                        </button>
+                      )}
+                      <AccentButton
+                        type="button"
+                        onClick={() => void handleReportDecision(r.id, 'resolved', false)}
+                      >
+                        Resolve
+                      </AccentButton>
+                      <SecondaryButton
+                        type="button"
+                        onClick={() => void handleReportDecision(r.id, 'dismissed', false)}
+                      >
+                        Dismiss
+                      </SecondaryButton>
+                    </div>
+                  )}
+                </Card>
+              ))
+            )}
+          </div>
+        )}
+
+        {tab === 'taxonomy' && (
+          <div className="grid gap-8 lg:grid-cols-2">
+            <Card className="p-6">
+              <h2 className="text-lg font-extrabold text-slate-900">
+                Add Job Category or Trade Skill
+              </h2>
+              <form onSubmit={handleCreateTaxonomy} className="mt-4 space-y-3">
+                <select
+                  value={catForm.type}
+                  onChange={(e) =>
+                    setCatForm({ ...catForm, type: e.target.value as 'category' | 'skill' })
+                  }
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                >
+                  <option value="category">Job Category</option>
+                  <option value="skill">Trade Skill</option>
+                </select>
+                <input
+                  required
+                  type="text"
+                  value={catForm.nameEn}
+                  onChange={(e) => setCatForm({ ...catForm, nameEn: e.target.value })}
+                  placeholder="English Name (e.g. Solar Helper)"
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+                <input
+                  type="text"
+                  value={catForm.nameKn}
+                  onChange={(e) => setCatForm({ ...catForm, nameKn: e.target.value })}
+                  placeholder="Kannada Label (ಕನ್ನಡ)"
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+                <input
+                  type="text"
+                  value={catForm.nameHi}
+                  onChange={(e) => setCatForm({ ...catForm, nameHi: e.target.value })}
+                  placeholder="Hindi Label (हिन्दी)"
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+                <PrimaryButton type="submit" className="w-full">
+                  Add to Platform Taxonomy
+                </PrimaryButton>
+              </form>
+            </Card>
+
+            <Card className="p-6">
+              <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
+                <Megaphone className="h-5 w-5 text-[#15803D]" /> Platform Announcements
+              </h2>
+              <form onSubmit={handleUpdateAnnouncement} className="mt-4 space-y-3">
+                <input
+                  required
+                  type="text"
+                  value={announcementForm.title}
+                  onChange={(e) =>
+                    setAnnouncementForm({ ...announcementForm, title: e.target.value })
+                  }
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                />
+                <textarea
+                  required
+                  rows={3}
+                  value={announcementForm.message}
+                  onChange={(e) =>
+                    setAnnouncementForm({ ...announcementForm, message: e.target.value })
+                  }
+                  placeholder="Announcement message for workers & employers..."
+                  className="w-full rounded-xl border border-slate-300 p-3 text-sm"
+                />
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={announcementForm.broadcastToUsers}
+                    onChange={(e) =>
+                      setAnnouncementForm({
+                        ...announcementForm,
+                        broadcastToUsers: e.target.checked,
+                      })
+                    }
+                  />
+                  Also send as an in-app notification to all active users
+                </label>
+                <AccentButton type="submit" className="w-full">
+                  Save & Publish Announcement
+                </AccentButton>
+              </form>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'audit' && (
+          <Card className="overflow-x-auto p-5">
+            <h2 className="mb-4 text-lg font-extrabold text-slate-900">Security & Admin Audit Logs</h2>
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2 pr-4">Timestamp</th>
+                  <th className="py-2 pr-4">Role</th>
+                  <th className="py-2 pr-4">Action</th>
+                  <th className="py-2 pr-4">Entity</th>
+                  <th className="py-2">Entity ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.auditLogs.map((log) => (
+                  <tr key={log.id} className="border-b border-slate-100">
+                    <td className="py-2.5 pr-4 text-slate-600">
+                      {new Date(log.created_at).toLocaleString('en-IN')}
+                    </td>
+                    <td className="py-2.5 pr-4 font-bold">{log.actor_role ?? 'system'}</td>
+                    <td className="py-2.5 pr-4 font-semibold text-[#0F3D7A]">{log.action}</td>
+                    <td className="py-2.5 pr-4">{log.entity_type}</td>
+                    <td className="py-2.5 font-mono text-[11px] text-slate-500">
+                      {log.entity_id ?? '-'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}

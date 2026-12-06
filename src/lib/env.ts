@@ -1,0 +1,88 @@
+export interface SetupDiagnostics {
+  supabaseConfigured: boolean;
+  serviceRoleConfigured: boolean;
+  aiConfigured: boolean;
+  aiMode: 'vercel_ai_gateway' | 'gemini_direct' | 'openai_direct' | 'rule_based_fallback';
+  mapsMode: 'google_maps' | 'openstreetmap';
+  smsConfigured: boolean;
+  rateLimitMode: 'upstash_redis' | 'memory_fallback';
+  missingEnvKeys: string[];
+}
+
+export function isSupabaseConfigured(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  return Boolean(url && anon && url.startsWith('https://'));
+}
+
+export function hasServiceRoleKey(): boolean {
+  return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
+}
+
+export function getAiProviderStatus(): {
+  configured: boolean;
+  mode: SetupDiagnostics['aiMode'];
+  modelId: string;
+} {
+  const modelId = process.env.AI_GATEWAY_MODEL?.trim() || 'google/gemini-2.5-flash';
+  if (process.env.AI_GATEWAY_API_KEY?.trim() || process.env.VERCEL_OIDC_TOKEN?.trim()) {
+    return { configured: true, mode: 'vercel_ai_gateway', modelId };
+  }
+  if (process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
+    return { configured: true, mode: 'gemini_direct', modelId: 'gemini-2.5-flash' };
+  }
+  if (process.env.OPENAI_API_KEY?.trim()) {
+    return { configured: true, mode: 'openai_direct', modelId: 'gpt-4o-mini' };
+  }
+  return { configured: false, mode: 'rule_based_fallback', modelId: 'deterministic-hybrid-v1' };
+}
+
+export function getMapsConfig(): {
+  mode: 'google_maps' | 'openstreetmap';
+  googleMapsConfigured: boolean;
+} {
+  const hasGoogle = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim());
+  return {
+    mode: hasGoogle ? 'google_maps' : 'openstreetmap',
+    googleMapsConfigured: hasGoogle,
+  };
+}
+
+export function hasTwilioConfig(): boolean {
+  return Boolean(
+    process.env.TWILIO_ACCOUNT_SID?.trim() &&
+      process.env.TWILIO_AUTH_TOKEN?.trim() &&
+      process.env.TWILIO_FROM_NUMBER?.trim()
+  );
+}
+
+export function getSetupDiagnostics(): SetupDiagnostics {
+  const missingEnvKeys: string[] = [];
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()) {
+    missingEnvKeys.push('NEXT_PUBLIC_SUPABASE_URL');
+  }
+  if (!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) {
+    missingEnvKeys.push('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+  }
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+    missingEnvKeys.push('SUPABASE_SERVICE_ROLE_KEY');
+  }
+
+  const ai = getAiProviderStatus();
+  const maps = getMapsConfig();
+  const hasRedis = Boolean(
+    process.env.UPSTASH_REDIS_REST_URL?.trim() &&
+      process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+  );
+
+  return {
+    supabaseConfigured: isSupabaseConfigured(),
+    serviceRoleConfigured: hasServiceRoleKey(),
+    aiConfigured: ai.configured,
+    aiMode: ai.mode,
+    mapsMode: maps.mode,
+    smsConfigured: hasTwilioConfig(),
+    rateLimitMode: hasRedis ? 'upstash_redis' : 'memory_fallback',
+    missingEnvKeys,
+  };
+}

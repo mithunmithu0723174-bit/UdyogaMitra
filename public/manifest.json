@@ -1,0 +1,18 @@
+{
+  "name": "UdyogaMitra — Connecting Skills. Creating Opportunities.",
+  "short_name": "UdyogaMitra",
+  "description": "AI-powered local daily-wage job and skill matching portal for workers and employers in India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f3d7a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
