@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Activity,
@@ -35,6 +35,7 @@ import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { HorizontalBarChart, VerticalColumnChart } from '@/components/charts/AnalyticsCharts';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { DEFAULT_PLATFORM_CONFIG, type PlatformConfig } from '@/lib/security/platform-config';
+import { navigateHard } from '@/lib/utils/navigation';
 
 type AdminTab =
   | 'overview'
@@ -230,7 +231,6 @@ export function AdminDashboardClient({
   adminName?: string | null;
   initialData?: AdminOverviewData | null;
 }) {
-  const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
   const [tab, setTab] = useState<AdminTab>('overview');
   const [data, setData] = useState<AdminOverviewData | null>(initialData);
@@ -399,8 +399,7 @@ export function AdminDashboardClient({
       await supabase.auth.signOut();
     }
     await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/admin/login');
-    router.refresh();
+    navigateHard('/admin/login', '/admin/login');
   };
 
   // Filtered lists
@@ -673,14 +672,24 @@ export function AdminDashboardClient({
       )}
 
       {errorBanner && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
           <span className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4" />
+            <ShieldAlert className="h-4 w-4 shrink-0" />
             {errorBanner}
           </span>
-          <button type="button" onClick={() => setErrorBanner(null)} aria-label="Dismiss error">
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {!data && (
+              <Link
+                href="/admin/login"
+                className="rounded-lg border border-red-300 bg-white px-2.5 py-1 text-xs font-bold text-red-700 transition hover:bg-red-100"
+              >
+                Return to Admin Sign In
+              </Link>
+            )}
+            <button type="button" onClick={() => setErrorBanner(null)} aria-label="Dismiss error">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       )}
 

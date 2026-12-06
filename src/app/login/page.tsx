@@ -2,15 +2,15 @@
 
 import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { KeyRound, Smartphone } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Eye, EyeOff, KeyRound, Smartphone } from 'lucide-react';
 import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { LogoLoader } from '@/components/ui/LogoLoader';
 import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { navigateHard } from '@/lib/utils/navigation';
 
 function LoginFormInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next');
   const supabase = getSupabaseBrowserClient();
@@ -18,6 +18,7 @@ function LoginFormInner() {
   const [authTab, setAuthTab] = useState<'password' | 'otp'>('password');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resendInfo, setResendInfo] = useState<string | null>(null);
@@ -59,12 +60,10 @@ function LoginFormInner() {
         return;
       }
 
-      if (nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')) {
-        router.push(nextPath);
-      } else {
-        router.push(data.redirectTo ?? '/worker');
-      }
-      router.refresh();
+      navigateHard(
+        nextPath ?? data.redirectTo ?? '/worker',
+        data.redirectTo ?? '/worker'
+      );
     } catch {
       setError('Sign-in failed. Please try again.');
     } finally {
@@ -145,13 +144,23 @@ function LoginFormInner() {
                   Forgot Password?
                 </Link>
               </div>
-              <input
-                required
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
+              <div className="relative mt-1">
+                <input
+                  required
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 pr-10 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center text-[#526A68] hover:text-[#0D4946]"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             {error && (

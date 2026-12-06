@@ -27,6 +27,11 @@ import { PATCH as adminReportPatch } from '@/app/api/admin/reports/[id]/route';
 import { POST as adminAnnouncementPost } from '@/app/api/admin/announcements/route';
 import { GET as adminExportGet } from '@/app/api/admin/export/route';
 import AdminLoginPage from '@/app/admin/login/page';
+import ForgotPasswordPage from '@/app/forgot-password/page';
+import ResetPasswordPage from '@/app/reset-password/page';
+import { GET as authCallbackGet } from '@/app/auth/callback/route';
+import { AdminSwitchAccountButton } from '@/components/auth/AdminSwitchAccountButton';
+import { mapSupabaseOtpError } from '@/components/auth/PhoneOtpAuthCard';
 import { AdminDashboardClient } from '@/components/dashboards/AdminDashboardClient';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { HeroSlider } from '@/components/home/HeroSlider';
@@ -206,6 +211,9 @@ describe('Admin Access RBAC Security & Enterprise Frontend', () => {
     expect(loginHtml).toContain('Restricted Governance Portal');
     expect(loginHtml).toContain('admin_roles');
     expect(loginHtml).toContain('Standard Login');
+    expect(loginHtml).toContain('Show password');
+    expect(loginHtml).toContain('Reset Password');
+    expect(loginHtml).toContain('First-Time Admin Setup Guide');
 
     const dashHtml = renderToStaticMarkup(
       React.createElement(AdminDashboardClient, {
@@ -309,5 +317,39 @@ describe('Admin Access RBAC Security & Enterprise Frontend', () => {
     expect(landingHtml).toContain('Recommended Skilled Tradespeople');
     expect(landingHtml).toContain('Frequently Asked Questions');
     expect(landingHtml).toContain('120');
+  });
+
+  it('renders admin switch control, recovery pages, auth callback guard, and Twilio 572006 mapping', async () => {
+    const switchHtml = renderToStaticMarkup(React.createElement(AdminSwitchAccountButton));
+    expect(switchHtml).toContain('Sign Out &amp; Switch to Admin Account');
+
+    const forgotHtml = renderToStaticMarkup(React.createElement(ForgotPasswordPage));
+    expect(forgotHtml).toContain('Reset Password');
+    expect(forgotHtml).toContain('Send Reset Link');
+    expect(forgotHtml).toContain('Admin Portal Sign In');
+
+    const resetHtml = renderToStaticMarkup(React.createElement(ResetPasswordPage));
+    expect(resetHtml).toContain('Set New Password');
+    expect(resetHtml).toContain('Verifying recovery link...');
+
+    const missingCodeRes = await authCallbackGet(
+      new Request('http://localhost:3000/auth/callback')
+    );
+    expect(missingCodeRes.status).toBe(307);
+    expect(missingCodeRes.headers.get('location')).toBe(
+      'http://localhost:3000/login?error=auth_callback_failed'
+    );
+
+    const openRedirectRes = await authCallbackGet(
+      new Request('http://localhost:3000/auth/callback?next=//evil.com')
+    );
+    expect(openRedirectRes.status).toBe(307);
+    expect(openRedirectRes.headers.get('location')).not.toContain('evil.com');
+
+    const twilioErr = mapSupabaseOtpError(
+      'Error sending confirmation OTP to provider: Invalid template name. Trial accounts can only use predefined SMS templates. (572006)'
+    );
+    expect(twilioErr).toContain('Error 572006');
+    expect(twilioErr).toContain('predefined');
   });
 });

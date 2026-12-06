@@ -5,6 +5,7 @@ import { ShieldAlert } from 'lucide-react';
 import { getServerSessionContext, logAuditEvent } from '@/lib/auth/session';
 import { Card, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { AdminDashboardClient } from '@/components/dashboards/AdminDashboardClient';
+import { AdminSwitchAccountButton } from '@/components/auth/AdminSwitchAccountButton';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 
 async function AdminDashboardContent() {
@@ -59,12 +60,7 @@ async function AdminDashboardContent() {
             >
               Return to My Dashboard
             </Link>
-            <Link
-              href="/admin/login"
-              className="inline-flex min-h-11 items-center rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-5 py-2.5 text-sm font-bold text-[#0D4946] transition hover:border-[#138985]"
-            >
-              Admin Sign In
-            </Link>
+            <AdminSwitchAccountButton />
           </div>
         </Card>
       </div>

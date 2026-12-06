@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
@@ -19,6 +19,7 @@ import {
 import { BrandMark } from '@/components/ui/Primitives';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { navigateHard } from '@/lib/utils/navigation';
 import type { SupportedLanguage, UserRole } from '@/types/domain';
 
 export interface NavbarUserSummary {
@@ -32,7 +33,6 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
   const { language, setLanguage, t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
   const prefersReduced = useReducedMotion();
 
   const dashboardHref =
@@ -48,8 +48,7 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
       await supabase.auth.signOut().catch(() => undefined);
     }
     await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/');
-    router.refresh();
+    navigateHard('/');
   };
 
   const navItems = [

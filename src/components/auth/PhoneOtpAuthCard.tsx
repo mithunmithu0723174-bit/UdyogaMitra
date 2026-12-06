@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   AlertTriangle,
@@ -21,6 +20,7 @@ import {
   type CaptchaVerificationState,
 } from '@/components/auth/CaptchaChallenge';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { navigateHard } from '@/lib/utils/navigation';
 import {
   getOtpCountryOption,
   normalizePhoneForCountry,
@@ -53,13 +53,14 @@ interface PhoneAuthStatusState {
   probeError?: string | null;
 }
 
-function mapSupabaseOtpError(message: string): string {
+export function mapSupabaseOtpError(message: string): string {
   const lower = message.toLowerCase();
-  if (lower.includes('expired') || lower.includes('token has expired')) {
-    return 'This OTP has expired or was already used. Tap Resend OTP to receive a fresh 6-digit code.';
-  }
-  if (lower.includes('invalid') && lower.includes('otp')) {
-    return 'Incorrect 6-digit OTP entered. Please check your SMS inbox and re-enter carefully.';
+  if (
+    lower.includes('572006') ||
+    lower.includes('invalid template name') ||
+    lower.includes('predefined sms templates')
+  ) {
+    return 'Twilio Trial restriction (Error 572006): Trial accounts only permit Twilio predefined OTP/Verify templates instead of custom SMS body text. Use Twilio Verify or select a predefined template under Twilio & Supabase Dashboard → Authentication → Providers → Phone.';
   }
   if (
     lower.includes('phone') &&
@@ -69,6 +70,12 @@ function mapSupabaseOtpError(message: string): string {
   }
   if (lower.includes('twilio') || lower.includes('sms') || lower.includes('unverified')) {
     return `SMS provider error reported by Supabase Auth: ${message}`;
+  }
+  if (lower.includes('expired') || lower.includes('token has expired')) {
+    return 'This OTP has expired or was already used. Tap Resend OTP to receive a fresh 6-digit code.';
+  }
+  if (lower.includes('invalid') && (lower.includes('otp') || lower.includes('token'))) {
+    return 'Incorrect 6-digit OTP entered. Please check your SMS inbox and re-enter carefully.';
   }
   if (lower.includes('rate limit') || lower.includes('too many requests')) {
     return 'Too many OTP requests right now. Please wait a minute before trying again.';
@@ -107,7 +114,6 @@ export function PhoneOtpAuthCard({
   onSwitchToPassword?: () => void;
   submitButtonLabel?: string;
 }) {
-  const router = useRouter();
   const supabase = getSupabaseBrowserClient();
 
   const [countryIso, setCountryIso] = useState<OtpCountryIso>('IN');
@@ -449,12 +455,10 @@ export function PhoneOtpAuthCard({
           : 'Mobile OTP verified! Signing you in...'
       );
 
-      if (nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')) {
-        router.push(nextPath);
-      } else {
-        router.push(completeData.redirectTo ?? '/worker');
-      }
-      router.refresh();
+      navigateHard(
+        nextPath ?? completeData.redirectTo ?? '/worker',
+        completeData.redirectTo ?? '/worker'
+      );
     } catch {
       setError('Network error while verifying OTP. Please retry.');
     } finally {

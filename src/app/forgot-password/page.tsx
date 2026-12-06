@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
@@ -19,14 +20,32 @@ export default function ForgotPasswordPage() {
     setError(null);
     setMessage(null);
 
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail.endsWith('@udyogamitra.in') || cleanEmail.endsWith('@mobile.udyogamitra.in')) {
+      setError(
+        `Addresses on @udyogamitra.in are system/demo accounts without a public inbox, so recovery emails cannot arrive there. Update the password directly in Supabase Dashboard → Authentication → Users, or register/sign in with a real email inbox (e.g. Gmail).`
+      );
+      setLoading(false);
+      return;
+    }
+
     try {
-      const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      const { error: resetErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (resetErr) {
-        setError(resetErr.message);
+        const lower = resetErr.message.toLowerCase();
+        if (lower.includes('rate limit') || lower.includes('429')) {
+          setError(
+            'Too many reset emails sent recently. Please wait a couple of minutes before requesting another reset link.'
+          );
+        } else {
+          setError(resetErr.message);
+        }
       } else {
-        setMessage('Password reset instructions sent. Please check your email inbox.');
+        setMessage(
+          `Password reset link sent to ${cleanEmail}. Open that link in your email inbox (not an email security scanner preview) to set your new password.`
+        );
       }
     } finally {
       setLoading(false);
@@ -62,25 +81,30 @@ export default function ForgotPasswordPage() {
             />
           </div>
           {message && (
-            <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-xs font-semibold text-[#0D4946]">
-              {message}
+            <div className="flex items-start gap-2 rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-xs font-semibold text-[#0D4946]">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#138985]" />
+              <span>{message}</span>
             </div>
           )}
           {error && (
-            <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
-              {error}
+            <div className="flex items-start gap-2 rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
           <PrimaryButton type="submit" disabled={loading || !supabase} className="w-full">
-            {loading ? 'Sending...' : 'Send Reset Link'}
+            {loading ? 'Sending Reset Link...' : 'Send Reset Link'}
           </PrimaryButton>
         </form>
 
-        <p className="mt-4 text-center text-sm">
-          <Link href="/login" className="font-semibold text-[#0D4946] hover:text-[#138985] hover:underline">
-            Back to Sign In
+        <div className="mt-5 flex items-center justify-between text-xs font-semibold">
+          <Link href="/login" className="text-[#0D4946] hover:text-[#138985] hover:underline">
+            ← Back to Sign In
           </Link>
-        </p>
+          <Link href="/admin/login" className="text-[#E47B00] hover:underline">
+            Admin Portal Sign In →
+          </Link>
+        </div>
       </Card>
     </div>
   );
