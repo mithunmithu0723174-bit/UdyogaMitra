@@ -109,7 +109,7 @@ SET search_path = public
 AS $$
 BEGIN
   IF current_user IN ('postgres', 'supabase_admin', 'service_role')
-     OR auth.role() = 'service_role'
+     OR current_setting('request.jwt.claim.role', true) = 'service_role'
      OR public.is_admin() THEN
     RETURN NEW;
   END IF;
@@ -134,7 +134,7 @@ SET search_path = public
 AS $$
 BEGIN
   IF current_user IN ('postgres', 'supabase_admin', 'service_role')
-     OR auth.role() = 'service_role'
+     OR current_setting('request.jwt.claim.role', true) = 'service_role'
      OR public.is_admin() THEN
     RETURN NEW;
   END IF;
@@ -163,7 +163,7 @@ DECLARE
   caller_employer_id uuid;
 BEGIN
   IF current_user IN ('postgres', 'supabase_admin', 'service_role')
-     OR auth.role() = 'service_role'
+     OR current_setting('request.jwt.claim.role', true) = 'service_role'
      OR public.is_admin() THEN
     RETURN NEW;
   END IF;

@@ -136,9 +136,11 @@ async function SetupDiagnosticsContent() {
           </li>
           <li>
             Execute SQL files in Supabase SQL Editor in order:{' '}
-            <code className="font-mono text-xs">001_initial_schema.sql</code> →{' '}
-            <code className="font-mono text-xs">002_rls_and_storage.sql</code> →{' '}
-            <code className="font-mono text-xs">003_functions_and_analytics.sql</code> →{' '}
+            <code className="font-mono text-xs">001</code> →{' '}
+            <code className="font-mono text-xs">002</code> →{' '}
+            <code className="font-mono text-xs">003</code> →{' '}
+            <code className="font-mono text-xs">004</code> →{' '}
+            <code className="font-mono text-xs">005</code> →{' '}
             <code className="font-mono text-xs">supabase/seed.sql</code>.
           </li>
           <li>

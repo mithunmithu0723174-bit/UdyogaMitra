@@ -8,7 +8,8 @@ Run the SQL files in the Supabase SQL Editor (or via `supabase db push` / `psql`
 2. [`migrations/002_rls_and_storage.sql`](./migrations/002_rls_and_storage.sql) — Enables Row Level Security (RLS) on every table, isolates worker private financial details (`worker_private_details`), restricts admin operations via `public.is_admin()`, and configures `avatars` and `verification-docs` storage buckets.
 3. [`migrations/003_functions_and_analytics.sql`](./migrations/003_functions_and_analytics.sql) — Adds safe aggregate stats RPC (`get_public_platform_stats`), digital work completion triggers (`sync_worker_completion_metrics`), and QR shared profile lookup (`get_shared_worker_card`).
 4. [`migrations/004_security_hardening.sql`](./migrations/004_security_hardening.sql) — Applies column-level anonymous PII protection, locks `search_path` on functions, and enforces tamper-proof integrity triggers on scores, badges, work confirmations, and reviews.
-5. [`seed.sql`](./seed.sql) — Seeds the 20 job categories (English, Kannada, Hindi), core trade skills, announcement banner, and regional daily wage benchmarks.
+5. [`migrations/005_advisor_hardening.sql`](./migrations/005_advisor_hardening.sql) — Moves `pg_trgm` to `extensions`, moves internal `SECURITY DEFINER` helpers/triggers to `private` schema, splits admin write policies, and adds covering foreign-key indexes.
+6. [`seed.sql`](./seed.sql) — Seeds the 20 job categories (English, Kannada, Hindi), core trade skills, announcement banner, and regional daily wage benchmarks.
 
 Verify schema & security readiness anytime via:
 
