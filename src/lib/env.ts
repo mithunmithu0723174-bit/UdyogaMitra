@@ -19,17 +19,49 @@ export function hasServiceRoleKey(): boolean {
   return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
 }
 
+const VERCEL_REQ_CONTEXT_SYMBOL = Symbol.for('@vercel/request-context');
+
+/** Reads Vercel OIDC auth from request context headers or process env. */
+export function hasVercelOidcToken(): boolean {
+  if (process.env.VERCEL_OIDC_TOKEN?.trim()) {
+    return true;
+  }
+  const reqCtx = (
+    globalThis as Record<
+      symbol,
+      { get?: () => { headers?: Record<string, string | undefined> } } | undefined
+    >
+  )[VERCEL_REQ_CONTEXT_SYMBOL];
+  const headerToken = reqCtx?.get?.()?.headers?.['x-vercel-oidc-token'];
+  return Boolean(typeof headerToken === 'string' && headerToken.trim());
+}
+
+/** Normalizes the configured AI Gateway model ID from project or shared env vars. */
+export function getAiGatewayModelId(): string {
+  const gatewayModel = process.env.AI_GATEWAY_MODEL?.trim();
+  if (gatewayModel) {
+    return gatewayModel;
+  }
+  const sharedGeminiModel = process.env.GEMINI_MODEL?.trim();
+  if (!sharedGeminiModel) {
+    return 'google/gemini-2.5-flash';
+  }
+  return sharedGeminiModel.includes('/') ? sharedGeminiModel : `google/${sharedGeminiModel}`;
+}
+
 export function getAiProviderStatus(): {
   configured: boolean;
   mode: SetupDiagnostics['aiMode'];
   modelId: string;
 } {
-  const modelId = process.env.AI_GATEWAY_MODEL?.trim() || 'google/gemini-2.5-flash';
-  if (process.env.AI_GATEWAY_API_KEY?.trim() || process.env.VERCEL_OIDC_TOKEN?.trim()) {
+  const modelId = getAiGatewayModelId();
+  if (process.env.AI_GATEWAY_API_KEY?.trim() || hasVercelOidcToken()) {
     return { configured: true, mode: 'vercel_ai_gateway', modelId };
   }
   if (process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
-    return { configured: true, mode: 'gemini_direct', modelId: 'gemini-2.5-flash' };
+    const directModel =
+      process.env.GEMINI_MODEL?.trim().replace(/^google\//, '') || 'gemini-2.5-flash';
+    return { configured: true, mode: 'gemini_direct', modelId: directModel };
   }
   if (process.env.OPENAI_API_KEY?.trim()) {
     return { configured: true, mode: 'openai_direct', modelId: 'gpt-4o-mini' };

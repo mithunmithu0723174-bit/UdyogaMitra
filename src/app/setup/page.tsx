@@ -5,6 +5,8 @@ import { getSetupDiagnostics, isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { Badge, Card } from '@/components/ui/Primitives';
 
+export const dynamic = 'force-dynamic';
+
 async function SetupDiagnosticsContent() {
   const diag = getSetupDiagnostics();
   let schemaReady = false;

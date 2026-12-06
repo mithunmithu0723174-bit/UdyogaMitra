@@ -2,27 +2,21 @@ import 'server-only';
 import type { LanguageModel } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
+import { getAiGatewayModelId, hasVercelOidcToken } from '@/lib/env';
 
 export function resolveLanguageModel(): {
   model: LanguageModel | string | null;
   source: 'vercel_ai_gateway' | 'gemini_direct' | 'openai_direct' | 'none';
 } {
   const sharedGeminiModel = process.env.GEMINI_MODEL?.trim();
-  const normalizedGatewayModel =
-    process.env.AI_GATEWAY_MODEL?.trim() ||
-    (sharedGeminiModel
-      ? sharedGeminiModel.includes('/')
-        ? sharedGeminiModel
-        : `google/${sharedGeminiModel}`
-      : 'google/gemini-2.5-flash');
+  const normalizedGatewayModel = getAiGatewayModelId();
 
-  if (process.env.AI_GATEWAY_API_KEY?.trim() || process.env.VERCEL_OIDC_TOKEN?.trim()) {
+  if (process.env.AI_GATEWAY_API_KEY?.trim() || hasVercelOidcToken()) {
     return { model: normalizedGatewayModel, source: 'vercel_ai_gateway' };
   }
 
   const geminiKey =
     process.env.GEMINI_API_KEY?.trim() ||
-    process.env.GOOGLE_GENERATIVE_AI_API_API_KEY?.trim() ||
     process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim();
 
   if (geminiKey) {
