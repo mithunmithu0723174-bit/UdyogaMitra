@@ -4,9 +4,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  ArrowRight,
   Bell,
   Bookmark,
-  Briefcase,
   Globe,
   LogOut,
   Menu,
@@ -15,6 +15,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { BrandMark } from '@/components/ui/Primitives';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { SupportedLanguage, UserRole } from '@/types/domain';
 
@@ -45,42 +46,42 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
   };
 
   const navItems = [
+    { href: '/', label: t.nav.home },
     { href: '/find-jobs', label: t.nav.findJobs },
+    { href: '/find-workers', label: t.nav.findWorkers },
     { href: '/how-it-works', label: t.nav.howItWorks },
     { href: '/about', label: t.nav.about },
-    { href: '/assistant', label: 'AI Assistant' },
-    { href: '/help', label: t.nav.help },
+    { href: '/contact', label: t.nav.contact },
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F3D7A] text-white shadow-sm">
-            <Briefcase className="h-5 w-5 text-emerald-400" />
-          </div>
-          <div>
-            <span className="block text-lg font-extrabold tracking-tight text-[#0F3D7A]">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 group">
+          <BrandMark size="md" />
+          <div className="leading-tight">
+            <span className="block font-display text-lg font-extrabold tracking-tight text-[#10243A] transition group-hover:text-[#059669]">
               {t.brandName}
             </span>
-            <span className="hidden text-[11px] font-medium text-slate-500 sm:block">
+            <span className="hidden text-[11px] font-medium text-[#64748B] xl:block">
               {t.tagline}
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
           {navItems.map((item) => {
-            const active = pathname === item.href;
+            const active =
+              item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
+                className={`whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-colors xl:px-3 xl:text-sm ${
                   active
-                    ? 'bg-blue-50 text-[#0F3D7A]'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-[#0F3D7A]'
+                    ? 'bg-[#10243A]/6 text-[#10243A] ring-1 ring-[#10243A]/10'
+                    : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#10243A]'
                 }`}
               >
                 {item.label}
@@ -90,10 +91,10 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {/* Language Selector */}
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5">
-            <Globe className="h-4 w-4 text-[#0F3D7A]" aria-hidden="true" />
+          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5">
+            <Globe className="h-3.5 w-3.5 text-[#059669]" aria-hidden="true" />
             <label htmlFor="global-lang-select" className="sr-only">
               Select Language
             </label>
@@ -101,31 +102,31 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
               id="global-lang-select"
               value={language}
               onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-              className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none sm:text-sm"
+              className="bg-transparent text-xs font-bold text-[#172B3A] focus:outline-none"
             >
-              <option value="en">English</option>
+              <option value="en">EN</option>
               <option value="kn">ಕನ್ನಡ</option>
               <option value="hi">हिन्दी</option>
             </select>
           </div>
 
           {user.authenticated ? (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-1.5 md:flex">
               <Link
                 href="/saved-jobs"
                 title={t.nav.savedJobs}
-                className="rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-100"
+                className="rounded-xl border border-slate-200 bg-white p-2 text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#10243A]"
               >
                 <Bookmark className="h-4 w-4" />
               </Link>
               <Link
                 href="/notifications"
                 title={t.nav.notifications}
-                className="relative rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-100"
+                className="relative rounded-xl border border-slate-200 bg-white p-2 text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#10243A]"
               >
                 <Bell className="h-4 w-4" />
                 {(user.unreadNotifications ?? 0) > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#10B981] px-1 text-[10px] font-bold text-white">
                     {user.unreadNotifications}
                   </span>
                 )}
@@ -133,18 +134,18 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
               <Link
                 href="/settings"
                 title={t.nav.settings}
-                className="rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-100"
+                className="rounded-xl border border-slate-200 bg-white p-2 text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#10243A]"
               >
                 <Settings className="h-4 w-4" />
               </Link>
               <Link
                 href={dashboardHref}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#0F3D7A] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#0A2D5C]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#10243A] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0B1B2C] xl:text-sm"
               >
                 {user.role === 'admin' ? (
-                  <Shield className="h-4 w-4 text-emerald-300" />
+                  <Shield className="h-4 w-4 text-[#10B981]" />
                 ) : (
-                  <UserCheck className="h-4 w-4 text-emerald-300" />
+                  <UserCheck className="h-4 w-4 text-[#10B981]" />
                 )}
                 {t.nav.dashboard}
               </Link>
@@ -152,24 +153,31 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
                 type="button"
                 onClick={handleLogout}
                 title={t.nav.logout}
-                className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700"
+                className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-[#64748B] transition hover:border-red-200 hover:bg-red-50 hover:text-[#EF4444]"
               >
                 <LogOut className="h-4 w-4" />
               </button>
             </div>
           ) : (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-1.5 md:flex">
               <Link
                 href="/login"
-                className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-semibold text-[#172B3A] transition hover:bg-[#F8FAFC] hover:text-[#10243A]"
               >
                 {t.nav.login}
               </Link>
               <Link
                 href="/register"
-                className="inline-flex min-h-10 items-center rounded-xl bg-[#15803D] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#166534]"
+                className="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-[#172B3A] transition hover:border-slate-300 hover:bg-[#F8FAFC]"
               >
                 {t.nav.register}
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#059669] px-3.5 py-2 text-[13px] font-semibold text-white shadow-xs transition hover:bg-[#047857]"
+              >
+                {t.nav.getStarted}
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           )}
@@ -177,7 +185,7 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#172B3A] transition hover:bg-[#F8FAFC] lg:hidden"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -187,32 +195,49 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
-          <div className="flex flex-col gap-2">
-            {navItems.map((item) => (
+        <div className="border-t border-slate-200 bg-white px-4 py-4 shadow-lg lg:hidden">
+          <div className="flex flex-col gap-1.5">
+            {navItems.map((item) => {
+              const active =
+                item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                    active
+                      ? 'bg-[#10243A]/6 text-[#10243A]'
+                      : 'text-[#172B3A] hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
               <Link
-                key={item.href}
-                href={item.href}
+                href="/assistant"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-base font-semibold text-slate-800 hover:bg-slate-100"
+                className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-center text-xs font-semibold text-[#172B3A]"
               >
-                {item.label}
+                AI Assistant
               </Link>
-            ))}
-            <Link
-              href="/setup"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2.5 text-base font-semibold text-slate-700 hover:bg-slate-100"
-            >
-              {t.nav.setup}
-            </Link>
+              <Link
+                href="/help"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-center text-xs font-semibold text-[#172B3A]"
+              >
+                {t.nav.help}
+              </Link>
+            </div>
             <div className="my-2 border-t border-slate-200" />
             {user.authenticated ? (
               <>
                 <Link
                   href={dashboardHref}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl bg-[#0F3D7A] px-4 py-3 text-center text-base font-semibold text-white"
+                  className="rounded-xl bg-[#10243A] px-4 py-3 text-center text-sm font-semibold text-white"
                 >
                   {t.nav.dashboard} ({user.fullName ?? user.role})
                 </Link>
@@ -220,48 +245,58 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
                   <Link
                     href="/saved-jobs"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold"
+                    className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-[#172B3A]"
                   >
-                    <Bookmark className="h-4 w-4" /> Saved
+                    <Bookmark className="h-3.5 w-3.5" /> Saved
                   </Link>
                   <Link
                     href="/notifications"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold"
+                    className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-[#172B3A]"
                   >
-                    <Bell className="h-4 w-4" /> Alerts
+                    <Bell className="h-3.5 w-3.5" /> Alerts
                   </Link>
                   <Link
                     href="/settings"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold"
+                    className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-[#172B3A]"
                   >
-                    <Settings className="h-4 w-4" /> Settings
+                    <Settings className="h-3.5 w-3.5" /> Settings
                   </Link>
                 </div>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="mt-1 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-sm font-semibold text-rose-700"
+                  className="mt-1 rounded-xl border border-red-200 bg-red-50 py-2.5 text-xs font-semibold text-[#EF4444]"
                 >
                   {t.nav.logout}
                 </button>
               </>
             ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-xl border border-slate-300 py-3 text-center text-base font-semibold text-slate-800"
-                >
-                  {t.nav.login}
-                </Link>
+              <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-xl border border-slate-200 bg-white py-2.5 text-center text-sm font-semibold text-[#172B3A]"
+                  >
+                    {t.nav.login}
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-xl border border-slate-200 bg-[#F8FAFC] py-2.5 text-center text-sm font-semibold text-[#172B3A]"
+                  >
+                    {t.nav.register}
+                  </Link>
+                </div>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl bg-[#15803D] py-3 text-center text-base font-semibold text-white"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] py-3 text-center text-sm font-semibold text-white shadow-xs"
                 >
-                  {t.nav.register}
+                  {t.nav.getStarted}
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             )}

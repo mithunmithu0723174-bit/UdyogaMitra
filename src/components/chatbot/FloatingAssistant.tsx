@@ -110,9 +110,9 @@ export function FloatingAssistant() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t.chatbot.buttonLabel}
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-full bg-[#0F3D7A] px-5 py-3.5 text-sm font-bold text-white shadow-xl ring-4 ring-blue-100 transition hover:scale-105 hover:bg-[#0A2D5C]"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-full bg-[#10243A] px-5 py-3.5 text-sm font-bold text-white shadow-xl ring-4 ring-white/80 transition hover:scale-[1.03] hover:bg-[#0B1B2C]"
         >
-          <Sparkles className="h-5 w-5 text-emerald-400" />
+          <Sparkles className="h-4 w-4 text-[#10B981]" />
           <span>{t.chatbot.buttonLabel}</span>
         </button>
       )}
@@ -123,14 +123,14 @@ export function FloatingAssistant() {
           className="fixed bottom-4 right-4 z-50 flex h-[540px] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         >
           {/* Header */}
-          <div className="flex items-center justify-between bg-[#0F3D7A] px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-[#10243A] px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
-                <Bot className="h-5 w-5 text-emerald-300" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+                <Bot className="h-5 w-5 text-[#10B981]" />
               </div>
               <div>
                 <h3 className="text-sm font-bold">{t.chatbot.title}</h3>
-                <p className="text-[11px] text-blue-100">{t.chatbot.subtitle}</p>
+                <p className="text-[11px] text-slate-300">{t.chatbot.subtitle}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -138,16 +138,16 @@ export function FloatingAssistant() {
                 aria-label="Chat Language"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-                className="rounded-lg bg-white/15 px-2 py-1 text-xs font-semibold text-white focus:outline-none"
+                className="rounded-lg bg-white/10 px-2 py-1 text-xs font-semibold text-white focus:outline-none"
               >
-                <option value="en" className="text-slate-900">EN</option>
-                <option value="kn" className="text-slate-900">KN</option>
-                <option value="hi" className="text-slate-900">HI</option>
+                <option value="en" className="text-[#172B3A]">EN</option>
+                <option value="kn" className="text-[#172B3A]">KN</option>
+                <option value="hi" className="text-[#172B3A]">HI</option>
               </select>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-1 text-blue-100 hover:bg-white/15 hover:text-white"
+                className="rounded-lg p-1 text-slate-300 transition hover:bg-white/10 hover:text-white"
                 aria-label="Close Assistant"
               >
                 <X className="h-5 w-5" />
@@ -156,13 +156,13 @@ export function FloatingAssistant() {
           </div>
 
           {/* Grounding Disclaimer */}
-          <div className="flex items-center gap-1.5 border-b border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-800">
+          <div className="flex items-center gap-1.5 border-b border-emerald-200/70 bg-emerald-50/70 px-3 py-1.5 text-[11px] font-medium text-[#059669]">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
             <span>{t.chatbot.disclaimer}</span>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC]/50 p-4 text-sm">
             {messages.map((msg, idx) => (
               <div
                 key={idx}
@@ -173,8 +173,8 @@ export function FloatingAssistant() {
                 <div
                   className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                     msg.role === 'user'
-                      ? 'bg-[#0F3D7A] text-white'
-                      : 'border border-slate-200 bg-slate-50 text-slate-800'
+                      ? 'bg-[#10243A] text-white'
+                      : 'border border-slate-200/90 bg-white text-[#172B3A] shadow-2xs'
                   }`}
                 >
                   {msg.content}
@@ -185,11 +185,11 @@ export function FloatingAssistant() {
                       <Link
                         key={job.id}
                         href={`/jobs/${job.id}`}
-                        className="block rounded-xl border border-blue-200 bg-blue-50/70 p-2.5 text-xs hover:bg-blue-100"
+                        className="block rounded-xl border border-slate-200 bg-white p-2.5 text-xs shadow-2xs transition hover:border-[#10B981]"
                       >
-                        <p className="font-bold text-[#0F3D7A]">{job.title}</p>
-                        <p className="text-slate-600">
-                          {job.location} • {job.wage}
+                        <p className="font-bold text-[#10243A]">{job.title}</p>
+                        <p className="text-[#64748B]">
+                          {job.location} • <span className="font-semibold text-[#059669]">{job.wage}</span>
                         </p>
                       </Link>
                     ))}
@@ -198,12 +198,12 @@ export function FloatingAssistant() {
               </div>
             ))}
             {loading && (
-              <div className="text-xs font-medium text-slate-500">Thinking...</div>
+              <div className="text-xs font-medium text-[#64748B]">Checking verified listings...</div>
             )}
           </div>
 
           {/* Quick prompts */}
-          <div className="flex gap-1.5 overflow-x-auto border-t border-slate-100 px-3 py-2">
+          <div className="flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-white px-3 py-2">
             {[
               'Construction jobs near Bengaluru',
               'Worker profile tips',
@@ -213,7 +213,7 @@ export function FloatingAssistant() {
                 key={q}
                 type="button"
                 onClick={() => void sendMessage(q)}
-                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#0F3D7A]"
+                className="shrink-0 rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#172B3A] transition hover:border-[#10B981] hover:text-[#059669]"
               >
                 {q}
               </button>
@@ -226,16 +226,16 @@ export function FloatingAssistant() {
               e.preventDefault();
               void sendMessage();
             }}
-            className="flex items-center gap-2 border-t border-slate-200 p-3"
+            className="flex items-center gap-2 border-t border-slate-200 bg-white p-3"
           >
             <button
               type="button"
               onClick={handleVoice}
               title="Voice input"
-              className={`rounded-xl border p-2.5 ${
+              className={`rounded-xl border p-2.5 transition ${
                 listening
-                  ? 'border-rose-300 bg-rose-50 text-rose-600'
-                  : 'border-slate-200 text-slate-600 hover:bg-slate-100'
+                  ? 'border-red-300 bg-red-50 text-[#EF4444]'
+                  : 'border-slate-200 bg-white text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#10243A]'
               }`}
             >
               <Mic className="h-4 w-4" />
@@ -245,12 +245,12 @@ export function FloatingAssistant() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={t.chatbot.placeholder}
-              className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-[#0F3D7A] focus:outline-none"
+              className="flex-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm text-[#172B3A] placeholder:text-[#64748B] focus:border-[#10B981] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#15803D] text-white hover:bg-[#166534] disabled:opacity-50"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#059669] text-white transition hover:bg-[#047857] disabled:opacity-50"
               aria-label={t.chatbot.send}
             >
               <Send className="h-4 w-4" />

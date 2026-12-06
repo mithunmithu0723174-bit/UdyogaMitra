@@ -7,7 +7,7 @@ export default function HelpPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <div className="flex items-center gap-3">
-        <HelpCircle className="h-8 w-8 text-[#0F3D7A]" />
+        <HelpCircle className="h-8 w-8 text-[#10243A]" />
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Help, Safety & Support</h1>
           <p className="text-sm text-slate-600">
@@ -19,7 +19,7 @@ export default function HelpPage() {
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Card className="border-emerald-200 bg-emerald-50/50 p-6">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-emerald-950">
-            <ShieldCheck className="h-5 w-5 text-[#15803D]" /> Worker Safety Rules
+            <ShieldCheck className="h-5 w-5 text-[#059669]" /> Worker Safety Rules
           </h2>
           <ul className="mt-3 space-y-2.5 text-sm text-slate-800">
             <li>• Never pay money, security deposit, or commission to get a job.</li>
@@ -49,7 +49,7 @@ export default function HelpPage() {
 
       <Card className="mt-6 p-6">
         <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-          <Mic className="h-5 w-5 text-[#0F3D7A]" /> Using Voice Search & Multilingual Controls
+          <Mic className="h-5 w-5 text-[#10243A]" /> Using Voice Search & Multilingual Controls
         </h2>
         <p className="mt-2 text-sm text-slate-700">
           Switch the top language selector to <strong>English</strong>, <strong>ಕನ್ನಡ</strong>, or{' '}

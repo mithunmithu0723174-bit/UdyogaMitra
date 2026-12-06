@@ -72,14 +72,14 @@ export default function EmployerProfileEditPage() {
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <Link
         href="/employer"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F3D7A] hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[#10243A] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Employer Dashboard
       </Link>
 
       <Card className="mt-4 p-6 sm:p-8">
         <div className="flex items-center gap-3">
-          <Building2 className="h-6 w-6 text-[#0F3D7A]" />
+          <Building2 className="h-6 w-6 text-[#10243A]" />
           <h1 className="text-2xl font-extrabold text-slate-900">Edit Employer Profile</h1>
         </div>
 

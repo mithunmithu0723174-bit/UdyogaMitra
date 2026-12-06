@@ -141,17 +141,17 @@ function LoginFormInner() {
       )}
 
       <Card className="p-6 sm:p-8">
-        <h1 className="text-2xl font-extrabold text-slate-900">Sign In to UdyogaMitra</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="font-display text-2xl font-extrabold text-[#10243A]">Sign In to UdyogaMitra</h1>
+        <p className="mt-1 text-sm text-[#64748B]">
           Workers, Employers, and Administrators
         </p>
 
-        <div className="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+        <div className="mt-5 grid grid-cols-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-1">
           <button
             type="button"
             onClick={() => setAuthTab('password')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold ${
-              authTab === 'password' ? 'bg-white text-[#0F3D7A] shadow-sm' : 'text-slate-600'
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
+              authTab === 'password' ? 'bg-[#10243A] text-white shadow-2xs' : 'text-[#64748B]'
             }`}
           >
             <KeyRound className="h-3.5 w-3.5" /> Email / Mobile
@@ -159,8 +159,8 @@ function LoginFormInner() {
           <button
             type="button"
             onClick={() => setAuthTab('otp')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold ${
-              authTab === 'otp' ? 'bg-white text-[#0F3D7A] shadow-sm' : 'text-slate-600'
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
+              authTab === 'otp' ? 'bg-[#10243A] text-white shadow-2xs' : 'text-[#64748B]'
             }`}
           >
             <Smartphone className="h-3.5 w-3.5" /> Mobile OTP
@@ -170,7 +170,7 @@ function LoginFormInner() {
         {authTab === 'password' ? (
           <form onSubmit={handlePasswordLogin} className="mt-5 space-y-4">
             <div>
-              <label className="block text-sm font-bold text-slate-700">
+              <label className="block text-sm font-bold text-[#172B3A]">
                 Mobile Number or Email
               </label>
               <input
@@ -179,15 +179,15 @@ function LoginFormInner() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="e.g. 9876543210 or name@example.com"
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
               <div className="flex items-center justify-between">
-                <label className="block text-sm font-bold text-slate-700">Password</label>
+                <label className="block text-sm font-bold text-[#172B3A]">Password</label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-semibold text-[#0F3D7A] hover:underline"
+                  className="text-xs font-semibold text-[#059669] hover:underline"
                 >
                   Forgot Password?
                 </Link>
@@ -197,12 +197,12 @@ function LoginFormInner() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
               />
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-[#EF4444]">
                 {error}
               </div>
             )}
@@ -214,36 +214,36 @@ function LoginFormInner() {
         ) : (
           <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp} className="mt-5 space-y-4">
             <div>
-              <label className="block text-sm font-bold text-slate-700">Mobile Number</label>
+              <label className="block text-sm font-bold text-[#172B3A]">Mobile Number</label>
               <input
                 required
                 type="tel"
                 value={otpPhone}
                 onChange={(e) => setOtpPhone(e.target.value)}
                 placeholder="10-digit Indian mobile number"
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
               />
             </div>
             {otpSent && (
               <div>
-                <label className="block text-sm font-bold text-slate-700">6-Digit OTP</label>
+                <label className="block text-sm font-bold text-[#172B3A]">6-Digit OTP</label>
                 <input
                   required
                   type="text"
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
                   placeholder="Enter SMS OTP"
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
                 />
               </div>
             )}
             {message && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-[#059669]">
                 {message}
               </div>
             )}
             {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-[#EF4444]">
                 {error}
               </div>
             )}
@@ -253,9 +253,9 @@ function LoginFormInner() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-[#64748B]">
           New to UdyogaMitra?{' '}
-          <Link href="/register" className="font-bold text-[#15803D] hover:underline">
+          <Link href="/register" className="font-bold text-[#059669] hover:underline">
             Create Free Account
           </Link>
         </p>

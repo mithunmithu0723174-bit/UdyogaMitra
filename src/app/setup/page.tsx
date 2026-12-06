@@ -94,7 +94,7 @@ async function SetupDiagnosticsContent() {
         </div>
         <Link
           href="/find-jobs"
-          className="inline-flex min-h-11 items-center rounded-xl bg-[#0F3D7A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0A2D5C]"
+          className="inline-flex min-h-11 items-center rounded-xl bg-[#10243A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B1B2C]"
         >
           Browse Jobs
         </Link>
@@ -105,11 +105,11 @@ async function SetupDiagnosticsContent() {
           <Card key={item.name} className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <item.icon className="h-5 w-5 text-[#0F3D7A]" />
+                <item.icon className="h-5 w-5 text-[#10243A]" />
                 <h2 className="text-base font-bold text-slate-900">{item.name}</h2>
               </div>
               {item.ok ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#15803D]" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" />
               ) : (
                 <XCircle className="h-5 w-5 shrink-0 text-amber-600" />
               )}
@@ -150,7 +150,7 @@ async function SetupDiagnosticsContent() {
           <li>
             Missing env vars right now:{' '}
             {diag.missingEnvKeys.length === 0 ? (
-              <span className="font-bold text-[#15803D]">None! All core keys are present.</span>
+              <span className="font-bold text-[#059669]">None! All core keys are present.</span>
             ) : (
               <span className="font-mono text-xs font-bold text-rose-700">
                 {diag.missingEnvKeys.join(', ')}

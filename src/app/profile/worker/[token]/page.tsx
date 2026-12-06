@@ -62,7 +62,7 @@ async function SharedWorkerContent({ params }: { params: Promise<{ token: string
           </p>
           <Link
             href="/find-jobs"
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#0F3D7A] px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#10243A] px-5 py-2.5 text-sm font-semibold text-white"
           >
             Back to UdyogaMitra
           </Link>
@@ -84,7 +84,7 @@ async function SharedWorkerContent({ params }: { params: Promise<{ token: string
               className="h-20 w-20 rounded-2xl border border-slate-200 object-cover"
             />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#0F3D7A] text-2xl font-extrabold text-white">
+            <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#10243A] text-2xl font-extrabold text-white">
               {card.full_name.slice(0, 1).toUpperCase()}
             </div>
           )}
@@ -96,7 +96,7 @@ async function SharedWorkerContent({ params }: { params: Promise<{ token: string
               </Badge>
             </div>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-              <MapPin className="h-4 w-4 text-[#0F3D7A]" />
+              <MapPin className="h-4 w-4 text-[#10243A]" />
               {card.current_location_approx || `${card.city_or_village}, ${card.district}`} (
               {card.state})
             </p>
@@ -106,7 +106,7 @@ async function SharedWorkerContent({ params }: { params: Promise<{ token: string
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl bg-slate-50 p-3.5">
             <p className="text-xs font-bold text-slate-500">Expected Daily Wage</p>
-            <p className="mt-1 flex items-center gap-1 text-lg font-extrabold text-[#15803D]">
+            <p className="mt-1 flex items-center gap-1 text-lg font-extrabold text-[#059669]">
               <IndianRupee className="h-4 w-4" />
               {card.expected_daily_wage ?? 'Negotiable'} / day
             </p>
@@ -119,16 +119,16 @@ async function SharedWorkerContent({ params }: { params: Promise<{ token: string
           </div>
           <div className="rounded-xl bg-slate-50 p-3.5">
             <p className="text-xs font-bold text-slate-500">Verified Completions</p>
-            <p className="mt-1 flex items-center gap-1.5 text-lg font-extrabold text-[#0F3D7A]">
-              <Award className="h-4 w-4 text-[#15803D]" />
+            <p className="mt-1 flex items-center gap-1.5 text-lg font-extrabold text-[#10243A]">
+              <Award className="h-4 w-4 text-[#059669]" />
               {card.verified_completions_count}
             </p>
           </div>
         </div>
 
         {card.bio_ai_enhanced && (
-          <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/70 p-4 text-sm text-slate-800">
-            <p className="text-xs font-bold uppercase text-[#0F3D7A]">Profile Summary</p>
+          <div className="mt-5 rounded-xl border border-blue-100 bg-slate-50 p-4 text-sm text-slate-800">
+            <p className="text-xs font-bold uppercase text-[#10243A]">Profile Summary</p>
             <p className="mt-1">{card.bio_ai_enhanced}</p>
           </div>
         )}

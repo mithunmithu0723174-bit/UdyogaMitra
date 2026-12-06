@@ -66,7 +66,7 @@ export default function NotificationsPage() {
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Bell className="h-7 w-7 text-[#0F3D7A]" />
+          <Bell className="h-7 w-7 text-[#10243A]" />
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900">Notifications & Alerts</h1>
             <p className="text-sm text-slate-600">
@@ -91,7 +91,7 @@ export default function NotificationsPage() {
             <Card
               key={n.id}
               className={`flex flex-wrap items-center justify-between gap-4 p-4 ${
-                n.is_read ? 'bg-white' : 'border-blue-200 bg-blue-50/50'
+                n.is_read ? 'bg-white' : 'border-slate-200 bg-slate-50/50'
               }`}
             >
               <div>
@@ -110,7 +110,7 @@ export default function NotificationsPage() {
                 {n.link_url && (
                   <Link
                     href={n.link_url}
-                    className="rounded-xl bg-[#0F3D7A] px-3.5 py-2 text-xs font-bold text-white"
+                    className="rounded-xl bg-[#10243A] px-3.5 py-2 text-xs font-bold text-white"
                   >
                     Open
                   </Link>

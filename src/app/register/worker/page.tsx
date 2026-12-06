@@ -89,7 +89,7 @@ export default function WorkerRegisterPage() {
 
       <Card className="p-6 sm:p-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#15803D]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#059669]">
             <HardHat className="h-6 w-6" />
           </div>
           <div>
@@ -213,7 +213,7 @@ export default function WorkerRegisterPage() {
 
         <p className="mt-5 text-center text-sm text-slate-600">
           Want to hire workers instead?{' '}
-          <Link href="/register/employer" className="font-bold text-[#0F3D7A] hover:underline">
+          <Link href="/register/employer" className="font-bold text-[#10243A] hover:underline">
             Employer Registration
           </Link>
         </p>

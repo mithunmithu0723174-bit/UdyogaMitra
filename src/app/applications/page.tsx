@@ -44,7 +44,7 @@ export default function ApplicationsPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="flex items-center gap-3">
-        <ClipboardList className="h-7 w-7 text-[#0F3D7A]" />
+        <ClipboardList className="h-7 w-7 text-[#10243A]" />
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">Application Tracking</h1>
           <p className="text-sm text-slate-600">
@@ -58,7 +58,7 @@ export default function ApplicationsPage() {
       ) : error ? (
         <Card className="mt-6 p-6 text-sm font-semibold text-slate-700">
           {error}{' '}
-          <Link href="/login?next=/applications" className="text-[#0F3D7A] underline">
+          <Link href="/login?next=/applications" className="text-[#10243A] underline">
             Sign In
           </Link>
         </Card>
@@ -67,7 +67,7 @@ export default function ApplicationsPage() {
           <p className="font-bold text-slate-800">No applications found.</p>
           <Link
             href="/find-jobs"
-            className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#0F3D7A] px-4 py-2 text-sm font-semibold text-white"
+            className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#10243A] px-4 py-2 text-sm font-semibold text-white"
           >
             Find Jobs
           </Link>
@@ -107,7 +107,7 @@ export default function ApplicationsPage() {
                       <div key={step} className="text-center">
                         <div
                           className={`h-2 rounded-full ${
-                            idx <= currentIdx ? 'bg-[#15803D]' : 'bg-slate-200'
+                            idx <= currentIdx ? 'bg-[#059669]' : 'bg-slate-200'
                           }`}
                         />
                         <span className="mt-1 block text-[11px] font-semibold capitalize text-slate-600">

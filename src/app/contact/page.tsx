@@ -31,8 +31,8 @@ export default function ContactPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-extrabold text-slate-900">Contact & Support</h1>
-      <p className="mt-2 text-sm text-slate-600">
+      <h1 className="font-display text-3xl font-extrabold text-[#10243A]">Contact &amp; Support</h1>
+      <p className="mt-2 text-sm text-[#64748B]">
         Need help registering, verifying an employer account, or reporting an urgent safety issue? Reach out below.
       </p>
 
@@ -97,16 +97,16 @@ export default function ContactPage() {
 
         <div className="space-y-4 md:col-span-5">
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 text-base font-bold text-[#0F3D7A]">
-              <Phone className="h-4 w-4" /> Support Channels
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-[#10243A]">
+              <Phone className="h-4 w-4 text-[#059669]" /> Support Channels
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[#64748B]">
               Languages supported: English, ಕನ್ನಡ, हिन्दी
             </p>
-            <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-800">
-              <Mail className="h-4 w-4 text-[#15803D]" /> support@udyogamitra.in
+            <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[#172B3A]">
+              <Mail className="h-4 w-4 text-[#059669]" /> support@udyogamitra.in
             </p>
-            <p className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+            <p className="mt-2 flex items-center gap-2 text-xs text-[#64748B]">
               <MessageSquare className="h-4 w-4" /> You can also ask the AI Assistant floating at the bottom-right anytime.
             </p>
           </Card>

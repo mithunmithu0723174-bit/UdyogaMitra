@@ -485,7 +485,7 @@ export function EmployerDashboardClient({
       </div>
 
       {banner && (
-        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-[#0F3D7A]">
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-[#10243A]">
           {banner}
         </div>
       )}
@@ -494,13 +494,13 @@ export function EmployerDashboardClient({
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Card className="p-4">
           <p className="text-xs font-bold uppercase text-slate-500">Active Jobs</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#0F3D7A]">
+          <p className="mt-1 text-2xl font-extrabold text-[#10243A]">
             {analytics.openJobsCount}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-xs font-bold uppercase text-slate-500">Filled Jobs</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#15803D]">
+          <p className="mt-1 text-2xl font-extrabold text-[#059669]">
             {analytics.filledJobsCount}
           </p>
         </Card>
@@ -538,7 +538,7 @@ export function EmployerDashboardClient({
             onClick={() => handleTabSwitch(item.id as EmployerTab)}
             className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
               tab === item.id
-                ? 'bg-[#0F3D7A] text-white'
+                ? 'bg-[#10243A] text-white'
                 : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
@@ -556,7 +556,7 @@ export function EmployerDashboardClient({
               <Card className="space-y-3 p-6">
                 <div className="flex items-center justify-between">
                   <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-                    <PlusCircle className="h-5 w-5 text-[#15803D]" />
+                    <PlusCircle className="h-5 w-5 text-[#059669]" />
                     {editingJobId ? 'Edit Job Posting' : 'Post a New Job'}
                   </h2>
                   {editingJobId && (
@@ -611,7 +611,7 @@ export function EmployerDashboardClient({
                       type="button"
                       onClick={handleGenerateJobDesc}
                       disabled={aiGenLoading}
-                      className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#0F3D7A]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#10243A]"
                     >
                       <Sparkles className="h-3 w-3" />
                       {aiGenLoading ? 'Drafting...' : 'Draft with AI'}
@@ -995,7 +995,7 @@ export function EmployerDashboardClient({
                     <p className="text-xs text-slate-600">
                       {w.current_location_approx || w.district} • {w.experience_years} yrs exp
                     </p>
-                    <p className="mt-2 text-sm font-extrabold text-[#15803D]">
+                    <p className="mt-2 text-sm font-extrabold text-[#059669]">
                       Expected: {w.expected_daily_wage ? `₹${w.expected_daily_wage}/day` : 'Negotiable'}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1082,7 +1082,7 @@ export function EmployerDashboardClient({
                 <div
                   key={conv.id}
                   className={`rounded-xl border p-3 ${
-                    activeConvId === conv.id ? 'border-[#0F3D7A] bg-blue-50/50' : 'border-slate-200'
+                    activeConvId === conv.id ? 'border-[#10243A] bg-slate-50/50' : 'border-slate-200'
                   }`}
                 >
                   <button
@@ -1118,7 +1118,7 @@ export function EmployerDashboardClient({
                     key={m.id}
                     className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${
                       m.sender_id === initialProfile.id
-                        ? 'ml-auto bg-[#0F3D7A] text-white'
+                        ? 'ml-auto bg-[#10243A] text-white'
                         : 'bg-slate-100 text-slate-900'
                     }`}
                   >
@@ -1173,7 +1173,7 @@ export function EmployerDashboardClient({
                   className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
                 />
                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 p-4 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                  <Upload className="h-4 w-4 text-[#0F3D7A]" />
+                  <Upload className="h-4 w-4 text-[#10243A]" />
                   {verFile ? verFile.name : 'Choose PDF, JPEG, PNG or WebP (≤ 5MB)'}
                   <input
                     type="file"

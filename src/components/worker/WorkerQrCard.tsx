@@ -62,8 +62,8 @@ export function WorkerQrCard({
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-2 text-[#0F3D7A]">
-        <QrCode className="h-5 w-5" />
+      <div className="flex items-center gap-2 text-[#10243A]">
+        <QrCode className="h-5 w-5 text-[#059669]" />
         <h3 className="text-base font-bold">QR Worker Profile Card</h3>
       </div>
       <p className="mt-1 text-xs text-slate-600">
@@ -88,7 +88,7 @@ export function WorkerQrCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0F3D7A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0A2D5C]"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#10243A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1B2C]"
           >
             <Share2 className="h-4 w-4" />
             {copied ? 'Link Copied!' : 'Copy Shareable Profile Link'}

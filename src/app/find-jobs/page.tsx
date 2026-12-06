@@ -31,7 +31,7 @@ export default function FindJobsPage(props: {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 text-center text-sm font-semibold text-slate-500">
+        <div className="mx-auto max-w-7xl px-4 py-12 text-center text-sm font-semibold text-[#64748B]">
           Loading local jobs...
         </div>
       }

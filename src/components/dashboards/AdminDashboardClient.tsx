@@ -251,7 +251,7 @@ export function AdminDashboardClient() {
               href={`/api/admin/export?type=${exportType}`}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
             >
-              <Download className="h-3.5 w-3.5 text-[#0F3D7A]" />
+              <Download className="h-3.5 w-3.5 text-[#10243A]" />
               Export {exportType.replace('_', ' ')} CSV
             </a>
           ))}
@@ -267,11 +267,11 @@ export function AdminDashboardClient() {
       {/* Metrics Grid */}
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {[
-          { label: 'Total Workers', value: data.metrics.totalWorkers, tone: 'text-[#0F3D7A]' },
-          { label: 'Total Employers', value: data.metrics.totalEmployers, tone: 'text-[#0F3D7A]' },
-          { label: 'Live Active Jobs', value: data.metrics.activeJobs, tone: 'text-[#15803D]' },
+          { label: 'Total Workers', value: data.metrics.totalWorkers, tone: 'text-[#10243A]' },
+          { label: 'Total Employers', value: data.metrics.totalEmployers, tone: 'text-[#10243A]' },
+          { label: 'Live Active Jobs', value: data.metrics.activeJobs, tone: 'text-[#059669]' },
           { label: 'Total Applications', value: data.metrics.totalApplications, tone: 'text-slate-900' },
-          { label: 'Successful Matches', value: data.metrics.successfulMatches, tone: 'text-[#15803D]' },
+          { label: 'Successful Matches', value: data.metrics.successfulMatches, tone: 'text-[#059669]' },
           { label: 'Jobs Filled', value: data.metrics.filledJobs, tone: 'text-slate-900' },
           { label: 'Pending Verifications', value: data.metrics.pendingVerifications, tone: 'text-amber-700' },
           { label: 'Open Safety Reports', value: data.metrics.openReports, tone: 'text-rose-700' },
@@ -299,7 +299,7 @@ export function AdminDashboardClient() {
             onClick={() => setTab(item.id as AdminTab)}
             className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
               tab === item.id
-                ? 'bg-[#0F3D7A] text-white'
+                ? 'bg-[#10243A] text-white'
                 : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
@@ -328,7 +328,7 @@ export function AdminDashboardClient() {
                         </div>
                         <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-[#0F3D7A]"
+                            className="h-full rounded-full bg-[#10243A]"
                             style={{ width: `${Math.round((c.count / max) * 100)}%` }}
                           />
                         </div>
@@ -355,7 +355,7 @@ export function AdminDashboardClient() {
                         </div>
                         <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-[#15803D]"
+                            className="h-full rounded-full bg-[#059669]"
                             style={{ width: `${Math.round((loc.count / max) * 100)}%` }}
                           />
                         </div>
@@ -418,7 +418,7 @@ export function AdminDashboardClient() {
 
             <Card className="p-5">
               <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-                <Briefcase className="h-5 w-5 text-[#0F3D7A]" /> Job Moderation
+                <Briefcase className="h-5 w-5 text-[#10243A]" /> Job Moderation
               </h2>
               <div className="mt-4 space-y-3">
                 {data.jobs.map((j) => (
@@ -589,7 +589,7 @@ export function AdminDashboardClient() {
 
             <Card className="p-6">
               <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-                <Megaphone className="h-5 w-5 text-[#15803D]" /> Platform Announcements
+                <Megaphone className="h-5 w-5 text-[#059669]" /> Platform Announcements
               </h2>
               <form onSubmit={handleUpdateAnnouncement} className="mt-4 space-y-3">
                 <input
@@ -652,7 +652,7 @@ export function AdminDashboardClient() {
                       {new Date(log.created_at).toLocaleString('en-IN')}
                     </td>
                     <td className="py-2.5 pr-4 font-bold">{log.actor_role ?? 'system'}</td>
-                    <td className="py-2.5 pr-4 font-semibold text-[#0F3D7A]">{log.action}</td>
+                    <td className="py-2.5 pr-4 font-semibold text-[#10243A]">{log.action}</td>
                     <td className="py-2.5 pr-4">{log.entity_type}</td>
                     <td className="py-2.5 font-mono text-[11px] text-slate-500">
                       {log.entity_id ?? '-'}

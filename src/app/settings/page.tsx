@@ -45,7 +45,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="flex items-center gap-3">
-        <SettingsIcon className="h-7 w-7 text-[#0F3D7A]" />
+        <SettingsIcon className="h-7 w-7 text-[#10243A]" />
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">Account & Accessibility Settings</h1>
           <p className="text-sm text-slate-600">
@@ -55,7 +55,7 @@ export default function SettingsPage() {
       </div>
 
       {status && (
-        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm font-semibold text-[#0F3D7A]">
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-semibold text-[#10243A]">
           {status}
         </div>
       )}
@@ -63,7 +63,7 @@ export default function SettingsPage() {
       <div className="mt-6 space-y-5">
         <Card className="p-6">
           <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <Globe className="h-5 w-5 text-[#0F3D7A]" /> Language Preference
+            <Globe className="h-5 w-5 text-[#10243A]" /> Language Preference
           </div>
           <p className="mt-1 text-sm text-slate-600">
             Switch interface, voice search, and AI assistant between English, Kannada, and Hindi.
@@ -82,7 +82,7 @@ export default function SettingsPage() {
                 onClick={() => void handleLanguageSave(opt.code)}
                 className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-bold ${
                   language === opt.code
-                    ? 'border-[#0F3D7A] bg-[#0F3D7A] text-white'
+                    ? 'border-[#10243A] bg-[#10243A] text-white'
                     : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
                 }`}
               >
@@ -94,7 +94,7 @@ export default function SettingsPage() {
 
         <Card className="p-6">
           <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <KeyRound className="h-5 w-5 text-[#0F3D7A]" /> Password & Security
+            <KeyRound className="h-5 w-5 text-[#10243A]" /> Password & Security
           </div>
           <p className="mt-1 text-sm text-slate-600">
             Reset your password securely using Supabase Auth recovery.

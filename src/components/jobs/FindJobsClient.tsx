@@ -139,8 +139,8 @@ export function FindJobsClient({
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900">{t.nav.findJobs}</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="font-display text-3xl font-extrabold text-[#10243A]">{t.nav.findJobs}</h1>
+          <p className="mt-1 text-sm text-[#64748B]">
             Search daily-wage opportunities by skill, district, village, PIN code, distance, or voice.
           </p>
         </div>
@@ -149,12 +149,12 @@ export function FindJobsClient({
           <Badge variant={dataSource === 'supabase' ? 'green' : 'amber'}>
             {dataSource === 'supabase' ? 'Live Database' : 'Sample Preview Data'}
           </Badge>
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
-                viewMode === 'list' ? 'bg-white text-[#0F3D7A] shadow-sm' : 'text-slate-600'
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                viewMode === 'list' ? 'bg-[#10243A] text-white shadow-2xs' : 'text-[#64748B] hover:text-[#10243A]'
               }`}
             >
               <List className="h-4 w-4" /> List ({filteredJobs.length})
@@ -162,8 +162,8 @@ export function FindJobsClient({
             <button
               type="button"
               onClick={() => setViewMode('map')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
-                viewMode === 'map' ? 'bg-white text-[#0F3D7A] shadow-sm' : 'text-slate-600'
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                viewMode === 'map' ? 'bg-[#10243A] text-white shadow-2xs' : 'text-[#64748B] hover:text-[#10243A]'
               }`}
             >
               <MapIcon className="h-4 w-4" /> Map View
@@ -175,8 +175,8 @@ export function FindJobsClient({
       {/* Filters Card */}
       <Card className="mt-6 p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-            <Filter className="h-4 w-4 text-[#0F3D7A]" />
+          <div className="flex items-center gap-2 text-sm font-bold text-[#10243A]">
+            <Filter className="h-4 w-4 text-[#059669]" />
             <span>Search & Filters</span>
           </div>
           <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ export function FindJobsClient({
             <button
               type="button"
               onClick={detectLocation}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-[#0F3D7A] hover:bg-blue-100"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-[#059669] transition hover:bg-emerald-100"
             >
               <MapPin className="h-4 w-4" /> Use My Location
             </button>
@@ -193,13 +193,13 @@ export function FindJobsClient({
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
-            <Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-3.5 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Skill or job title..."
-              className="min-h-11 w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm focus:border-[#0F3D7A] focus:outline-none"
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pl-9 pr-3 text-sm text-[#172B3A] placeholder:text-[#64748B] focus:border-[#10B981] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -207,7 +207,7 @@ export function FindJobsClient({
             aria-label="Job Category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm focus:border-[#0F3D7A] focus:outline-none"
+            className="min-h-11 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
           >
             <option value="">All Categories</option>
             {categories.map((cat) => (
@@ -222,7 +222,7 @@ export function FindJobsClient({
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="District, city or village..."
-            className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm focus:border-[#0F3D7A] focus:outline-none"
+            className="min-h-11 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] placeholder:text-[#64748B] focus:border-[#10B981] focus:bg-white focus:outline-none"
           />
 
           <input
@@ -231,7 +231,7 @@ export function FindJobsClient({
             onChange={(e) => setPinCode(e.target.value)}
             placeholder="PIN Code (e.g. 560064)"
             maxLength={6}
-            className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm focus:border-[#0F3D7A] focus:outline-none"
+            className="min-h-11 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] placeholder:text-[#64748B] focus:border-[#10B981] focus:bg-white focus:outline-none"
           />
 
           <input
@@ -239,14 +239,14 @@ export function FindJobsClient({
             value={minWage}
             onChange={(e) => setMinWage(e.target.value)}
             placeholder="Min daily wage (₹)"
-            className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm focus:border-[#0F3D7A] focus:outline-none"
+            className="min-h-11 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] placeholder:text-[#64748B] focus:border-[#10B981] focus:bg-white focus:outline-none"
           />
 
           <select
             aria-label="Experience Requirement"
             value={experience}
             onChange={(e) => setExperience(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm focus:border-[#0F3D7A] focus:outline-none"
+            className="min-h-11 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
           >
             <option value="any">Any Experience</option>
             <option value="none">No Prior Experience</option>
@@ -259,7 +259,7 @@ export function FindJobsClient({
             aria-label="Distance Radius"
             value={radiusKm}
             onChange={(e) => setRadiusKm(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm focus:border-[#0F3D7A] focus:outline-none"
+            className="min-h-11 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
           >
             <option value="10">Within 10 km</option>
             <option value="25">Within 25 km</option>
@@ -267,20 +267,20 @@ export function FindJobsClient({
             <option value="150">Within 150 km</option>
           </select>
 
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-3 text-sm font-semibold text-rose-900">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3 text-sm font-semibold text-[#EF4444]">
             <input
               type="checkbox"
               checked={emergencyOnly}
               onChange={(e) => setEmergencyOnly(e.target.checked)}
-              className="h-4 w-4 accent-rose-600"
+              className="h-4 w-4 accent-[#EF4444]"
             />
-            <AlertCircle className="h-4 w-4 text-rose-600" />
+            <AlertCircle className="h-4 w-4 text-[#EF4444]" />
             <span>Urgent / Today Only</span>
           </label>
         </div>
 
         {statusMsg && (
-          <p className="mt-3 text-xs font-semibold text-[#0F3D7A]">{statusMsg}</p>
+          <p className="mt-3 text-xs font-semibold text-[#059669]">{statusMsg}</p>
         )}
       </Card>
 

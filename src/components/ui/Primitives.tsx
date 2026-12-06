@@ -1,6 +1,25 @@
 import React from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Wrench } from 'lucide-react';
+import { AlertTriangle, Briefcase, Wrench } from 'lucide-react';
+
+export function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const sizes = {
+    sm: 'h-9 w-9 rounded-xl',
+    md: 'h-10 w-10 rounded-xl',
+    lg: 'h-12 w-12 rounded-2xl',
+  };
+  return (
+    <span
+      className={`relative inline-flex shrink-0 items-center justify-center bg-[#10243A] text-white shadow-sm ring-1 ring-white/15 ${sizes[size]}`}
+    >
+      <Briefcase className="h-5 w-5 text-[#10B981]" />
+      <span
+        aria-hidden="true"
+        className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#10B981]"
+      />
+    </span>
+  );
+}
 
 export function Card({
   children,
@@ -11,7 +30,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md ${className}`}
+      className={`rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(16,36,58,0.04),0_8px_24px_-14px_rgba(16,36,58,0.09)] transition-all duration-200 hover:border-slate-300/90 hover:shadow-[0_4px_12px_rgba(16,36,58,0.06),0_14px_30px_-14px_rgba(16,36,58,0.12)] ${className}`}
     >
       {children}
     </div>
@@ -28,15 +47,15 @@ export function Badge({
   className?: string;
 }) {
   const styles: Record<string, string> = {
-    blue: 'bg-blue-50 text-blue-900 border-blue-200',
-    green: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    amber: 'bg-amber-50 text-amber-900 border-amber-200',
-    red: 'bg-rose-50 text-rose-800 border-rose-200',
-    neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+    blue: 'bg-[#10243A]/5 text-[#10243A] border-[#10243A]/15',
+    green: 'bg-emerald-50 text-[#059669] border-emerald-200',
+    amber: 'bg-amber-50 text-amber-800 border-amber-200',
+    red: 'bg-red-50 text-[#EF4444] border-red-200',
+    neutral: 'bg-slate-100 text-[#64748B] border-slate-200',
   };
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-tight ${styles[variant]} ${className}`}
     >
       {children}
     </span>
@@ -51,7 +70,7 @@ export function PrimaryButton({
   return (
     <button
       {...props}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F3D7A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0A2D5C] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#10243A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#0B1B2C] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       {children}
     </button>
@@ -66,7 +85,7 @@ export function AccentButton({
   return (
     <button
       {...props}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#15803D] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166534] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#047857] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       {children}
     </button>
@@ -81,7 +100,7 @@ export function SecondaryButton({
   return (
     <button
       {...props}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#172B3A] shadow-2xs transition-all duration-150 hover:border-slate-300 hover:bg-[#F8FAFC] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       {children}
     </button>
@@ -96,20 +115,22 @@ export function SetupRequiredBanner({
   message?: string;
 }) {
   return (
-    <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-6 text-amber-950 shadow-sm">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="rounded-2xl border border-amber-300/80 bg-amber-50/90 p-5 text-[#172B3A] shadow-xs">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-700" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-[#F59E0B]">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
           <div>
-            <h3 className="text-lg font-bold">{title}</h3>
-            <p className="mt-1 text-sm leading-relaxed text-amber-900">{message}</p>
+            <h3 className="text-base font-bold text-[#10243A]">{title}</h3>
+            <p className="mt-0.5 text-sm leading-relaxed text-[#64748B]">{message}</p>
           </div>
         </div>
         <Link
           href="/setup"
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-amber-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-950"
+          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-[#10243A] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0B1B2C]"
         >
-          <Wrench className="h-4 w-4" />
+          <Wrench className="h-4 w-4 text-[#10B981]" />
           Open Setup Guide
         </Link>
       </div>

@@ -90,9 +90,9 @@ export default function AssistantPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0F3D7A] px-6 py-4 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#10243A] px-6 py-4 text-white">
           <div className="flex items-center gap-3">
-            <Bot className="h-7 w-7 text-emerald-300" />
+            <Bot className="h-7 w-7 text-[#10B981]" />
             <div>
               <h1 className="text-xl font-extrabold">{t.chatbot.title}</h1>
               <p className="text-xs text-blue-100">{t.chatbot.subtitle}</p>
@@ -124,7 +124,7 @@ export default function AssistantPage() {
               <div
                 className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   m.role === 'user'
-                    ? 'bg-[#0F3D7A] text-white'
+                    ? 'bg-[#10243A] text-white'
                     : 'border border-slate-200 bg-slate-50 text-slate-900'
                 }`}
               >
@@ -136,10 +136,10 @@ export default function AssistantPage() {
                     <Link
                       key={j.id}
                       href={`/jobs/${j.id}`}
-                      className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs hover:bg-blue-100"
+                      className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs hover:bg-slate-100"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-[#0F3D7A]">{j.title}</span>
+                        <span className="font-bold text-[#10243A]">{j.title}</span>
                         {j.verifiedEmployer && <Badge variant="green">Verified</Badge>}
                       </div>
                       <p className="mt-1 text-slate-600">
@@ -165,7 +165,7 @@ export default function AssistantPage() {
               key={prompt}
               type="button"
               onClick={() => void send(prompt)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-blue-50"
+              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               {prompt}
             </button>

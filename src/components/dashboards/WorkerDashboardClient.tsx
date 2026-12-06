@@ -410,7 +410,7 @@ export function WorkerDashboardClient({
               className="h-16 w-16 rounded-2xl border border-slate-200 object-cover"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0F3D7A] text-xl font-extrabold text-white">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#10243A] text-xl font-extrabold text-white">
               {profile.full_name.slice(0, 1).toUpperCase()}
             </div>
           )}
@@ -436,7 +436,7 @@ export function WorkerDashboardClient({
           </SecondaryButton>
           <Link
             href="/find-jobs"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0F3D7A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0A2D5C]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10243A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B1B2C]"
           >
             <Briefcase className="h-4 w-4" /> Browse All Jobs
           </Link>
@@ -444,7 +444,7 @@ export function WorkerDashboardClient({
       </div>
 
       {bannerMsg && (
-        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-[#0F3D7A]">
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-[#10243A]">
           {bannerMsg}
         </div>
       )}
@@ -453,12 +453,12 @@ export function WorkerDashboardClient({
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Card className="p-4">
           <p className="text-xs font-bold uppercase text-slate-500">Profile Completion</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#0F3D7A]">
+          <p className="mt-1 text-2xl font-extrabold text-[#10243A]">
             {worker.profile_completion_pct}%
           </p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
             <div
-              className="h-full bg-[#15803D]"
+              className="h-full bg-[#059669]"
               style={{ width: `${worker.profile_completion_pct}%` }}
             />
           </div>
@@ -470,7 +470,7 @@ export function WorkerDashboardClient({
         </Card>
         <Card className="p-4">
           <p className="text-xs font-bold uppercase text-slate-500">Verified Completions</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#15803D]">
+          <p className="mt-1 text-2xl font-extrabold text-[#059669]">
             {worker.verified_completions_count}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -481,7 +481,7 @@ export function WorkerDashboardClient({
         <Card className="p-4">
           <p className="text-xs font-bold uppercase text-slate-500">Recorded Earnings</p>
           <p className="mt-1 flex items-center gap-1 text-2xl font-extrabold text-slate-900">
-            <IndianRupee className="h-5 w-5 text-[#15803D]" />
+            <IndianRupee className="h-5 w-5 text-[#059669]" />
             {totalEarnings.toLocaleString('en-IN')}
           </p>
           <p className="mt-1 text-xs text-slate-500">Confirmed work records</p>
@@ -503,7 +503,7 @@ export function WorkerDashboardClient({
             onClick={() => setTab(item.id as WorkerTab)}
             className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
               tab === item.id
-                ? 'bg-[#0F3D7A] text-white'
+                ? 'bg-[#10243A] text-white'
                 : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
@@ -679,7 +679,7 @@ export function WorkerDashboardClient({
                   <div
                     key={conv.id}
                     className={`rounded-xl border p-3 ${
-                      activeConvId === conv.id ? 'border-[#0F3D7A] bg-blue-50/50' : 'border-slate-200'
+                      activeConvId === conv.id ? 'border-[#10243A] bg-slate-50/50' : 'border-slate-200'
                     }`}
                   >
                     <button
@@ -722,7 +722,7 @@ export function WorkerDashboardClient({
                       key={m.id}
                       className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${
                         m.sender_id === profile.id
-                          ? 'ml-auto bg-[#0F3D7A] text-white'
+                          ? 'ml-auto bg-[#10243A] text-white'
                           : 'bg-slate-100 text-slate-900'
                       }`}
                     >
@@ -756,7 +756,7 @@ export function WorkerDashboardClient({
                     Personal & Work Details
                   </h2>
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                    <Upload className="h-4 w-4 text-[#0F3D7A]" />
+                    <Upload className="h-4 w-4 text-[#10243A]" />
                     Upload Photo (≤ 2MB)
                     <input
                       type="file"
@@ -906,7 +906,7 @@ export function WorkerDashboardClient({
                           }
                           className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'border-[#0F3D7A] bg-[#0F3D7A] text-white'
+                              ? 'border-[#10243A] bg-[#10243A] text-white'
                               : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                           }`}
                         >
@@ -955,7 +955,7 @@ export function WorkerDashboardClient({
                         type="button"
                         onClick={handleGenerateAiBio}
                         disabled={aiBioLoading}
-                        className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#0F3D7A] hover:bg-blue-100"
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#10243A] hover:bg-slate-100"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
                         {aiBioLoading ? 'Generating...' : 'Generate with AI'}
@@ -975,7 +975,7 @@ export function WorkerDashboardClient({
                 {/* Private Payment Preference */}
                 <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                    <ShieldCheck className="h-4 w-4 text-[#15803D]" />
+                    <ShieldCheck className="h-4 w-4 text-[#059669]" />
                     <span>
                       Private Payment Preference (Optional — Never Shown Publicly)
                     </span>
@@ -1033,7 +1033,7 @@ export function WorkerDashboardClient({
               />
               <Card className="p-4 text-xs text-slate-600">
                 <p className="flex items-center gap-1.5 font-bold text-slate-900">
-                  <MapPin className="h-4 w-4 text-[#0F3D7A]" /> Privacy Guarantee
+                  <MapPin className="h-4 w-4 text-[#10243A]" /> Privacy Guarantee
                 </p>
                 <p className="mt-1">
                   Your exact home address and payment preferences are strictly protected by PostgreSQL Row Level Security.

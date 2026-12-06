@@ -4,13 +4,17 @@ export interface TranslationDictionary {
   brandName: string;
   tagline: string;
   nav: {
+    home: string;
     findJobs: string;
+    findWorkers: string;
     howItWorks: string;
     about: string;
+    contact: string;
     help: string;
     setup: string;
     login: string;
     register: string;
+    getStarted: string;
     dashboard: string;
     notifications: string;
     savedJobs: string;
@@ -23,6 +27,7 @@ export interface TranslationDictionary {
     subtitle: string;
     searchPlaceholder: string;
     locationPlaceholder: string;
+    categoryPlaceholder: string;
     searchBtn: string;
     voiceSearchBtn: string;
     workerCta: string;
@@ -35,6 +40,7 @@ export interface TranslationDictionary {
     employerBenefits: string;
     aiMatchingTitle: string;
     liveStatsTitle: string;
+    trustTitle: string;
     testimonialsTitle: string;
     testimonialsNotice: string;
     faqTitle: string;
@@ -75,13 +81,17 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
     brandName: 'UdyogaMitra',
     tagline: 'Connecting Skills. Creating Opportunities.',
     nav: {
+      home: 'Home',
       findJobs: 'Find Jobs',
+      findWorkers: 'Find Workers',
       howItWorks: 'How It Works',
       about: 'About Us',
+      contact: 'Contact',
       help: 'Help & Support',
       setup: 'Setup Status',
-      login: 'Sign In',
-      register: 'Join Free',
+      login: 'Login',
+      register: 'Register',
+      getStarted: 'Get Started',
       dashboard: 'Dashboard',
       notifications: 'Alerts',
       savedJobs: 'Saved Jobs',
@@ -89,30 +99,32 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
       logout: 'Sign Out',
     },
     hero: {
-      badge: 'AI-Powered Daily-Wage Employment Portal for India',
-      title: 'Find Trusted Local Work Near You — Simply & Safely.',
+      badge: 'Verified Local Employment Platform • India',
+      title: 'Connecting Skills With Opportunities.',
       subtitle:
-        'Built for workers, contractors, shops, farms, and factories. Search by voice or PIN code in Kannada, English, and Hindi with transparent daily wages.',
-      searchPlaceholder: 'Search skill or job (e.g. Masonry, Painting, Helper)',
-      locationPlaceholder: 'District, city, village or PIN code',
+        'UdyogaMitra connects daily-wage workers with nearby employment opportunities, helping workers find jobs and employers find the right skills.',
+      searchPlaceholder: 'Search skill or trade (e.g. Masonry, Electrical)',
+      locationPlaceholder: 'City, district, village or PIN code',
+      categoryPlaceholder: 'All Job Categories',
       searchBtn: 'Search Jobs',
       voiceSearchBtn: 'Speak to Search',
-      workerCta: 'I Want Work (Worker)',
-      employerCta: 'I Want to Hire (Employer)',
+      workerCta: 'Find Work',
+      employerCta: 'Hire Workers',
     },
     sections: {
-      popularCategories: 'Popular Daily-Wage & Trade Categories',
-      howItWorks: 'How UdyogaMitra Works in 3 Easy Steps',
-      workerBenefits: 'Why Workers Trust UdyogaMitra',
-      employerBenefits: 'Why Employers & Contractors Hire Here',
-      aiMatchingTitle: 'Transparent AI Job Matching — Never a Black Box',
-      liveStatsTitle: 'Platform Activity Snapshot',
+      popularCategories: 'Explore High-Demand Work Categories',
+      howItWorks: 'How UdyogaMitra Works',
+      workerBenefits: 'For Workers',
+      employerBenefits: 'For Employers',
+      aiMatchingTitle: 'Explainable AI Skill Matching',
+      liveStatsTitle: 'Platform Statistics',
+      trustTitle: 'Built on Trust, Privacy & Fair Wages',
       testimonialsTitle: 'Community Stories',
       testimonialsNotice:
-        'Sample preview stories shown for illustration until verified community submissions are published.',
+        'Sample stories shown until verified community testimonials are published.',
       faqTitle: 'Frequently Asked Questions',
       sampleNotice:
-        'Showing clearly labelled sample preview jobs because live Supabase credentials are not yet configured.',
+        'Showing clearly labelled sample preview listings until live Supabase credentials are connected.',
     },
     common: {
       dailyWage: 'Daily Wage',
@@ -120,11 +132,11 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
       applyNow: 'Apply Now',
       saveJob: 'Save Job',
       saved: 'Saved',
-      viewDetails: 'View Job',
+      viewDetails: 'Apply Now',
       emergencyBadge: 'Urgent / Today',
       verifiedEmployer: 'Verified Employer',
       unverifiedEmployer: 'Verification Pending',
-      samplePreviewBadge: 'Sample Preview Data',
+      samplePreviewBadge: 'Sample Preview',
       foodProvided: 'Food Included',
       stayProvided: 'Stay Included',
       workersNeeded: 'Workers Needed',
@@ -137,24 +149,28 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
     chatbot: {
       buttonLabel: 'Ask UdyogaMitra AI',
       title: 'UdyogaMitra Assistant',
-      subtitle: 'Kannada • English • Hindi Support',
+      subtitle: 'English • ಕನ್ನಡ • हिन्दी',
       placeholder: 'Ask about nearby jobs, wages, or safety...',
       send: 'Send',
       disclaimer:
-        'Shows only real database jobs & verified badges. Never fabricates employer status.',
+        'Grounded exclusively in database records and verified employer statuses.',
     },
   },
   kn: {
     brandName: 'ಉದ್ಯೋಗಮಿತ್ರ',
     tagline: 'ಕೌಶಲ್ಯಗಳನ್ನು ಜೋಡಿಸುತ್ತೇವೆ. ಅವಕಾಶಗಳನ್ನು ಸೃಷ್ಟಿಸುತ್ತೇವೆ.',
     nav: {
+      home: 'ಮುಖಪುಟ',
       findJobs: 'ಕೆಲಸ ಹುಡುಕಿ',
+      findWorkers: 'ಕಾರ್ಮಿಕರನ್ನು ಹುಡುಕಿ',
       howItWorks: 'ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
       about: 'ನಮ್ಮ ಬಗ್ಗೆ',
+      contact: 'ಸಂಪರ್ಕಿಸಿ',
       help: 'ಸಹಾಯ',
       setup: 'ಸೆಟಪ್ ಸ್ಥಿತಿ',
       login: 'ಲಾಗಿನ್',
-      register: 'ಉಚಿತ ನೋಂದಣಿ',
+      register: 'ನೋಂದಣಿ',
+      getStarted: 'ಪ್ರಾರಂಭಿಸಿ',
       dashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
       notifications: 'ಸೂಚನೆಗಳು',
       savedJobs: 'ಉಳಿಸಿದ ಕೆಲಸಗಳು',
@@ -162,24 +178,26 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
       logout: 'ಲಾಗ್ ಔಟ್',
     },
     hero: {
-      badge: 'ಭಾರತದ ದಿನಗೂಲಿ ಕಾರ್ಮಿಕರಿಗಾಗಿ AI ಉದ್ಯೋಗ ವೇದಿಕೆ',
-      title: 'ನಿಮ್ಮ ಹತ್ತಿರದ ನಂಬಿಕಸ್ತ ಕೆಲಸವನ್ನು ಸುಲಭವಾಗಿ ಹುಡುಕಿ.',
+      badge: 'ಭಾರತದ ನಂಬಿಕಸ್ತ ಸ್ಥಳೀಯ ಉದ್ಯೋಗ ವೇದಿಕೆ',
+      title: 'ಕೌಶಲ್ಯಗಳನ್ನು ಅವಕಾಶಗಳೊಂದಿಗೆ ಜೋಡಿಸಿ.',
       subtitle:
-        'ಕಾರ್ಮಿಕರು, ಗುತ್ತಿಗೆದಾರರು, ಅಂಗಡಿಗಳು, ಕೃಷಿ ಮತ್ತು ಕಾರ್ಖಾನೆಗಳಿಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ. ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ ಧ್ವನಿ ಅಥವಾ ಪಿನ್‌ಕೋಡ್ ಮೂಲಕ ಹುಡುಕಿ.',
-      searchPlaceholder: 'ಕೌಶಲ್ಯ ಅಥವಾ ಕೆಲಸ ಹುಡುಕಿ (ಉದಾ: ಮೇಸ್ತ್ರಿ, ಪೇಂಟಿಂಗ್)',
+        'ಉದ್ಯೋಗಮಿತ್ರ ದಿನಗೂಲಿ ಕಾರ್ಮಿಕರನ್ನು ಹತ್ತಿರದ ಉದ್ಯೋಗಾವಕಾಶಗಳೊಂದಿಗೆ ಜೋಡಿಸುತ್ತದೆ — ಕಾರ್ಮಿಕರಿಗೆ ಸೂಕ್ತ ಕೆಲಸ ಮತ್ತು ಉದ್ಯೋಗದಾತರಿಗೆ ಸರಿಯಾದ ಕೌಶಲ್ಯ.',
+      searchPlaceholder: 'ಕೌಶಲ್ಯ ಅಥವಾ ಕೆಲಸ ಹುಡುಕಿ (ಉದಾ: ಮೇಸ್ತ್ರಿ, ಎಲೆಕ್ಟ್ರಿಷಿಯನ್)',
       locationPlaceholder: 'ಜಿಲ್ಲೆ, ನಗರ, ಗ್ರಾಮ ಅಥವಾ ಪಿನ್ ಕೋಡ್',
+      categoryPlaceholder: 'ಎಲ್ಲಾ ವಿಭಾಗಗಳು',
       searchBtn: 'ಕೆಲಸ ಹುಡುಕಿ',
       voiceSearchBtn: 'ಮಾತಿನ ಮೂಲಕ ಹುಡುಕಿ',
-      workerCta: 'ನನಗೆ ಕೆಲಸ ಬೇಕು (ಕಾರ್ಮಿಕ)',
-      employerCta: 'ಕೆಲಸಗಾರರು ಬೇಕು (ಉದ್ಯೋಗದಾತ)',
+      workerCta: 'ಕೆಲಸ ಹುಡುಕಿ',
+      employerCta: 'ಕಾರ್ಮಿಕರನ್ನು ನೇಮಿಸಿ',
     },
     sections: {
       popularCategories: 'ಪ್ರಮುಖ ದಿನಗೂಲಿ ಮತ್ತು ಕೌಶಲ್ಯ ವಿಭಾಗಗಳು',
       howItWorks: 'ಉದ್ಯೋಗಮಿತ್ರ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?',
-      workerBenefits: 'ಕಾರ್ಮಿಕರಿಗೆ ಪ್ರಮುಖ ಲಾಭಗಳು',
-      employerBenefits: 'ಉದ್ಯೋಗದಾತರಿಗೆ ಪ್ರಮುಖ ಲಾಭಗಳು',
-      aiMatchingTitle: 'ಪಾರದರ್ಶಕ AI ಕೆಲಸ ಹೊಂದಾಣಿಕೆ',
+      workerBenefits: 'ಕಾರ್ಮಿಕರಿಗಾಗಿ',
+      employerBenefits: 'ಉದ್ಯೋಗದಾತರಿಗಾಗಿ',
+      aiMatchingTitle: 'ಪಾರದರ್ಶಕ AI ಕೌಶಲ್ಯ ಹೊಂದಾಣಿಕೆ',
       liveStatsTitle: 'ವೇದಿಕೆಯ ಅಂಕಿಅಂಶಗಳು',
+      trustTitle: 'ಭದ್ರತೆ, ಗೌಪ್ಯತೆ ಮತ್ತು ನ್ಯಾಯಯುತ ವೇತನ',
       testimonialsTitle: 'ಸಮುದಾಯದ ಅನುಭವಗಳು',
       testimonialsNotice:
         'ನೈಜ ಬಳಕೆದಾರರ ವಿಮರ್ಶೆಗಳು ಪ್ರಕಟವಾಗುವವರೆಗೆ ಮಾದರಿ ಅನುಭವಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ.',
@@ -193,7 +211,7 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
       applyNow: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ',
       saveJob: 'ಉಳಿಸಿ',
       saved: 'ಉಳಿಸಲಾಗಿದೆ',
-      viewDetails: 'ವಿವರ ನೋಡಿ',
+      viewDetails: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ',
       emergencyBadge: 'ತುರ್ತು / ಇಂದೇ',
       verifiedEmployer: 'ಪರಿಶೀಲಿಸಿದ ಉದ್ಯೋಗದಾತ',
       unverifiedEmployer: 'ಪರಿಶೀಲನೆ ಬಾಕಿ',
@@ -210,7 +228,7 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
     chatbot: {
       buttonLabel: 'ಉದ್ಯೋಗಮಿತ್ರ AI ಸಹಾಯ',
       title: 'ಉದ್ಯೋಗಮಿತ್ರ ಸಹಾಯಕ',
-      subtitle: 'ಕನ್ನಡ • English • हिन्दी ಸಹಾಯ',
+      subtitle: 'ಕನ್ನಡ • English • हिन्दी',
       placeholder: 'ಹತ್ತಿರದ ಕೆಲಸ, ಸಂಬಳ ಅಥವಾ ಸುರಕ್ಷತೆ ಬಗ್ಗೆ ಕೇಳಿ...',
       send: 'ಕಳುಹಿಸಿ',
       disclaimer: 'ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿರುವ ನಿಜವಾದ ಕೆಲಸಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸುತ್ತದೆ.',
@@ -220,13 +238,17 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
     brandName: 'उद्योगमित्र',
     tagline: 'कौशल को जोड़ें। अवसरों का निर्माण करें।',
     nav: {
+      home: 'होम',
       findJobs: 'काम खोजें',
+      findWorkers: 'श्रमिक खोजें',
       howItWorks: 'कैसे काम करता है',
       about: 'हमारे बारे में',
+      contact: 'संपर्क करें',
       help: 'सहायता',
       setup: 'सेटअप स्थिति',
       login: 'लॉग इन',
-      register: 'मुफ़्त जुड़ें',
+      register: 'रजिस्टर',
+      getStarted: 'शुरू करें',
       dashboard: 'डैशबोर्ड',
       notifications: 'सूचनाएं',
       savedJobs: 'सहेजे गए काम',
@@ -234,24 +256,26 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
       logout: 'लॉग आउट',
     },
     hero: {
-      badge: 'भारत के दैनिक वेतन श्रमिकों के लिए AI रोजगार मंच',
-      title: 'अपने पास भरोसेमंद रोज़गार आसानी और सुरक्षा से पाएं।',
+      badge: 'विश्वसनीय स्थानीय रोजगार मंच • भारत',
+      title: 'कौशल को अवसरों से जोड़ें।',
       subtitle:
-        'श्रमिकों, ठेकेदारों, दुकानों, खेतों और कारखानों के लिए बनाया गया। कन्नड़, अंग्रेजी और हिंदी में आवाज़ या पिन कोड से काम खोजें।',
-      searchPlaceholder: 'कौशल या काम खोजें (जैसे राजमिस्त्री, पेंटिंग)',
+        'उद्योगमित्र दैनिक वेतन श्रमिकों को पास के रोजगार अवसरों से जोड़ता है, जिससे श्रमिकों को काम और नियोक्ताओं को सही कौशल मिल सके।',
+      searchPlaceholder: 'कौशल या काम खोजें (जैसे राजमिस्त्री, इलेक्ट्रीशियन)',
       locationPlaceholder: 'ज़िला, शहर, गाँव या पिन कोड',
+      categoryPlaceholder: 'सभी श्रेणियाँ',
       searchBtn: 'काम खोजें',
       voiceSearchBtn: 'बोलकर खोजें',
-      workerCta: 'मुझे काम चाहिए (श्रमिक)',
-      employerCta: 'मुझे कर्मचारी चाहिए (नियोक्ता)',
+      workerCta: 'काम खोजें',
+      employerCta: 'श्रमिक नियुक्त करें',
     },
     sections: {
-      popularCategories: 'लोकप्रिय दैनिक वेतन और कौशल श्रेणियाँ',
-      howItWorks: 'उद्योगमित्र 3 आसान चरणों में कैसे काम करता है',
-      workerBenefits: 'श्रमिक उद्योगमित्र पर भरोसा क्यों करते हैं',
-      employerBenefits: 'नियोक्ता और ठेकेदार यहाँ से भर्ती क्यों करते हैं',
-      aiMatchingTitle: 'पारदर्शी AI जॉब मैचिंग',
-      liveStatsTitle: 'प्लेटफ़ॉर्म गतिविधि',
+      popularCategories: 'लोकप्रिय कार्य श्रेणियाँ',
+      howItWorks: 'उद्योगमित्र कैसे काम करता है',
+      workerBenefits: 'श्रमिकों के लिए',
+      employerBenefits: 'नियोक्ताओं के लिए',
+      aiMatchingTitle: 'पारदर्शी AI कौशल मिलान',
+      liveStatsTitle: 'प्लेटफ़ॉर्म आंकड़े',
+      trustTitle: 'विश्वास, गोपनीयता और उचित वेतन',
       testimonialsTitle: 'समुदाय की कहानियाँ',
       testimonialsNotice:
         'सत्यापित उपयोगकर्ता समीक्षाएं आने तक उदाहरण कहानियाँ दिखाई जा रही हैं।',
@@ -265,11 +289,11 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
       applyNow: 'आवेदन करें',
       saveJob: 'सहेजें',
       saved: 'सहेजा गया',
-      viewDetails: 'विवरण देखें',
+      viewDetails: 'आवेदन करें',
       emergencyBadge: 'तुरंत / आज',
       verifiedEmployer: 'सत्यापित नियोक्ता',
       unverifiedEmployer: 'सत्यापन लंबित',
-      samplePreviewBadge: 'सैंपल प्रीव्यू डेटा',
+      samplePreviewBadge: 'सैंपल प्रीव्यू',
       foodProvided: 'भोजन उपलब्ध',
       stayProvided: 'रहने की सुविधा',
       workersNeeded: 'आवश्यक श्रमिक',
@@ -282,7 +306,7 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationDictionary> = {
     chatbot: {
       buttonLabel: 'उद्योगमित्र AI सहायक',
       title: 'उद्योगमित्र सहायक',
-      subtitle: 'ಕನ್ನಡ • English • हिन्दी सहायता',
+      subtitle: 'English • ಕನ್ನಡ • हिन्दी',
       placeholder: 'नज़दीकी काम, वेतन या सुरक्षा के बारे में पूछें...',
       send: 'भेजें',
       disclaimer: 'केवल डेटाबेस में मौजूद वास्तविक नौकरियाँ दिखाता है।',
