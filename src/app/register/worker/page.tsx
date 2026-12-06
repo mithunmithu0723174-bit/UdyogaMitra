@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { HardHat, KeyRound, Smartphone } from 'lucide-react';
+import { HardHat, Info, KeyRound, Smartphone } from 'lucide-react';
 import { AccentButton, Card, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -14,7 +14,24 @@ export default function WorkerRegisterPage() {
   const router = useRouter();
   const supabase = getSupabaseBrowserClient();
 
-  const [regMethod, setRegMethod] = useState<'otp' | 'password'>('otp');
+  const [regMethod, setRegMethod] = useState<'otp' | 'password'>('password');
+  const [phoneOtpAvailable, setPhoneOtpAvailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/otp/status', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { phoneProviderEnabled?: boolean } | null) => {
+        if (!active || !data) return;
+        const enabled = Boolean(data.phoneProviderEnabled);
+        setPhoneOtpAvailable(enabled);
+        if (enabled) setRegMethod('otp');
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const [form, setForm] = useState({
     fullName: '',
     mobileNumber: '',
@@ -104,19 +121,16 @@ export default function WorkerRegisterPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setRegMethod('otp');
-              setError(null);
-            }}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold transition ${
-              regMethod === 'otp' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
-            }`}
-          >
-            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP (SMS)
-          </button>
+        {!phoneOtpAvailable && (
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#138985]/30 bg-[#EEF8F7] px-3.5 py-2.5 text-xs text-[#0D4946]">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#138985]" />
+            <span>
+              <strong>Email &amp; Password registration is active now.</strong> Mobile SMS OTP unlocks automatically once Phone Auth + Twilio is enabled in Supabase Dashboard.
+            </span>
+          </div>
+        )}
+
+        <div className="mt-5 grid grid-cols-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-1">
           <button
             type="button"
             onClick={() => {
@@ -128,6 +142,18 @@ export default function WorkerRegisterPage() {
             }`}
           >
             <KeyRound className="h-3.5 w-3.5" /> Email &amp; Password
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRegMethod('otp');
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold transition ${
+              regMethod === 'otp' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
+            }`}
+          >
+            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP {!phoneOtpAvailable ? '(Setup Required)' : '(SMS)'}
           </button>
         </div>
 

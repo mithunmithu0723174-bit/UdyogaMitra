@@ -106,6 +106,16 @@ export async function POST(request: Request) {
         details: { identifierSuffix: loginEmail.slice(-12) },
         ipAddress: clientIp,
       });
+      if (signInErr?.message.toLowerCase().includes('email not confirmed')) {
+        return NextResponse.json(
+          {
+            error:
+              'Please confirm your email address using the verification link sent to your inbox before signing in.',
+          },
+          { status: 403 }
+        );
+      }
+
       return NextResponse.json(
         { error: 'Invalid credentials. Please check your mobile number/email and password.' },
         { status: 401 }

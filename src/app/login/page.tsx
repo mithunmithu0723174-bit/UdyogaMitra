@@ -20,6 +20,21 @@ function LoginFormInner() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resendInfo, setResendInfo] = useState<string | null>(null);
+
+  const handleResendConfirmation = async () => {
+    if (!supabase || !identifier.includes('@')) return;
+    setResendInfo(null);
+    const { error: resendErr } = await supabase.auth.resend({
+      type: 'signup',
+      email: identifier.trim().toLowerCase(),
+    });
+    if (resendErr) {
+      setError(resendErr.message);
+    } else {
+      setResendInfo(`Confirmation link resent to ${identifier.trim().toLowerCase()}. Check inbox/spam and click the link before signing in.`);
+    }
+  };
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,8 +155,22 @@ function LoginFormInner() {
             </div>
 
             {error && (
-              <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
-                {error}
+              <div className="space-y-2 rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
+                <p>{error}</p>
+                {error.toLowerCase().includes('email') && identifier.includes('@') && (
+                  <button
+                    type="button"
+                    onClick={() => void handleResendConfirmation()}
+                    className="font-bold text-[#0D4946] underline"
+                  >
+                    Resend email confirmation link
+                  </button>
+                )}
+              </div>
+            )}
+            {resendInfo && (
+              <div className="rounded-xl border border-[#138985]/30 bg-[#EEF8F7] p-3 text-xs font-semibold text-[#0D4946]">
+                {resendInfo}
               </div>
             )}
 
