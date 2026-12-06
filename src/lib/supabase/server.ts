@@ -1,5 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 
 export async function createSupabaseServerClient(): Promise<SupabaseClient | null> {
@@ -25,6 +25,27 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient | nul
         } catch {
           // Called from a Server Component where setting cookies is handled in proxy.ts
         }
+      },
+    },
+  });
+}
+
+export function createSupabaseTokenClient(accessToken: string): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+  if (!url || !anonKey || !accessToken) {
+    return null;
+  }
+
+  return createClient(url, anonKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
       },
     },
   });

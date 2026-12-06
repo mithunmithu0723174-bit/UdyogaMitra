@@ -1,5 +1,8 @@
 import 'server-only';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import {
+  createSupabaseServerClient,
+  createSupabaseTokenClient,
+} from '@/lib/supabase/server';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import type { EmployerProfile, Profile, UserRole, WorkerProfile } from '@/types/domain';
 
@@ -124,9 +127,13 @@ export async function logAuditEvent(params: {
   entityId?: string | null;
   details?: Record<string, unknown>;
   ipAddress?: string | null;
+  accessToken?: string | null;
 }): Promise<void> {
   const admin = getSupabaseAdminClient();
-  const writer = admin ?? (await createSupabaseServerClient());
+  const writer =
+    admin ??
+    (params.accessToken ? createSupabaseTokenClient(params.accessToken) : null) ??
+    (await createSupabaseServerClient());
   if (!writer) return;
   try {
     await writer.from('audit_logs').insert({

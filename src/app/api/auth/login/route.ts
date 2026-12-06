@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import {
+  createSupabaseServerClient,
+  createSupabaseTokenClient,
+} from '@/lib/supabase/server';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { isSupabaseConfigured } from '@/lib/env';
 import { logAuditEvent } from '@/lib/auth/session';
@@ -123,7 +126,12 @@ export async function POST(request: Request) {
     }
 
     const admin = getSupabaseAdminClient();
-    const profileReader = admin ?? supabase;
+    const profileReader =
+      admin ??
+      (data.session?.access_token
+        ? createSupabaseTokenClient(data.session.access_token)
+        : null) ??
+      supabase;
     const { data: profile } = await profileReader
       .from('profiles')
       .select('role, is_active, is_suspended')
@@ -151,6 +159,7 @@ export async function POST(request: Request) {
       entityType: 'auth',
       entityId: data.user.id,
       ipAddress: clientIp,
+      accessToken: data.session?.access_token,
     });
 
     return NextResponse.json({

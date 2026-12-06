@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import {
+  createSupabaseServerClient,
+  createSupabaseTokenClient,
+} from '@/lib/supabase/server';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { isSupabaseConfigured } from '@/lib/env';
 import { logAuditEvent } from '@/lib/auth/session';
@@ -101,7 +104,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = getSupabaseAdminClient() ?? supabase;
+    const db =
+      getSupabaseAdminClient() ??
+      (data.session?.access_token
+        ? createSupabaseTokenClient(data.session.access_token)
+        : null) ??
+      supabase;
     const [{ data: profile }, { data: adminRoleRow }] = await Promise.all([
       db
         .from('profiles')
@@ -163,6 +171,7 @@ export async function POST(request: Request) {
       entityId: adminRoleRow?.id ?? data.user.id,
       details: { roleLevel: adminRoleRow?.role_level ?? 'admin' },
       ipAddress: clientIp,
+      accessToken: data.session?.access_token,
     });
 
     return NextResponse.json({

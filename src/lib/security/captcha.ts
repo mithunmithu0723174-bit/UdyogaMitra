@@ -6,12 +6,18 @@ import { getCaptchaConfig } from '@/lib/env';
 const EPHEMERAL_FALLBACK_KEY = randomBytes(32).toString('hex');
 
 function getChallengeSecret(): string {
-  return (
+  const configured =
     process.env.CAPTCHA_CHALLENGE_SECRET?.trim() ||
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    process.env.VERCEL_OIDC_TOKEN?.trim() ||
-    EPHEMERAL_FALLBACK_KEY
-  );
+    process.env.VERCEL_DEPLOYMENT_ID?.trim();
+
+  if (configured) {
+    return createHmac('sha256', configured)
+      .update('udyogamitra-captcha-hmac-v1')
+      .digest('hex');
+  }
+
+  return EPHEMERAL_FALLBACK_KEY;
 }
 
 export interface CaptchaChallengePayload {
