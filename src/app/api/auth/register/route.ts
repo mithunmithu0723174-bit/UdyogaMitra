@@ -9,10 +9,11 @@ import { logAuditEvent } from '@/lib/auth/session';
 export async function POST(request: Request) {
   try {
     const clientIp = getClientIdentifier(request);
+    const authLimit = Math.max(5, Number(process.env.AUTH_RATE_LIMIT_PER_MIN || 12));
     const rl = await checkRateLimit({
       key: `register:${clientIp}`,
-      limit: 12,
-      windowSeconds: 300,
+      limit: authLimit,
+      windowSeconds: 60,
     });
     if (!rl.allowed) {
       return NextResponse.json(

@@ -7,9 +7,17 @@ export function resolveLanguageModel(): {
   model: LanguageModel | string | null;
   source: 'vercel_ai_gateway' | 'gemini_direct' | 'openai_direct' | 'none';
 } {
+  const sharedGeminiModel = process.env.GEMINI_MODEL?.trim();
+  const normalizedGatewayModel =
+    process.env.AI_GATEWAY_MODEL?.trim() ||
+    (sharedGeminiModel
+      ? sharedGeminiModel.includes('/')
+        ? sharedGeminiModel
+        : `google/${sharedGeminiModel}`
+      : 'google/gemini-2.5-flash');
+
   if (process.env.AI_GATEWAY_API_KEY?.trim() || process.env.VERCEL_OIDC_TOKEN?.trim()) {
-    const gatewayModel = process.env.AI_GATEWAY_MODEL?.trim() || 'google/gemini-2.5-flash';
-    return { model: gatewayModel, source: 'vercel_ai_gateway' };
+    return { model: normalizedGatewayModel, source: 'vercel_ai_gateway' };
   }
 
   const geminiKey =
@@ -19,7 +27,10 @@ export function resolveLanguageModel(): {
 
   if (geminiKey) {
     const google = createGoogleGenerativeAI({ apiKey: geminiKey });
-    return { model: google('gemini-2.5-flash'), source: 'gemini_direct' };
+    return {
+      model: google(sharedGeminiModel?.replace(/^google\//, '') || 'gemini-2.5-flash'),
+      source: 'gemini_direct',
+    };
   }
 
   const openaiKey = process.env.OPENAI_API_KEY?.trim();

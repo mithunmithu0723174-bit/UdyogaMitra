@@ -8,7 +8,8 @@ import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
 export async function POST(request: Request) {
   try {
     const clientIp = getClientIdentifier(request);
-    const rl = await checkRateLimit({ key: `ai-chat:${clientIp}`, limit: 40, windowSeconds: 300 });
+    const chatLimit = Math.max(5, Number(process.env.RATE_LIMIT_PER_MIN || 30));
+    const rl = await checkRateLimit({ key: `ai-chat:${clientIp}`, limit: chatLimit, windowSeconds: 60 });
     if (!rl.allowed) {
       return NextResponse.json(
         { error: 'Too many chat messages. Please wait a moment.' },
