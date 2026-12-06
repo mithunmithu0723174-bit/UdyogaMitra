@@ -5,6 +5,8 @@ export interface SetupDiagnostics {
   aiMode: 'vercel_ai_gateway' | 'gemini_direct' | 'openai_direct' | 'rule_based_fallback';
   mapsMode: 'google_maps' | 'openstreetmap';
   smsConfigured: boolean;
+  captchaConfigured: boolean;
+  captchaMode: 'cloudflare_turnstile' | 'signed_challenge';
   rateLimitMode: 'upstash_redis' | 'memory_fallback';
   missingEnvKeys: string[];
 }
@@ -88,6 +90,28 @@ export function hasTwilioConfig(): boolean {
   );
 }
 
+export function getCaptchaConfig(): {
+  configured: boolean;
+  mode: 'cloudflare_turnstile' | 'signed_challenge';
+  siteKey: string | null;
+} {
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null;
+  const secret =
+    process.env.TURNSTILE_SECRET?.trim() || process.env.TURNSTILE_SECRET_KEY?.trim() || '';
+  if (siteKey && secret) {
+    return {
+      configured: true,
+      mode: 'cloudflare_turnstile',
+      siteKey,
+    };
+  }
+  return {
+    configured: false,
+    mode: 'signed_challenge',
+    siteKey: null,
+  };
+}
+
 export function getSetupDiagnostics(): SetupDiagnostics {
   const missingEnvKeys: string[] = [];
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()) {
@@ -102,6 +126,7 @@ export function getSetupDiagnostics(): SetupDiagnostics {
 
   const ai = getAiProviderStatus();
   const maps = getMapsConfig();
+  const captcha = getCaptchaConfig();
   const hasRedis = Boolean(
     process.env.UPSTASH_REDIS_REST_URL?.trim() &&
       process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
@@ -114,6 +139,8 @@ export function getSetupDiagnostics(): SetupDiagnostics {
     aiMode: ai.mode,
     mapsMode: maps.mode,
     smsConfigured: hasTwilioConfig(),
+    captchaConfigured: captcha.configured,
+    captchaMode: captcha.mode,
     rateLimitMode: hasRedis ? 'upstash_redis' : 'memory_fallback',
     missingEnvKeys,
   };

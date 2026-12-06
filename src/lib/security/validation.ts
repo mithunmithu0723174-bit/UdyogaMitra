@@ -176,3 +176,28 @@ export const aiChatRequestSchema = z.object({
     .max(12)
     .optional(),
 });
+
+export const otpGuardSchema = z.object({
+  phone: z.string().trim().min(10).max(20),
+  intent: z.enum(['login', 'register']).default('login'),
+  action: z.enum(['otp_login', 'otp_register']).default('otp_login'),
+  captchaToken: z.string().trim().max(4096).optional(),
+  challengeToken: z.string().trim().max(512).optional(),
+  challengeAnswer: z.string().trim().max(20).optional(),
+});
+
+export const otpCompleteSchema = z.object({
+  intent: z.enum(['login', 'register']).default('login'),
+  role: z.enum(['worker', 'employer']).optional(),
+  fullName: z.string().trim().min(2).max(120).optional(),
+  preferredLanguage: z.enum(['en', 'kn', 'hi']).optional(),
+  state: z.string().trim().max(80).optional(),
+  district: z.string().trim().max(80).optional(),
+  cityOrVillage: z.string().trim().max(100).optional(),
+  expectedDailyWage: z.coerce.number().int().min(0).max(20000).optional().nullable(),
+  businessName: z.string().trim().max(160).optional(),
+  ownerName: z.string().trim().max(120).optional(),
+  businessCategory: z.string().trim().max(80).optional(),
+  businessLocation: z.string().trim().max(180).optional(),
+  businessAddress: z.string().trim().max(300).optional(),
+});

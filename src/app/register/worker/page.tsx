@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { HardHat } from 'lucide-react';
+import { HardHat, KeyRound, Smartphone } from 'lucide-react';
 import { AccentButton, Card, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
@@ -13,6 +14,7 @@ export default function WorkerRegisterPage() {
   const router = useRouter();
   const supabase = getSupabaseBrowserClient();
 
+  const [regMethod, setRegMethod] = useState<'otp' | 'password'>('otp');
   const [form, setForm] = useState({
     fullName: '',
     mobileNumber: '',
@@ -102,116 +104,229 @@ export default function WorkerRegisterPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Full Name *</label>
-              <input
-                required
-                type="text"
-                value={form.fullName}
-                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                placeholder="e.g. Ravi Kumar"
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Mobile Number *</label>
-              <input
-                required
-                type="tel"
-                value={form.mobileNumber}
-                onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
-                placeholder="10-digit mobile number"
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
+        <div className="mt-6 grid grid-cols-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setRegMethod('otp');
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold transition ${
+              regMethod === 'otp' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
+            }`}
+          >
+            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP (+91)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRegMethod('password');
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold transition ${
+              regMethod === 'password' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
+            }`}
+          >
+            <KeyRound className="h-3.5 w-3.5" /> Email &amp; Password
+          </button>
+        </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Email (Optional)</label>
-              <input
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="you@example.com"
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
+        {regMethod === 'otp' ? (
+          <div className="mt-6 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">Full Name *</label>
+                <input
+                  required
+                  type="text"
+                  value={form.fullName}
+                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                  placeholder="e.g. Ravi Kumar"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Expected Daily Wage (₹)
+                </label>
+                <input
+                  type="number"
+                  min={100}
+                  value={form.expectedDailyWage}
+                  onChange={(e) => setForm({ ...form, expectedDailyWage: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Password *</label>
-              <input
-                required
-                minLength={8}
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="Minimum 8 characters"
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">State</label>
-              <input
-                type="text"
-                value={form.state}
-                onChange={(e) => setForm({ ...form, state: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">State</label>
+                <input
+                  type="text"
+                  value={form.state}
+                  onChange={(e) => setForm({ ...form, state: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">District</label>
+                <input
+                  type="text"
+                  value={form.district}
+                  onChange={(e) => setForm({ ...form, district: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">City or Village</label>
+                <input
+                  type="text"
+                  value={form.cityOrVillage}
+                  onChange={(e) => setForm({ ...form, cityOrVillage: e.target.value })}
+                  placeholder="e.g. Yelahanka"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">District</label>
-              <input
-                type="text"
-                value={form.district}
-                onChange={(e) => setForm({ ...form, district: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">City or Village</label>
-              <input
-                type="text"
-                value={form.cityOrVillage}
-                onChange={(e) => setForm({ ...form, cityOrVillage: e.target.value })}
-                placeholder="e.g. Yelahanka"
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
 
-          <div>
-            <label className="block text-sm font-bold text-[#0F2928]">
-              Expected Daily Wage (₹)
-            </label>
-            <input
-              type="number"
-              min={100}
-              value={form.expectedDailyWage}
-              onChange={(e) => setForm({ ...form, expectedDailyWage: e.target.value })}
-              className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+            <PhoneOtpAuthCard
+              mode="register"
+              lockedRole="worker"
+              controlledPhoneDigits={form.mobileNumber}
+              onPhoneDigitsChange={(digits) => setForm({ ...form, mobileNumber: digits })}
+              onBeforeSendOtp={() =>
+                form.fullName.trim().length < 2
+                  ? 'Please enter your Full Name (at least 2 characters) first.'
+                  : null
+              }
+              registrationPayload={{
+                role: 'worker',
+                fullName: form.fullName.trim(),
+                preferredLanguage: language,
+                state: form.state.trim(),
+                district: form.district.trim(),
+                cityOrVillage: form.cityOrVillage.trim(),
+                expectedDailyWage: form.expectedDailyWage
+                  ? Number(form.expectedDailyWage)
+                  : null,
+              }}
+              submitButtonLabel="Send 6-Digit OTP & Register"
             />
           </div>
-
-          {error && (
-            <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-sm font-semibold text-[#D9383A]">
-              {error}
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">Full Name *</label>
+                <input
+                  required
+                  type="text"
+                  value={form.fullName}
+                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                  placeholder="e.g. Ravi Kumar"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">Mobile Number *</label>
+                <input
+                  required
+                  type="tel"
+                  value={form.mobileNumber}
+                  onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
+                  placeholder="10-digit mobile number"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
             </div>
-          )}
-          {success && (
-            <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-sm font-semibold text-[#0D4946]">
-              {success}
-            </div>
-          )}
 
-          <AccentButton type="submit" disabled={loading || !supabase} className="w-full">
-            {loading ? 'Creating Worker Account...' : 'Create Worker Account'}
-          </AccentButton>
-        </form>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">Email *</label>
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="you@example.com"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">Password *</label>
+                <input
+                  required
+                  minLength={8}
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="Minimum 8 characters"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">State</label>
+                <input
+                  type="text"
+                  value={form.state}
+                  onChange={(e) => setForm({ ...form, state: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">District</label>
+                <input
+                  type="text"
+                  value={form.district}
+                  onChange={(e) => setForm({ ...form, district: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">City or Village</label>
+                <input
+                  type="text"
+                  value={form.cityOrVillage}
+                  onChange={(e) => setForm({ ...form, cityOrVillage: e.target.value })}
+                  placeholder="e.g. Yelahanka"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-bold text-[#0F2928]">
+                Expected Daily Wage (₹)
+              </label>
+              <input
+                type="number"
+                min={100}
+                value={form.expectedDailyWage}
+                onChange={(e) => setForm({ ...form, expectedDailyWage: e.target.value })}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-sm font-semibold text-[#D9383A]">
+                {error}
+              </div>
+            )}
+            {success && (
+              <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-sm font-semibold text-[#0D4946]">
+                {success}
+              </div>
+            )}
+
+            <AccentButton type="submit" disabled={loading || !supabase} className="w-full">
+              {loading ? 'Creating Worker Account...' : 'Create Worker Account'}
+            </AccentButton>
+          </form>
+        )}
 
         <p className="mt-5 text-center text-sm text-[#526A68]">
           Want to hire workers instead?{' '}

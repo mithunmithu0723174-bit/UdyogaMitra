@@ -6,8 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { KeyRound, Smartphone } from 'lucide-react';
 import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { LogoLoader } from '@/components/ui/LogoLoader';
+import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { normalizeIndianMobile } from '@/lib/utils/sanitize';
 
 function LoginFormInner() {
   const router = useRouter();
@@ -18,38 +18,13 @@ function LoginFormInner() {
   const [authTab, setAuthTab] = useState<'password' | 'otp'>('password');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [otpPhone, setOtpPhone] = useState('');
-  const [otpCode, setOtpCode] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const redirectUserByRole = async (userId: string) => {
-    if (!supabase) return;
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (nextPath && nextPath.startsWith('/')) {
-      router.push(nextPath);
-    } else if (profile?.role === 'admin') {
-      router.push('/admin');
-    } else if (profile?.role === 'employer') {
-      router.push('/employer');
-    } else {
-      router.push('/worker');
-    }
-    router.refresh();
-  };
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
     setError(null);
-    setMessage(null);
     setLoading(true);
 
     try {
@@ -82,55 +57,6 @@ function LoginFormInner() {
     }
   };
 
-  const handleSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!supabase) return;
-    setError(null);
-    setMessage(null);
-    const phone = normalizeIndianMobile(otpPhone);
-    if (!phone) {
-      setError('Enter a valid 10-digit Indian mobile number.');
-      return;
-    }
-    setLoading(true);
-    try {
-      const { error: otpErr } = await supabase.auth.signInWithOtp({ phone });
-      if (otpErr) {
-        setError(
-          `${otpErr.message} (Note: Supabase Phone Auth requires an SMS provider such as Twilio configured in your Supabase project.)`
-        );
-      } else {
-        setOtpSent(true);
-        setMessage(`OTP sent to ${phone}. Enter the 6-digit verification code below.`);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!supabase) return;
-    setError(null);
-    const phone = normalizeIndianMobile(otpPhone);
-    if (!phone) return;
-    setLoading(true);
-    try {
-      const { data, error: verifyErr } = await supabase.auth.verifyOtp({
-        phone,
-        token: otpCode.trim(),
-        type: 'sms',
-      });
-      if (verifyErr || !data.user) {
-        setError(verifyErr?.message ?? 'OTP verification failed.');
-      } else {
-        await redirectUserByRole(data.user.id);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
       {!supabase && (
@@ -155,21 +81,27 @@ function LoginFormInner() {
         <div className="mt-5 grid grid-cols-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-1">
           <button
             type="button"
-            onClick={() => setAuthTab('password')}
+            onClick={() => {
+              setAuthTab('password');
+              setError(null);
+            }}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
               authTab === 'password' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
             }`}
           >
-            <KeyRound className="h-3.5 w-3.5" /> Email / Mobile
+            <KeyRound className="h-3.5 w-3.5" /> Email / Password
           </button>
           <button
             type="button"
-            onClick={() => setAuthTab('otp')}
+            onClick={() => {
+              setAuthTab('otp');
+              setError(null);
+            }}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
               authTab === 'otp' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
             }`}
           >
-            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP
+            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP (+91)
           </button>
         </div>
 
@@ -218,45 +150,9 @@ function LoginFormInner() {
             </PrimaryButton>
           </form>
         ) : (
-          <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp} className="mt-5 space-y-4">
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Mobile Number</label>
-              <input
-                required
-                type="tel"
-                value={otpPhone}
-                onChange={(e) => setOtpPhone(e.target.value)}
-                placeholder="10-digit Indian mobile number"
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
-            </div>
-            {otpSent && (
-              <div>
-                <label className="block text-sm font-bold text-[#0F2928]">6-Digit OTP</label>
-                <input
-                  required
-                  type="text"
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder="Enter SMS OTP"
-                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-                />
-              </div>
-            )}
-            {message && (
-              <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-xs font-semibold text-[#0D4946]">
-                {message}
-              </div>
-            )}
-            {error && (
-              <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
-                {error}
-              </div>
-            )}
-            <PrimaryButton type="submit" disabled={loading || !supabase} className="w-full">
-              {loading ? 'Processing...' : otpSent ? 'Verify OTP & Sign In' : 'Send OTP'}
-            </PrimaryButton>
-          </form>
+          <div className="mt-5">
+            <PhoneOtpAuthCard mode="login" nextPath={nextPath} />
+          </div>
         )}
 
         <p className="mt-6 text-center text-sm text-[#526A68]">

@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Database, KeyRound, Map, MessageSquare, Sparkles, XCircle } from 'lucide-react';
+import { CheckCircle2, Database, KeyRound, Map, MessageSquare, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 import { getSetupDiagnostics, isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { Badge, Card } from '@/components/ui/Primitives';
@@ -70,12 +70,20 @@ async function SetupDiagnosticsContent() {
       icon: Map,
     },
     {
-      name: 'SMS Notifications (Optional)',
-      ok: diag.smsConfigured,
-      detail: diag.smsConfigured
-        ? 'Twilio SMS gateway configured.'
-        : 'Optional: Add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER for SMS alerts.',
+      name: 'Supabase Phone OTP & SMS Provider',
+      ok: diag.supabaseConfigured,
+      detail:
+        'Live Supabase Auth signInWithOtp/verifyOtp wired with +91 validation and RLS. Enable Phone Provider in Supabase Dashboard -> Authentication -> Providers -> Phone (Twilio / MSG91 + India DLT template).',
       icon: MessageSquare,
+    },
+    {
+      name: 'OTP Anti-Spam CAPTCHA & Rate Limiting',
+      ok: true,
+      detail:
+        diag.captchaMode === 'cloudflare_turnstile'
+          ? 'Cloudflare Turnstile widget & server siteverify active alongside sliding-window IP/phone rate limits.'
+          : 'Server-signed anti-spam challenge & sliding-window rate limits active (add NEXT_PUBLIC_TURNSTILE_SITE_KEY + TURNSTILE_SECRET for Cloudflare Turnstile).',
+      icon: ShieldCheck,
     },
   ];
 
@@ -142,6 +150,7 @@ async function SetupDiagnosticsContent() {
             <code className="font-mono text-xs">003</code> →{' '}
             <code className="font-mono text-xs">004</code> →{' '}
             <code className="font-mono text-xs">005</code> →{' '}
+            <code className="font-mono text-xs">006</code> →{' '}
             <code className="font-mono text-xs">supabase/seed.sql</code>.
           </li>
           <li>

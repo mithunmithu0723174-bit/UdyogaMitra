@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { BrandMark } from '@/components/ui/Primitives';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { SupportedLanguage, UserRole } from '@/types/domain';
 
 export interface NavbarUserSummary {
@@ -42,6 +43,10 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
       : '/worker';
 
   const handleLogout = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.auth.signOut().catch(() => undefined);
+    }
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
     router.refresh();

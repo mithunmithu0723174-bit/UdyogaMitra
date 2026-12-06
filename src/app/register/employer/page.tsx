@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Briefcase } from 'lucide-react';
+import { Briefcase, KeyRound, Smartphone } from 'lucide-react';
 import { Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { SEED_CATEGORIES } from '@/lib/data/seed-taxonomy';
@@ -14,6 +15,7 @@ export default function EmployerRegisterPage() {
   const router = useRouter();
   const supabase = getSupabaseBrowserClient();
 
+  const [regMethod, setRegMethod] = useState<'otp' | 'password'>('otp');
   const [form, setForm] = useState({
     businessName: '',
     ownerName: '',
@@ -108,131 +110,273 @@ export default function EmployerRegisterPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <div className="mt-6 grid grid-cols-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setRegMethod('otp');
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold transition ${
+              regMethod === 'otp' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
+            }`}
+          >
+            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP (+91)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRegMethod('password');
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold transition ${
+              regMethod === 'password' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
+            }`}
+          >
+            <KeyRound className="h-3.5 w-3.5" /> Email &amp; Password
+          </button>
+        </div>
+
+        {regMethod === 'otp' ? (
+          <div className="mt-6 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Business / Employer Name *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.businessName}
+                  onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                  placeholder="e.g. Sri Lakshmi Builders"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Owner / Contact Name *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.ownerName}
+                  onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
+                  placeholder="e.g. Mahesh Shetty"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Business Category *
+                </label>
+                <select
+                  value={form.businessCategory}
+                  onChange={(e) => setForm({ ...form, businessCategory: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                >
+                  {SEED_CATEGORIES.map((c) => (
+                    <option key={c.id} value={c.name_en}>
+                      {c.name_en}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Business Location *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.businessLocation}
+                  onChange={(e) => setForm({ ...form, businessLocation: e.target.value })}
+                  placeholder="City / Town, State"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-sm font-bold text-[#0F2928]">
-                Business / Employer Name *
+                Full Business Address *
               </label>
               <input
                 required
                 type="text"
-                value={form.businessName}
-                onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-                placeholder="e.g. Sri Lakshmi Builders"
+                value={form.businessAddress}
+                onChange={(e) => setForm({ ...form, businessAddress: e.target.value })}
+                placeholder="Shop/Site No., Street, Landmark, PIN Code"
                 className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
+
+            <PhoneOtpAuthCard
+              mode="register"
+              lockedRole="employer"
+              controlledPhoneDigits={form.mobileNumber}
+              onPhoneDigitsChange={(digits) => setForm({ ...form, mobileNumber: digits })}
+              onBeforeSendOtp={() => {
+                if (form.businessName.trim().length < 2) {
+                  return 'Please enter your Business / Employer Name first.';
+                }
+                if (form.ownerName.trim().length < 2) {
+                  return 'Please enter the Owner / Contact Name first.';
+                }
+                if (form.businessAddress.trim().length < 4) {
+                  return 'Please enter your Full Business Address first.';
+                }
+                return null;
+              }}
+              registrationPayload={{
+                role: 'employer',
+                fullName: form.ownerName.trim(),
+                ownerName: form.ownerName.trim(),
+                businessName: form.businessName.trim(),
+                businessCategory: form.businessCategory,
+                businessLocation: form.businessLocation.trim(),
+                businessAddress: form.businessAddress.trim(),
+                district: form.district.trim(),
+                state: form.state.trim(),
+                preferredLanguage: language,
+              }}
+              submitButtonLabel="Send 6-Digit OTP & Register Employer"
+            />
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Business / Employer Name *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.businessName}
+                  onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                  placeholder="e.g. Sri Lakshmi Builders"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Owner / Contact Name *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.ownerName}
+                  onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
+                  placeholder="e.g. Mahesh Shetty"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">Mobile Number *</label>
+                <input
+                  required
+                  type="tel"
+                  value={form.mobileNumber}
+                  onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
+                  placeholder="10-digit mobile number"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">Email *</label>
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="owner@business.in"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Business Category *
+                </label>
+                <select
+                  value={form.businessCategory}
+                  onChange={(e) => setForm({ ...form, businessCategory: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                >
+                  {SEED_CATEGORIES.map((c) => (
+                    <option key={c.id} value={c.name_en}>
+                      {c.name_en}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#0F2928]">
+                  Business Location *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.businessLocation}
+                  onChange={(e) => setForm({ ...form, businessLocation: e.target.value })}
+                  placeholder="City / Town, State"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-sm font-bold text-[#0F2928]">
-                Owner / Contact Name *
+                Full Business Address *
               </label>
               <input
                 required
                 type="text"
-                value={form.ownerName}
-                onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
-                placeholder="e.g. Mahesh Shetty"
+                value={form.businessAddress}
+                onChange={(e) => setForm({ ...form, businessAddress: e.target.value })}
+                placeholder="Shop/Site No., Street, Landmark, PIN Code"
                 className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Mobile Number *</label>
+              <label className="block text-sm font-bold text-[#0F2928]">Password *</label>
               <input
                 required
-                type="tel"
-                value={form.mobileNumber}
-                onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
-                placeholder="10-digit mobile number"
+                minLength={8}
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="Minimum 8 characters"
                 className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Email *</label>
-              <input
-                required
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="owner@business.in"
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Business Category *</label>
-              <select
-                value={form.businessCategory}
-                onChange={(e) => setForm({ ...form, businessCategory: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              >
-                {SEED_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.name_en}>
-                    {c.name_en}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-[#0F2928]">Business Location *</label>
-              <input
-                required
-                type="text"
-                value={form.businessLocation}
-                onChange={(e) => setForm({ ...form, businessLocation: e.target.value })}
-                placeholder="City / Town, State"
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
+            {error && (
+              <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-sm font-semibold text-[#D9383A]">
+                {error}
+              </div>
+            )}
+            {success && (
+              <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-sm font-semibold text-[#0D4946]">
+                {success}
+              </div>
+            )}
 
-          <div>
-            <label className="block text-sm font-bold text-[#0F2928]">
-              Full Business Address *
-            </label>
-            <input
-              required
-              type="text"
-              value={form.businessAddress}
-              onChange={(e) => setForm({ ...form, businessAddress: e.target.value })}
-              placeholder="Shop/Site No., Street, Landmark, PIN Code"
-              className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-bold text-[#0F2928]">Password *</label>
-            <input
-              required
-              minLength={8}
-              type="password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="Minimum 8 characters"
-              className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-sm font-semibold text-[#D9383A]">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-sm font-semibold text-[#0D4946]">
-              {success}
-            </div>
-          )}
-
-          <PrimaryButton type="submit" disabled={loading || !supabase} className="w-full">
-            {loading ? 'Creating Employer Account...' : 'Create Employer Account'}
-          </PrimaryButton>
-        </form>
+            <PrimaryButton type="submit" disabled={loading || !supabase} className="w-full">
+              {loading ? 'Creating Employer Account...' : 'Create Employer Account'}
+            </PrimaryButton>
+          </form>
+        )}
 
         <p className="mt-5 text-center text-sm text-[#526A68]">
           Looking for work instead?{' '}
