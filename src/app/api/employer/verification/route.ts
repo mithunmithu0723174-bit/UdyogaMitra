@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { requireAuthenticatedRole, logAuditEvent } from '@/lib/auth/session';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { verifyFileMagicBytes } from '@/lib/security/file-signature';
 import { maskDocumentNumber, sanitizeText } from '@/lib/utils/sanitize';
-import { getClientIdentifier } from '@/lib/utils/rate-limit';
+import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
 
 const ALLOWED_DOC_MIMES = new Set([
   'application/pdf',
@@ -47,6 +49,18 @@ export async function POST(request: Request) {
     const { session } = auth;
     if (!session.employerProfile) {
       return NextResponse.json({ error: 'Employer profile required.' }, { status: 400 });
+    }
+
+    const rl = await checkRateLimit({
+      key: `verify-upload:${session.userId}`,
+      limit: 6,
+      windowSeconds: 3600,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many verification uploads. Please wait before submitting again.' },
+        { status: 429 }
+      );
     }
 
     const formData = await request.formData();
@@ -95,6 +109,13 @@ export async function POST(request: Request) {
     const path = `${session.userId}/verify-${Date.now()}.${ext}`;
     const bytes = await file.arrayBuffer();
 
+    if (!verifyFileMagicBytes(bytes, file.type)) {
+      return NextResponse.json(
+        { error: 'Uploaded file signature does not match declared PDF or image format.' },
+        { status: 400 }
+      );
+    }
+
     const { error: uploadErr } = await supabase.storage
       .from('verification-docs')
       .upload(path, bytes, { contentType: file.type, upsert: false });
@@ -119,7 +140,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: dbErr.message }, { status: 400 });
     }
 
-    await supabase
+    const admin = getSupabaseAdminClient();
+    await (admin ?? supabase)
       .from('employer_profiles')
       .update({ verification_status: 'pending' })
       .eq('id', session.employerProfile.id);

@@ -124,6 +124,45 @@ export const messageCreateSchema = z.object({
   body: z.string().trim().min(1).max(2000),
 });
 
+export const uuidParamSchema = z.string().uuid();
+
+export const shareTokenSchema = z.string().regex(/^[a-zA-Z0-9_-]{8,64}$/);
+
+export const loginSchema = z.object({
+  identifier: z.string().trim().min(3).max(160),
+  password: z.string().min(6).max(128),
+});
+
+export const contactInquirySchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  phoneOrEmail: z.string().trim().min(5).max(120),
+  subject: z.string().trim().max(120).optional(),
+  message: z.string().trim().min(5).max(1500),
+});
+
+export const jobUpdateSchema = z
+  .object({
+    title: z.string().trim().min(3).max(160).optional(),
+    description: z.string().trim().min(10).max(3000).optional(),
+    requiredSkills: z.array(z.string().trim().min(1).max(60)).min(1).max(20).optional(),
+    workersNeeded: z.coerce.number().int().min(1).max(500).optional(),
+    dailyWageMin: z.coerce.number().int().min(100).max(25000).optional(),
+    dailyWageMax: z.coerce.number().int().min(100).max(30000).optional(),
+    workLocation: z.string().trim().min(2).max(200).optional(),
+    isEmergency: z.boolean().optional(),
+    status: z.enum(['open', 'filled', 'paused', 'closed', 'removed']).optional(),
+  })
+  .refine(
+    (data) =>
+      data.dailyWageMin == null ||
+      data.dailyWageMax == null ||
+      data.dailyWageMax >= data.dailyWageMin,
+    {
+      message: 'Maximum daily wage must be greater than or equal to minimum daily wage.',
+      path: ['dailyWageMax'],
+    }
+  );
+
 export const aiChatRequestSchema = z.object({
   message: z.string().trim().min(1).max(1500),
   language: z.enum(['en', 'kn', 'hi']).default('en'),

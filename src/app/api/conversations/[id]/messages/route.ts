@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuthenticatedRole } from '@/lib/auth/session';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { messageCreateSchema } from '@/lib/security/validation';
+import { messageCreateSchema, uuidParamSchema } from '@/lib/security/validation';
 import { sanitizeText } from '@/lib/utils/sanitize';
 import { checkRateLimit } from '@/lib/utils/rate-limit';
 import { createNotification } from '@/lib/notifications/dispatch';
@@ -16,6 +16,9 @@ export async function GET(
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
     const { id } = await context.params;
+    if (!uuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: 'Invalid conversation identifier.' }, { status: 400 });
+    }
     const supabase = await createSupabaseServerClient();
     if (!supabase) return NextResponse.json({ messages: [] });
 
@@ -44,6 +47,9 @@ export async function POST(
     }
     const { session } = auth;
     const { id } = await context.params;
+    if (!uuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: 'Invalid conversation identifier.' }, { status: 400 });
+    }
 
     const rl = await checkRateLimit({
       key: `msg:${session.userId}`,

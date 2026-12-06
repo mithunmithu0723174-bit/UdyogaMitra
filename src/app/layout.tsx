@@ -21,10 +21,41 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://udyogamitra.vercel.app';
+
 export const metadata: Metadata = {
-  title: 'UdyogaMitra — Connecting Skills With Opportunities',
+  metadataBase: new URL(appUrl),
+  title: 'UdyogaMitra — Connecting Skills With Opportunities.',
   description:
     'UdyogaMitra connects daily-wage workers with nearby employment opportunities, helping workers find jobs and employers find the right skills in Kannada, English, and Hindi.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'UdyogaMitra — Connecting Skills With Opportunities.',
+    description:
+      'AI-powered local daily-wage job & skill matching portal connecting workers and trusted employers across India.',
+    url: appUrl,
+    siteName: 'UdyogaMitra',
+    locale: 'en_IN',
+    type: 'website',
+    images: [
+      {
+        url: '/logo.png',
+        width: 1024,
+        height: 935,
+        alt: 'UdyogaMitra logo',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'UdyogaMitra — Connecting Skills With Opportunities.',
+    description:
+      'Connecting daily-wage workers with verified nearby jobs in English, Kannada, and Hindi.',
+    images: ['/logo.png'],
+  },
   manifest: '/manifest.json',
 };
 

@@ -4,7 +4,7 @@ import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { KeyRound, Smartphone } from 'lucide-react';
-import { Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { normalizeIndianMobile } from '@/lib/utils/sanitize';
 
@@ -52,30 +52,28 @@ function LoginFormInner() {
     setLoading(true);
 
     try {
-      const trimmed = identifier.trim();
-      let loginEmail = trimmed;
-      if (!trimmed.includes('@')) {
-        const normalized = normalizeIndianMobile(trimmed);
-        if (!normalized) {
-          setError('Enter a valid email or 10-digit mobile number.');
-          setLoading(false);
-          return;
-        }
-        loginEmail = `${normalized.replace('+', '')}@mobile.udyogamitra.in`;
-      }
-
-      const { data, error: signInErr } = await supabase.auth.signInWithPassword({
-        email: loginEmail,
-        password,
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
       });
+      const data = (await res.json()) as {
+        error?: string;
+        redirectTo?: string;
+      };
 
-      if (signInErr || !data.user) {
-        setError(signInErr?.message ?? 'Invalid credentials.');
+      if (!res.ok) {
+        setError(data.error ?? 'Invalid credentials.');
         setLoading(false);
         return;
       }
 
-      await redirectUserByRole(data.user.id);
+      if (nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')) {
+        router.push(nextPath);
+      } else {
+        router.push(data.redirectTo ?? '/worker');
+      }
+      router.refresh();
     } catch {
       setError('Sign-in failed. Please try again.');
     } finally {
@@ -141,10 +139,15 @@ function LoginFormInner() {
       )}
 
       <Card className="p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-extrabold text-[#10243A]">Sign In to UdyogaMitra</h1>
-        <p className="mt-1 text-sm text-[#64748B]">
-          Workers, Employers, and Administrators
-        </p>
+        <div className="mb-4 flex items-center gap-3">
+          <BrandMark size="lg" />
+          <div>
+            <h1 className="font-display text-2xl font-extrabold text-[#10243A]">Sign In to UdyogaMitra</h1>
+            <p className="mt-0.5 text-sm text-[#64748B]">
+              Workers, Employers, and Administrators
+            </p>
+          </div>
+        </div>
 
         <div className="mt-5 grid grid-cols-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-1">
           <button

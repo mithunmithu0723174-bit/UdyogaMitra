@@ -15,7 +15,7 @@ export function Footer() {
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-1">
             <div className="flex items-center gap-2.5">
-              <BrandMark size="md" />
+              <BrandMark size="md" surface="dark" />
               <div>
                 <p className="font-display text-lg font-extrabold text-white">{t.brandName}</p>
                 <p className="text-xs font-medium text-[#10B981]">{t.tagline}</p>

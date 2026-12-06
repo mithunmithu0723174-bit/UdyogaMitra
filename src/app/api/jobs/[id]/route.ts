@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getJobById } from '@/lib/data/jobs-repository';
 import { getServerSessionContext, requireAuthenticatedRole, logAuditEvent } from '@/lib/auth/session';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { jobUpdateSchema, uuidParamSchema } from '@/lib/security/validation';
 import { sanitizeText } from '@/lib/utils/sanitize';
 import { getClientIdentifier } from '@/lib/utils/rate-limit';
 
@@ -11,6 +12,9 @@ export async function GET(
 ) {
   try {
     const { id } = await context.params;
+    if (!id.startsWith('demo-job-') && !uuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: 'Invalid job identifier.' }, { status: 400 });
+    }
     const session = await getServerSessionContext();
     const job = await getJobById(id, { exposeContact: session.authenticated });
     if (!job) {
@@ -34,6 +38,9 @@ export async function PATCH(
     }
     const { session } = auth;
     const { id } = await context.params;
+    if (!uuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: 'Invalid job identifier.' }, { status: 400 });
+    }
     const supabase = await createSupabaseServerClient();
     if (!supabase) {
       return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
@@ -53,26 +60,32 @@ export async function PATCH(
       return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
     }
 
-    const body = await request.json();
-    const updates: Record<string, unknown> = {};
-    if (typeof body.title === 'string') updates.title = sanitizeText(body.title, 160);
-    if (typeof body.description === 'string') updates.description = sanitizeText(body.description, 3000);
-    if (Array.isArray(body.requiredSkills)) {
-      updates.required_skills = body.requiredSkills.map((s: unknown) => sanitizeText(String(s), 60));
+    const body = await request.json().catch(() => null);
+    const parsed = jobUpdateSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Invalid job update fields.', details: parsed.error.flatten() },
+        { status: 400 }
+      );
     }
-    if (typeof body.workersNeeded === 'number') updates.workers_needed = Math.max(1, body.workersNeeded);
-    if (typeof body.dailyWageMin === 'number') updates.daily_wage_min = Math.max(0, body.dailyWageMin);
-    if (typeof body.dailyWageMax === 'number') updates.daily_wage_max = Math.max(0, body.dailyWageMax);
-    if (typeof body.workLocation === 'string') updates.work_location = sanitizeText(body.workLocation, 200);
-    if (typeof body.isEmergency === 'boolean') updates.is_emergency = body.isEmergency;
-    if (
-      typeof body.status === 'string' &&
-      ['open', 'filled', 'paused', 'closed', 'removed'].includes(body.status)
-    ) {
-      if (body.status === 'removed' && !session.isAdmin) {
+
+    const d = parsed.data;
+    const updates: Record<string, unknown> = {};
+    if (d.title !== undefined) updates.title = sanitizeText(d.title, 160);
+    if (d.description !== undefined) updates.description = sanitizeText(d.description, 3000);
+    if (d.requiredSkills !== undefined) {
+      updates.required_skills = d.requiredSkills.map((s) => sanitizeText(s, 60));
+    }
+    if (d.workersNeeded !== undefined) updates.workers_needed = d.workersNeeded;
+    if (d.dailyWageMin !== undefined) updates.daily_wage_min = d.dailyWageMin;
+    if (d.dailyWageMax !== undefined) updates.daily_wage_max = d.dailyWageMax;
+    if (d.workLocation !== undefined) updates.work_location = sanitizeText(d.workLocation, 200);
+    if (d.isEmergency !== undefined) updates.is_emergency = d.isEmergency;
+    if (d.status !== undefined) {
+      if (d.status === 'removed' && !session.isAdmin) {
         return NextResponse.json({ error: 'Only admins can mark a job removed.' }, { status: 403 });
       }
-      updates.status = body.status;
+      updates.status = d.status;
     }
 
     const { data: updated, error } = await supabase
@@ -112,39 +125,42 @@ export async function DELETE(
     if (!auth.ok) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
-    const { session } = auth;
-    const { id } = await context.params;
-    const supabase = await createSupabaseServerClient();
-    if (!supabase) {
+    const { session: delSession } = auth;
+    const { id: delId } = await context.params;
+    if (!uuidParamSchema.safeParse(delId).success) {
+      return NextResponse.json({ error: 'Invalid job identifier.' }, { status: 400 });
+    }
+    const delSupabase = await createSupabaseServerClient();
+    if (!delSupabase) {
       return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
     }
 
-    const { data: existing } = await supabase
+    const { data: delExisting } = await delSupabase
       .from('jobs')
       .select('id, employer_id, title')
-      .eq('id', id)
+      .eq('id', delId)
       .maybeSingle();
 
-    if (!existing) {
+    if (!delExisting) {
       return NextResponse.json({ error: 'Job not found.' }, { status: 404 });
     }
 
-    if (!session.isAdmin && existing.employer_id !== session.employerProfile?.id) {
+    if (!delSession.isAdmin && delExisting.employer_id !== delSession.employerProfile?.id) {
       return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
     }
 
-    const { error } = await supabase.from('jobs').delete().eq('id', id);
+    const { error } = await delSupabase.from('jobs').delete().eq('id', delId);
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
     await logAuditEvent({
-      actorId: session.userId,
-      actorRole: session.profile?.role ?? null,
+      actorId: delSession.userId,
+      actorRole: delSession.profile?.role ?? null,
       action: 'job_deleted',
       entityType: 'jobs',
-      entityId: id,
-      details: { title: existing.title },
+      entityId: delId,
+      details: { title: delExisting.title },
       ipAddress: getClientIdentifier(request),
     });
 

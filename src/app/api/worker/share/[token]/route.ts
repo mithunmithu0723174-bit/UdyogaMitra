@@ -1,13 +1,29 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/env';
+import { shareTokenSchema } from '@/lib/security/validation';
+import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ token: string }> }
 ) {
   try {
+    const ip = getClientIdentifier(request);
+    const rl = await checkRateLimit({
+      key: `share-card:${ip}`,
+      limit: 30,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+    }
+
     const { token } = await context.params;
+    if (!shareTokenSchema.safeParse(token).success) {
+      return NextResponse.json({ error: 'Invalid share token format.' }, { status: 400 });
+    }
+
     if (!isSupabaseConfigured()) {
       return NextResponse.json(
         { error: 'Supabase is not configured yet.' },

@@ -92,9 +92,20 @@ export async function checkRateLimit({
 }
 
 export function getClientIdentifier(request: Request): string {
+  // Prioritize trusted edge-injected headers to prevent X-Forwarded-For spoofing
+  const vercelIp = request.headers.get('x-vercel-forwarded-for');
+  if (vercelIp) {
+    const first = vercelIp.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) {
+    return realIp;
+  }
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
-    return forwarded.split(',')[0].trim();
+    const parts = forwarded.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[0];
   }
-  return request.headers.get('x-real-ip')?.trim() || 'local-client';
+  return 'local-client';
 }

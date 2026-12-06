@@ -1,12 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Briefcase, HardHat, ShieldCheck } from 'lucide-react';
-import { Card } from '@/components/ui/Primitives';
+import { BrandMark, Card } from '@/components/ui/Primitives';
 
 export default function RegisterRoleSelectPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
       <div className="text-center">
+        <div className="mb-4 flex justify-center">
+          <BrandMark size="lg" />
+        </div>
         <h1 className="font-display text-3xl font-extrabold text-[#10243A] sm:text-4xl">
           Join UdyogaMitra Free
         </h1>

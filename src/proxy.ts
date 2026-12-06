@@ -9,16 +9,68 @@ const PROTECTED_PREFIXES = [
   '/notifications',
   '/applications',
   '/settings',
+  '/profile/employer',
 ];
 
+const EXPLOIT_PROBE_PATTERNS = [
+  /^\/\.env/i,
+  /^\/\.git/i,
+  /^\/wp-admin/i,
+  /^\/wp-login\.php/i,
+  /^\/wp-content/i,
+  /^\/phpmyadmin/i,
+  /^\/xmlrpc\.php/i,
+];
+
+const OWN_VERCEL_ORIGIN_REGEX = /^https:\/\/udyogamitra(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://unpkg.com",
+  "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.supabase.co https://*.googleapis.com https://*.gstatic.com https://unpkg.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+export function isAllowedOrigin(
+  origin: string | null,
+  requestOrigin: string,
+  configuredAppUrl?: string | null
+): boolean {
+  if (!origin) return true;
+  if (origin === requestOrigin) return true;
+  if (configuredAppUrl) {
+    try {
+      if (origin === new URL(configuredAppUrl).origin) return true;
+    } catch {
+      // ignore malformed URL
+    }
+  }
+  if (OWN_VERCEL_ORIGIN_REGEX.test(origin)) return true;
+  return false;
+}
+
 function applySecurityHeaders(response: NextResponse) {
+  response.headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+  response.headers.set(
+    'Strict-Transport-Security',
+    'max-age=63072000; includeSubDomains; preload'
+  );
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', 'SAMEORIGIN');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  response.headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+  response.headers.set('X-DNS-Prefetch-Control', 'off');
   response.headers.set(
     'Permissions-Policy',
-    'camera=(), geolocation=(self), microphone=(self)'
+    'camera=(), geolocation=(self), microphone=(self), payment=(), usb=()'
   );
   return response;
 }
@@ -26,21 +78,35 @@ function applySecurityHeaders(response: NextResponse) {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Strict same-origin / configured app origin CORS check for API endpoints
+  if (EXPLOIT_PROBE_PATTERNS.some((pattern) => pattern.test(pathname))) {
+    return applySecurityHeaders(
+      new NextResponse('Not Found', { status: 404 })
+    );
+  }
+
+  // Strict origin/CSRF + CORS checks for API endpoints
   if (pathname.startsWith('/api/')) {
     const origin = request.headers.get('origin');
+    const secFetchSite = request.headers.get('sec-fetch-site');
     const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
     const requestOrigin = request.nextUrl.origin;
-    const isAllowed =
-      !origin ||
-      origin === requestOrigin ||
-      (appUrl && origin === appUrl) ||
-      origin.endsWith('.vercel.app');
+    const isAllowed = isAllowedOrigin(origin, requestOrigin, appUrl);
+    const isMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method);
+
+    if (isMutating && (!isAllowed || secFetchSite === 'cross-site')) {
+      return applySecurityHeaders(
+        NextResponse.json(
+          { error: 'Cross-origin state-changing request rejected.' },
+          { status: 403 }
+        )
+      );
+    }
 
     if (request.method === 'OPTIONS') {
-      const preflight = new NextResponse(null, { status: 204 });
+      const preflight = new NextResponse(null, { status: isAllowed ? 204 : 403 });
       if (isAllowed && origin) {
         preflight.headers.set('Access-Control-Allow-Origin', origin);
+        preflight.headers.set('Vary', 'Origin');
       }
       preflight.headers.set(
         'Access-Control-Allow-Methods',
@@ -56,6 +122,10 @@ export async function proxy(request: NextRequest) {
     const res = NextResponse.next();
     if (isAllowed && origin) {
       res.headers.set('Access-Control-Allow-Origin', origin);
+      res.headers.set('Vary', 'Origin');
+    }
+    if (pathname !== '/api/health' && pathname !== '/api/categories') {
+      res.headers.set('Cache-Control', 'no-store, private');
     }
     return applySecurityHeaders(res);
   }

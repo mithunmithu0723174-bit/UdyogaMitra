@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
 import { sanitizeText } from '@/lib/utils/sanitize';
+import { contactInquirySchema } from '@/lib/security/validation';
 import { logAuditEvent } from '@/lib/auth/session';
 
 export async function POST(request: Request) {
@@ -11,27 +12,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Too many submissions. Please wait.' }, { status: 429 });
     }
 
-    const body = (await request.json()) as {
-      name?: string;
-      phoneOrEmail?: string;
-      subject?: string;
-      message?: string;
-    };
-
-    if (!body.name || !body.phoneOrEmail || !body.message || body.message.trim().length < 5) {
-      return NextResponse.json({ error: 'Please fill in all required fields.' }, { status: 400 });
+    const body = await request.json().catch(() => null);
+    const parsed = contactInquirySchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Please fill in all required fields validly.', details: parsed.error.flatten() },
+        { status: 400 }
+      );
     }
 
+    const clean = parsed.data;
     await logAuditEvent({
       actorId: null,
       actorRole: 'visitor',
       action: 'contact_inquiry_submitted',
       entityType: 'support',
       details: {
-        name: sanitizeText(body.name, 100),
-        contact: sanitizeText(body.phoneOrEmail, 120),
-        subject: sanitizeText(body.subject ?? 'General Support', 120),
-        message: sanitizeText(body.message, 1500),
+        name: sanitizeText(clean.name, 100),
+        contact: sanitizeText(clean.phoneOrEmail, 120),
+        subject: sanitizeText(clean.subject ?? 'General Support', 120),
+        message: sanitizeText(clean.message, 1500),
       },
       ipAddress: ip,
     });

@@ -1,15 +1,20 @@
 import React from 'react';
 import Link from 'next/link';
 import { Award, Briefcase, HeartHandshake, ShieldCheck } from 'lucide-react';
-import { Badge, Card } from '@/components/ui/Primitives';
+import { Badge, BrandMark, Card } from '@/components/ui/Primitives';
 
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <Badge variant="green">Our Mission</Badge>
-      <h1 className="mt-3 font-display text-3xl font-extrabold text-[#10243A] sm:text-4xl">
-        About UdyogaMitra
-      </h1>
+      <div className="flex items-center gap-3">
+        <BrandMark size="lg" />
+        <div>
+          <Badge variant="green">Our Mission</Badge>
+          <h1 className="mt-2 font-display text-3xl font-extrabold text-[#10243A] sm:text-4xl">
+            About UdyogaMitra
+          </h1>
+        </div>
+      </div>
       <p className="mt-2 text-lg font-semibold text-[#059669]">
         Connecting Skills With Opportunities.
       </p>

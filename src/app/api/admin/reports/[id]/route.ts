@@ -3,6 +3,7 @@ import { requireAuthenticatedRole, logAuditEvent } from '@/lib/auth/session';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createNotification } from '@/lib/notifications/dispatch';
 import { sanitizeText } from '@/lib/utils/sanitize';
+import { uuidParamSchema } from '@/lib/security/validation';
 import { getClientIdentifier } from '@/lib/utils/rate-limit';
 
 export async function PATCH(
@@ -16,6 +17,9 @@ export async function PATCH(
     }
     const { session } = auth;
     const { id } = await context.params;
+    if (!uuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: 'Invalid report identifier.' }, { status: 400 });
+    }
     const admin = getSupabaseAdminClient();
     if (!admin) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
 

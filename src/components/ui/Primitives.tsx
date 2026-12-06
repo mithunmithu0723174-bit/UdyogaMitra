@@ -1,21 +1,33 @@
 import React from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Briefcase, Wrench } from 'lucide-react';
+import { AlertTriangle, Wrench } from 'lucide-react';
 
-export function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+export function BrandMark({
+  size = 'md',
+  surface = 'light',
+}: {
+  size?: 'sm' | 'md' | 'lg';
+  surface?: 'light' | 'dark';
+}) {
   const sizes = {
-    sm: 'h-9 w-9 rounded-xl',
-    md: 'h-10 w-10 rounded-xl',
-    lg: 'h-12 w-12 rounded-2xl',
+    sm: 'h-9 w-9 rounded-xl p-1',
+    md: 'h-11 w-11 rounded-xl p-1.5',
+    lg: 'h-14 w-14 rounded-2xl p-1.5',
   };
+  const chrome =
+    surface === 'dark'
+      ? 'bg-white/95 shadow-sm ring-1 ring-white/25'
+      : 'bg-white shadow-xs ring-1 ring-slate-200/80';
+
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center bg-[#10243A] text-white shadow-sm ring-1 ring-white/15 ${sizes[size]}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden ${chrome} ${sizes[size]}`}
     >
-      <Briefcase className="h-5 w-5 text-[#10B981]" />
-      <span
-        aria-hidden="true"
-        className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#10B981]"
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo.png"
+        alt="UdyogaMitra logo"
+        className="h-full w-full object-contain"
       />
     </span>
   );

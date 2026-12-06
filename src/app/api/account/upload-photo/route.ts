@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuthenticatedRole } from '@/lib/auth/session';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { verifyFileMagicBytes } from '@/lib/security/file-signature';
 import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -51,6 +52,12 @@ export async function POST(request: Request) {
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${session.userId}/avatar-${Date.now()}.${ext}`;
     const arrayBuffer = await file.arrayBuffer();
+    if (!verifyFileMagicBytes(arrayBuffer, file.type)) {
+      return NextResponse.json(
+        { error: 'File contents do not match a valid JPEG, PNG, or WebP image.' },
+        { status: 400 }
+      );
+    }
 
     const { error: uploadErr } = await supabase.storage
       .from('avatars')

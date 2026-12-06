@@ -250,6 +250,46 @@ function filterInMemoryJobs(jobs: Job[], filters: JobSearchFilters): Job[] {
     });
 }
 
+function buildJobSelectFields(includeContactPhone: boolean): string {
+  const baseFields = [
+    'id',
+    'employer_id',
+    'category_id',
+    'title',
+    'description',
+    'required_skills',
+    'workers_needed',
+    'workers_filled',
+    'daily_wage_min',
+    'daily_wage_max',
+    'work_location',
+    'state',
+    'district',
+    'city_or_village',
+    'pin_code',
+    'latitude',
+    'longitude',
+    'job_type',
+    'working_hours',
+    'start_date',
+    'duration_text',
+    'food_provided',
+    'accommodation_provided',
+    'experience_required',
+    'is_emergency',
+    'status',
+    'is_demo',
+    'views_count',
+    'created_at',
+  ];
+  if (includeContactPhone) {
+    baseFields.push('contact_phone');
+  }
+  return `${baseFields.join(', ')},
+       job_categories(slug, name_en),
+       employer_profiles(id, business_name, owner_name, business_category, business_location, verification_status, verification_badge, total_hires)`;
+}
+
 export async function searchJobs(
   filters: JobSearchFilters = {},
   options: { exposeContact?: boolean } = {}
@@ -269,13 +309,10 @@ export async function searchJobs(
     };
   }
 
+  const includePhone = Boolean(options.exposeContact);
   let query = supabase
     .from('jobs')
-    .select(
-      `*,
-       job_categories(slug, name_en),
-       employer_profiles(id, business_name, owner_name, business_category, business_location, verification_status, verification_badge, total_hires)`
-    )
+    .select(buildJobSelectFields(includePhone))
     .eq('status', 'open')
     .order('is_emergency', { ascending: false })
     .order('created_at', { ascending: false })
@@ -331,15 +368,12 @@ export async function getJobById(
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
+  const includePhone = Boolean(options.exposeContact);
   const { data, error } = await supabase
     .from('jobs')
-    .select(
-      `*,
-       job_categories(slug, name_en),
-       employer_profiles(id, business_name, owner_name, business_category, business_location, verification_status, verification_badge, total_hires)`
-    )
+    .select(buildJobSelectFields(includePhone))
     .eq('id', id)
-    .maybeSingle();
+    .maybeSingle<RawJobRow>();
 
   if (error || !data) return null;
 

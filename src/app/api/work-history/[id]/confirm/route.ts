@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAuthenticatedRole, logAuditEvent } from '@/lib/auth/session';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getClientIdentifier } from '@/lib/utils/rate-limit';
+import { uuidParamSchema } from '@/lib/security/validation';
 
 export async function POST(
   request: Request,
@@ -14,6 +15,9 @@ export async function POST(
     }
     const { session } = auth;
     const { id } = await context.params;
+    if (!uuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: 'Invalid work history identifier.' }, { status: 400 });
+    }
     const supabase = await createSupabaseServerClient();
     if (!supabase) {
       return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });

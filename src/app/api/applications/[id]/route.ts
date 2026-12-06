@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAuthenticatedRole, logAuditEvent } from '@/lib/auth/session';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
-import { applicationStatusUpdateSchema } from '@/lib/security/validation';
+import { applicationStatusUpdateSchema, uuidParamSchema } from '@/lib/security/validation';
 import { createNotification } from '@/lib/notifications/dispatch';
 import { sanitizeText } from '@/lib/utils/sanitize';
 import { getClientIdentifier } from '@/lib/utils/rate-limit';
@@ -18,6 +18,9 @@ export async function PATCH(
     }
     const { session } = auth;
     const { id } = await context.params;
+    if (!uuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: 'Invalid application identifier.' }, { status: 400 });
+    }
     const body = await request.json();
     const parsed = applicationStatusUpdateSchema.safeParse(body);
     if (!parsed.success) {
