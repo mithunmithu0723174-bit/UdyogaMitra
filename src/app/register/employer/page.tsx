@@ -121,7 +121,7 @@ export default function EmployerRegisterPage() {
               regMethod === 'otp' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
             }`}
           >
-            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP (+91)
+            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP (SMS)
           </button>
           <button
             type="button"
@@ -230,6 +230,10 @@ export default function EmployerRegisterPage() {
                   return 'Please enter your Full Business Address first.';
                 }
                 return null;
+              }}
+              onSwitchToPassword={() => {
+                setRegMethod('password');
+                setError(null);
               }}
               registrationPayload={{
                 role: 'employer',

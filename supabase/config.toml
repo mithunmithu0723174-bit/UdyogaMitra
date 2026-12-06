@@ -1,0 +1,20 @@
+# Reference Supabase project config for UdyogaMitra
+# Never place live Twilio secrets here; configure credentials in Supabase Dashboard
+# (Authentication -> Providers -> Phone) or pass via environment variables during CLI deploy.
+
+project_id = "wzndyssqlumwqvbkyrsx"
+
+[auth]
+enable_signup = true
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+template = "Your UdyogaMitra verification code is {{ .Code }}. Valid for 5 minutes."
+max_frequency = "60s"
+
+[auth.sms.twilio]
+enabled = true
+account_sid = "env(TWILIO_ACCOUNT_SID)"
+message_service_sid = "env(TWILIO_MESSAGING_SERVICE_SID)"
+auth_token = "env(TWILIO_AUTH_TOKEN)"

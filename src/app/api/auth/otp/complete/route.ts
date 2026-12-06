@@ -71,6 +71,30 @@ export async function POST(request: Request) {
     if (!profile) {
       // Fallback creation strictly bounded to 'worker' or 'employer' under authenticated user ID
       const safeRole: UserRole = body.role === 'employer' ? 'employer' : 'worker';
+
+      const { data: cfgRow } = await db
+        .from('platform_settings')
+        .select('value')
+        .eq('key', 'platform_config')
+        .maybeSingle();
+      const cfg = (cfgRow?.value ?? {}) as {
+        allowWorkerRegistration?: boolean;
+        allowEmployerRegistration?: boolean;
+      };
+      if (safeRole === 'worker' && cfg.allowWorkerRegistration === false) {
+        await supabase.auth.signOut();
+        return NextResponse.json(
+          { error: 'New worker registrations are temporarily paused by platform administrators.' },
+          { status: 403 }
+        );
+      }
+      if (safeRole === 'employer' && cfg.allowEmployerRegistration === false) {
+        await supabase.auth.signOut();
+        return NextResponse.json(
+          { error: 'New employer registrations are temporarily paused by platform administrators.' },
+          { status: 403 }
+        );
+      }
       const resolvedName = sanitizeText(
         body.fullName ||
           (typeof user.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : '') ||
@@ -287,6 +311,7 @@ export async function POST(request: Request) {
       ok: true,
       role: profile.role,
       fullName: profile.full_name,
+      mobileNumber: profile.mobile_number ?? normalizedUserPhone,
       redirectTo,
       isNewProfile: createdFreshProfile,
     });

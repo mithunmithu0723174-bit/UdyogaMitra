@@ -101,7 +101,7 @@ function LoginFormInner() {
               authTab === 'otp' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
             }`}
           >
-            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP (+91)
+            <Smartphone className="h-3.5 w-3.5" /> Mobile OTP (SMS)
           </button>
         </div>
 
@@ -151,7 +151,14 @@ function LoginFormInner() {
           </form>
         ) : (
           <div className="mt-5">
-            <PhoneOtpAuthCard mode="login" nextPath={nextPath} />
+            <PhoneOtpAuthCard
+              mode="login"
+              nextPath={nextPath}
+              onSwitchToPassword={() => {
+                setAuthTab('password');
+                setError(null);
+              }}
+            />
           </div>
         )}
 

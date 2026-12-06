@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getSetupDiagnostics, isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { probeSupabasePhoneAuth } from '@/lib/auth/phone-provider-status';
 
 export async function GET() {
   try {
-    const diagnostics = getSetupDiagnostics();
+    const [diagnostics, phoneStatus] = await Promise.all([
+      Promise.resolve(getSetupDiagnostics()),
+      probeSupabasePhoneAuth(),
+    ]);
+
     let schemaReady = false;
     let categoriesCount = 0;
 
@@ -21,11 +26,19 @@ export async function GET() {
       }
     }
 
-    return NextResponse.json({
-      ...diagnostics,
-      schemaReady,
-      categoriesCount,
-    });
+    return NextResponse.json(
+      {
+        ...diagnostics,
+        smsConfigured: phoneStatus.phoneProviderEnabled,
+        phoneProviderEnabled: phoneStatus.phoneProviderEnabled,
+        smsProvider: phoneStatus.smsProvider,
+        phoneAutoconfirm: phoneStatus.phoneAutoconfirm,
+        phoneProbeError: phoneStatus.probeError ?? null,
+        schemaReady,
+        categoriesCount,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (err) {
     console.error('Setup status probe failed:', err);
     return NextResponse.json(

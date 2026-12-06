@@ -43,9 +43,11 @@ npm run admin:grant -- --email=admin@yourdomain.in
 
 Once authorized, sign in strictly via `/admin/login`.
 
-## 4. Mobile OTP Configuration
+## 4. Mobile OTP Configuration (Twilio / SMS & India DLT)
 
-To enable real SMS OTP sign-in and phone verification in Supabase Auth:
-1. Open **Authentication → Providers → Phone** in your Supabase Dashboard.
-2. Connect Twilio, MessageBird, or Textlocal credentials.
-3. Set `ENABLE_PHONE_AUTOCONFIRM=false` in production so real OTP codes are delivered via SMS.
+Reference settings are documented in [`config.toml`](./config.toml). To activate genuine SMS OTP delivery:
+1. Open **Supabase Dashboard → Authentication → Providers → Phone** and toggle **Enable Phone provider** ON.
+2. Select **Twilio** (or MSG91 / Vonage / Textlocal) and configure your **Account SID**, **Auth Token**, and **Messaging Service SID / Verify Service SID** (or sender number).
+3. Keep auto-confirm (`Confirm Phone` bypass) **disabled** in production so real 6-digit SMS verification codes are required.
+4. For Indian `+91` numbers, complete **TRAI DLT** registration (Principal Entity ID, 6-character Sender Header, and approved OTP message template) with your SMS provider so carriers do not drop OTP messages.
+5. Verify live activation on `/setup` or `/api/auth/otp/status` (`phoneProviderEnabled: true`).

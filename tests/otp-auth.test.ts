@@ -1,7 +1,10 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeStrictIndianMobile } from '@/lib/utils/sanitize';
+import {
+  normalizePhoneForCountry,
+  normalizeStrictIndianMobile,
+} from '@/lib/utils/sanitize';
 import {
   issueSignedCaptchaChallenge,
   verifyCaptchaSubmission,
@@ -10,6 +13,7 @@ import {
   GET as otpGuardGet,
   POST as otpGuardPost,
 } from '@/app/api/auth/otp/guard/route';
+import { GET as otpStatusGet } from '@/app/api/auth/otp/status/route';
 import { POST as otpCompletePost } from '@/app/api/auth/otp/complete/route';
 import { POST as logoutPost } from '@/app/api/auth/logout/route';
 import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
@@ -31,6 +35,13 @@ describe('Indian +91 Mobile OTP Auth, CAPTCHA & Rate Limiting', () => {
     expect(normalizeStrictIndianMobile('5876543210')).toBeNull();
     expect(normalizeStrictIndianMobile('+14155551234')).toBeNull();
     expect(normalizeStrictIndianMobile('98765')).toBeNull();
+
+    // Multi-country normalization
+    expect(normalizePhoneForCountry('9876543210', 'IN').e164).toBe('+919876543210');
+    expect(normalizePhoneForCountry('501234567', 'AE').e164).toBe('+971501234567');
+    expect(normalizePhoneForCountry('81234567', 'SG').e164).toBe('+6581234567');
+    expect(normalizePhoneForCountry('4155551234', 'US').e164).toBe('+14155551234');
+    expect(normalizePhoneForCountry('12345', 'AE').e164).toBeNull();
   });
 
   it('verifies signed CAPTCHA challenges once and rejects wrong answers or replays', async () => {
@@ -192,8 +203,25 @@ describe('Indian +91 Mobile OTP Auth, CAPTCHA & Rate Limiting', () => {
       React.createElement(PhoneOtpAuthCard, { mode: 'login' })
     );
     expect(html).toContain('+91');
+    expect(html).toContain('+971');
+    expect(html).toContain('+65');
+    expect(html).toContain('+1');
     expect(html).toContain('Indian Mobile Number (+91)');
     expect(html).toContain('Send 6-Digit OTP');
     expect(html).toContain('Security Verification');
+  });
+
+  it('probes live Supabase Phone Auth readiness via GET /api/auth/otp/status cleanly', async () => {
+    const res = await otpStatusGet();
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      supabaseConfigured: boolean;
+      phoneProviderEnabled: boolean;
+      smsProvider: string | null;
+      checkedAt: string;
+    };
+    expect(typeof body.supabaseConfigured).toBe('boolean');
+    expect(typeof body.phoneProviderEnabled).toBe('boolean');
+    expect(typeof body.checkedAt).toBe('string');
   });
 });

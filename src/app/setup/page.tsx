@@ -3,13 +3,17 @@ import Link from 'next/link';
 import { CheckCircle2, Database, KeyRound, Map, MessageSquare, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 import { getSetupDiagnostics, isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { probeSupabasePhoneAuth } from '@/lib/auth/phone-provider-status';
 import { Badge, Card } from '@/components/ui/Primitives';
 import { LogoLoader } from '@/components/ui/LogoLoader';
 
 export const dynamic = 'force-dynamic';
 
 async function SetupDiagnosticsContent() {
-  const diag = getSetupDiagnostics();
+  const [diag, phoneStatus] = await Promise.all([
+    Promise.resolve(getSetupDiagnostics()),
+    probeSupabasePhoneAuth(),
+  ]);
   let schemaReady = false;
   let categoriesCount = 0;
 
@@ -71,9 +75,12 @@ async function SetupDiagnosticsContent() {
     },
     {
       name: 'Supabase Phone OTP & SMS Provider',
-      ok: diag.supabaseConfigured,
-      detail:
-        'Live Supabase Auth signInWithOtp/verifyOtp wired with +91 validation and RLS. Enable Phone Provider in Supabase Dashboard -> Authentication -> Providers -> Phone (Twilio / MSG91 + India DLT template).',
+      ok: phoneStatus.phoneProviderEnabled,
+      detail: phoneStatus.phoneProviderEnabled
+        ? `Live Supabase Auth Phone provider is enabled (SMS backend: ${phoneStatus.smsProvider ?? 'configured'}, autoconfirm: ${phoneStatus.phoneAutoconfirm ? 'on' : 'off'}).`
+        : phoneStatus.probeError
+          ? `Could not reach Supabase Auth settings probe (${phoneStatus.probeError}). Verify Authentication -> Providers -> Phone in Supabase Dashboard.`
+          : `Live Supabase Auth check returned external.phone = false (configured backend: ${phoneStatus.smsProvider ?? 'not configured'}). Enable Phone Provider & add Twilio / MSG91 + India DLT credentials in Supabase Dashboard -> Authentication -> Providers -> Phone.`,
       icon: MessageSquare,
     },
     {

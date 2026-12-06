@@ -7,7 +7,8 @@ import {
   verifyCaptchaSubmission,
 } from '@/lib/security/captcha';
 import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
-import { normalizeStrictIndianMobile } from '@/lib/utils/sanitize';
+import { normalizePhoneForCountry } from '@/lib/utils/sanitize';
+import { probeSupabasePhoneAuth } from '@/lib/auth/phone-provider-status';
 
 export async function GET() {
   const challenge = issueSignedCaptchaChallenge();
@@ -51,12 +52,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const normalizedPhone = normalizeStrictIndianMobile(parsed.data.phone);
+    const phoneResult = normalizePhoneForCountry(parsed.data.phone, parsed.data.countryCode);
+    const normalizedPhone = phoneResult.e164;
     if (!normalizedPhone) {
       return NextResponse.json(
         {
           error:
-            'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9 (+91).',
+            phoneResult.error ??
+            'Enter a valid mobile number for the selected country code.',
         },
         { status: 400 }
       );
@@ -89,6 +92,32 @@ export async function POST(request: Request) {
           nextChallenge,
         },
         { status: 403 }
+      );
+    }
+
+    // Verify Supabase Phone Auth is actually enabled before reserving OTP cooldown/window
+    const phoneStatus = await probeSupabasePhoneAuth();
+    if (phoneStatus.supabaseConfigured && !phoneStatus.phoneProviderEnabled) {
+      await logAuditEvent({
+        actorId: null,
+        actorRole: 'visitor',
+        action: 'otp_provider_disabled',
+        entityType: 'auth',
+        details: {
+          countryCode: parsed.data.countryCode,
+          smsProvider: phoneStatus.smsProvider,
+        },
+        ipAddress: clientIp,
+      });
+
+      return NextResponse.json(
+        {
+          error:
+            'Phone SMS authentication is not enabled yet in the connected Supabase project Dashboard (Authentication → Providers → Phone).',
+          code: 'PHONE_PROVIDER_DISABLED',
+          phoneAuthStatus: phoneStatus,
+        },
+        { status: 503 }
       );
     }
 
@@ -145,6 +174,7 @@ export async function POST(request: Request) {
       ok: true,
       normalizedPhone,
       cooldownSeconds: 60,
+      smsProvider: phoneStatus.smsProvider,
     });
   } catch (err) {
     console.error('POST /api/auth/otp/guard error:', err);

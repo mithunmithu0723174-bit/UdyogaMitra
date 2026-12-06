@@ -178,7 +178,8 @@ export const aiChatRequestSchema = z.object({
 });
 
 export const otpGuardSchema = z.object({
-  phone: z.string().trim().min(10).max(20),
+  phone: z.string().trim().min(7).max(20),
+  countryCode: z.enum(['IN', 'AE', 'SG', 'SA', 'MY', 'GB', 'US']).default('IN'),
   intent: z.enum(['login', 'register']).default('login'),
   action: z.enum(['otp_login', 'otp_register']).default('otp_login'),
   captchaToken: z.string().trim().max(4096).optional(),

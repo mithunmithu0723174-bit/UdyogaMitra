@@ -66,6 +66,131 @@ export function normalizeStrictIndianMobile(raw: string): string | null {
   return null;
 }
 
+export type OtpCountryIso = 'IN' | 'AE' | 'SG' | 'SA' | 'MY' | 'GB' | 'US';
+
+export interface OtpCountryOption {
+  iso: OtpCountryIso;
+  dialCode: string;
+  label: string;
+  flag: string;
+  minDigits: number;
+  maxDigits: number;
+  placeholder: string;
+}
+
+export const OTP_COUNTRY_OPTIONS: OtpCountryOption[] = [
+  {
+    iso: 'IN',
+    dialCode: '+91',
+    label: 'India',
+    flag: '🇮🇳',
+    minDigits: 10,
+    maxDigits: 10,
+    placeholder: '9876543210',
+  },
+  {
+    iso: 'AE',
+    dialCode: '+971',
+    label: 'United Arab Emirates',
+    flag: '🇦🇪',
+    minDigits: 9,
+    maxDigits: 9,
+    placeholder: '501234567',
+  },
+  {
+    iso: 'SG',
+    dialCode: '+65',
+    label: 'Singapore',
+    flag: '🇸🇬',
+    minDigits: 8,
+    maxDigits: 8,
+    placeholder: '81234567',
+  },
+  {
+    iso: 'SA',
+    dialCode: '+966',
+    label: 'Saudi Arabia',
+    flag: '🇸🇦',
+    minDigits: 9,
+    maxDigits: 9,
+    placeholder: '501234567',
+  },
+  {
+    iso: 'MY',
+    dialCode: '+60',
+    label: 'Malaysia',
+    flag: '🇲🇾',
+    minDigits: 9,
+    maxDigits: 10,
+    placeholder: '123456789',
+  },
+  {
+    iso: 'GB',
+    dialCode: '+44',
+    label: 'United Kingdom',
+    flag: '🇬🇧',
+    minDigits: 10,
+    maxDigits: 10,
+    placeholder: '7700900123',
+  },
+  {
+    iso: 'US',
+    dialCode: '+1',
+    label: 'United States / Canada',
+    flag: '🇺🇸',
+    minDigits: 10,
+    maxDigits: 10,
+    placeholder: '4155551234',
+  },
+];
+
+export function getOtpCountryOption(iso: OtpCountryIso = 'IN'): OtpCountryOption {
+  return OTP_COUNTRY_OPTIONS.find((item) => item.iso === iso) ?? OTP_COUNTRY_OPTIONS[0];
+}
+
+export function normalizePhoneForCountry(
+  raw: string,
+  countryIso: OtpCountryIso = 'IN'
+): { e164: string | null; error?: string } {
+  if (countryIso === 'IN') {
+    const e164 = normalizeStrictIndianMobile(raw);
+    return e164
+      ? { e164 }
+      : {
+          e164: null,
+          error: 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9 (+91).',
+        };
+  }
+
+  const country = getOtpCountryOption(countryIso);
+  const dialDigits = country.dialCode.replace(/\D/g, '');
+  const trimmed = raw.trim();
+  let digits = trimmed.replace(/\D/g, '');
+
+  if (trimmed.startsWith('+') && digits.startsWith(dialDigits)) {
+    digits = digits.slice(dialDigits.length);
+  } else if (digits.length > country.maxDigits && digits.startsWith(dialDigits)) {
+    digits = digits.slice(dialDigits.length);
+  }
+
+  if (digits.startsWith('0') && digits.length > country.minDigits) {
+    digits = digits.slice(1);
+  }
+
+  if (digits.length < country.minDigits || digits.length > country.maxDigits) {
+    const expectedLen =
+      country.minDigits === country.maxDigits
+        ? `${country.minDigits}`
+        : `${country.minDigits}-${country.maxDigits}`;
+    return {
+      e164: null,
+      error: `Enter a valid ${expectedLen}-digit mobile number for ${country.label} (${country.dialCode}).`,
+    };
+  }
+
+  return { e164: `${country.dialCode}${digits}` };
+}
+
 /**
  * Great-circle Haversine distance in kilometers.
  */
