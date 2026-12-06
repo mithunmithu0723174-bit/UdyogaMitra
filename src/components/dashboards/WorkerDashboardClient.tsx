@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Award,
   Briefcase,
@@ -13,10 +14,19 @@ import {
   MessageSquare,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   Upload,
   UserCheck,
 } from 'lucide-react';
 import { AccentButton, Badge, Card, PrimaryButton, SecondaryButton } from '@/components/ui/Primitives';
+import { AnimatedCounter } from '@/components/ui/MotionPrimitives';
+import { LogoLoader } from '@/components/ui/LogoLoader';
+import { DashboardSkeleton } from '@/components/ui/Skeletons';
+import {
+  HorizontalBarChart,
+  RadialProgressRing,
+  VerticalColumnChart,
+} from '@/components/charts/AnalyticsCharts';
 import { JobCard } from '@/components/jobs/JobCard';
 import { WorkerQrCard } from '@/components/worker/WorkerQrCard';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -55,7 +65,9 @@ export function WorkerDashboardClient({
   allCategories: JobCategory[];
 }) {
   const { language } = useLanguage();
+  const shouldReduceMotion = useReducedMotion();
   const [tab, setTab] = useState<WorkerTab>('matches');
+  const [initialLoading, setInitialLoading] = useState(true);
   const [profile, setProfile] = useState(initialProfile);
   const [worker, setWorker] = useState(initialWorker);
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>(initialSkillIds);
@@ -170,7 +182,10 @@ export function WorkerDashboardClient({
         if (m) setRecommendations(m.recommendations ?? []);
         if (c) setConversations(c.conversations ?? []);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setInitialLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -399,650 +414,776 @@ export function WorkerDashboardClient({
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {/* Header & Quick Availability */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          {profile.avatar_url ? (
-            <Image
-              src={profile.avatar_url}
-              alt={profile.full_name}
-              width={64}
-              height={64}
-              className="h-16 w-16 rounded-2xl border border-slate-200 object-cover"
-            />
-          ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#10243A] text-xl font-extrabold text-white">
-              {profile.full_name.slice(0, 1).toUpperCase()}
+      <div className="relative overflow-hidden rounded-3xl border border-[#E5DFD1] bg-gradient-to-br from-white via-[#FAF7F0] to-[#138985]/10 p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {profile.avatar_url ? (
+              <Image
+                src={profile.avatar_url}
+                alt={profile.full_name}
+                width={64}
+                height={64}
+                className="h-16 w-16 rounded-2xl border border-[#E5DFD1] object-cover shadow-sm"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0D4946] text-xl font-extrabold text-white shadow-sm">
+                {profile.full_name.slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+                  Namaskara, {profile.full_name}
+                </h1>
+                <Badge variant={worker.is_available ? 'teal' : 'neutral'}>
+                  {worker.is_available ? 'Available for Work' : 'Unavailable'}
+                </Badge>
+              </div>
+              <p className="mt-0.5 text-sm text-[#526A68]">
+                {worker.current_location_approx || worker.district || 'Update your work location'} •
+                Expected Wage:{' '}
+                <span className="font-semibold text-[#0F2928]">
+                  {worker.expected_daily_wage ? `₹${worker.expected_daily_wage}/day` : 'Not set'}
+                </span>
+              </p>
             </div>
-          )}
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-extrabold text-slate-900">
-                Namaskara, {profile.full_name}
-              </h1>
-              <Badge variant={worker.is_available ? 'green' : 'neutral'}>
-                {worker.is_available ? 'Available for Work' : 'Unavailable'}
-              </Badge>
-            </div>
-            <p className="text-sm text-slate-600">
-              {worker.current_location_approx || worker.district || 'Update your work location'} •
-              Expected Wage: {worker.expected_daily_wage ? `₹${worker.expected_daily_wage}/day` : 'Not set'}
-            </p>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <SecondaryButton type="button" onClick={handleToggleAvailability}>
-            {worker.is_available ? 'Mark Unavailable' : 'Mark Available Today'}
-          </SecondaryButton>
-          <Link
-            href="/find-jobs"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#10243A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B1B2C]"
-          >
-            <Briefcase className="h-4 w-4" /> Browse All Jobs
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <SecondaryButton type="button" onClick={handleToggleAvailability}>
+              {worker.is_available ? 'Mark Unavailable' : 'Mark Available Today'}
+            </SecondaryButton>
+            <Link
+              href="/find-jobs"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0D4946] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#093533]"
+            >
+              <Briefcase className="h-4 w-4" /> Browse All Jobs
+            </Link>
+          </div>
         </div>
       </div>
 
       {bannerMsg && (
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-[#10243A]">
+        <div className="mt-4 rounded-xl border border-[#138985]/30 bg-[#138985]/10 px-4 py-3 text-sm font-semibold text-[#0D4946]">
           {bannerMsg}
         </div>
       )}
 
-      {/* Top Metrics */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Profile Completion</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#10243A]">
-            {worker.profile_completion_pct}%
-          </p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full bg-[#059669]"
-              style={{ width: `${worker.profile_completion_pct}%` }}
-            />
-          </div>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Applications</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">{applications.length}</p>
-          <p className="mt-1 text-xs text-slate-500">Real-time status tracking</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Verified Completions</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#059669]">
-            {worker.verified_completions_count}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Reliability:{' '}
-            {worker.reliability_score > 0 ? `${worker.reliability_score} / 5` : 'No completed jobs yet'}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Recorded Earnings</p>
-          <p className="mt-1 flex items-center gap-1 text-2xl font-extrabold text-slate-900">
-            <IndianRupee className="h-5 w-5 text-[#059669]" />
-            {totalEarnings.toLocaleString('en-IN')}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">Confirmed work records</p>
-        </Card>
-      </div>
-
-      {/* Navigation Tabs */}
-      <div className="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-        {[
-          { id: 'matches', label: 'AI Job Matches & Skill Gaps', icon: Sparkles },
-          { id: 'applications', label: `Applications (${applications.length})`, icon: ClipboardList },
-          { id: 'history', label: 'Work History & Earnings', icon: Award },
-          { id: 'messages', label: `Messages (${conversations.length})`, icon: MessageSquare },
-          { id: 'profile', label: 'Edit Profile, Skills & QR', icon: UserCheck },
-        ].map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id as WorkerTab)}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
-              tab === item.id
-                ? 'bg-[#10243A] text-white'
-                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <item.icon className="h-4 w-4" />
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Tab Content */}
-      <div className="mt-6">
-        {tab === 'matches' && (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-extrabold text-slate-900">
-                  AI-Recommended Jobs For Your Skills
-                </h2>
-                <p className="text-sm text-slate-600">
-                  Ranked by skill overlap, distance, daily wage alignment, and availability.
-                </p>
-              </div>
-              <SecondaryButton type="button" onClick={refreshMatches} disabled={loadingMatches}>
-                {loadingMatches ? 'Refreshing...' : 'Recompute AI Matches'}
-              </SecondaryButton>
-            </div>
-
-            {recommendations.length > 0 && recommendations[0].match.missingSkills.length > 0 && (
-              <Card className="border-amber-200 bg-amber-50/70 p-4">
-                <p className="text-sm font-bold text-amber-950">
-                  Skill Gap Analysis Insight
-                </p>
-                <p className="mt-1 text-xs text-amber-900">
-                  Adding skills like{' '}
-                  <strong>
-                    {Array.from(
-                      new Set(recommendations.flatMap((r) => r.match.missingSkills))
-                    )
-                      .slice(0, 5)
-                      .join(', ')}
-                  </strong>{' '}
-                  can unlock higher compatibility scores across nearby jobs.
-                </p>
-              </Card>
-            )}
-
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {recommendations.map(({ job, match }) => (
-                <JobCard
-                  key={job.id}
-                  job={{ ...job, match }}
-                  isSaved={savedIds.has(job.id)}
-                  onToggleSave={handleToggleSave}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'applications' && (
-          <div className="space-y-4">
-            {applications.length === 0 ? (
-              <Card className="p-8 text-center">
-                <p className="font-bold text-slate-800">No applications yet.</p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Explore nearby jobs and submit your first application.
-                </p>
-              </Card>
-            ) : (
-              applications.map((app) => (
-                <Card key={app.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
-                  <div>
-                    <Badge
-                      variant={
-                        app.status === 'accepted' || app.status === 'completed'
-                          ? 'green'
-                          : app.status === 'rejected' || app.status === 'withdrawn'
-                          ? 'red'
-                          : 'blue'
-                      }
-                    >
-                      Status: {app.status.toUpperCase()}
-                    </Badge>
-                    <h3 className="mt-2 text-lg font-bold text-slate-900">
-                      {app.job?.title ?? 'Job Application'}
-                    </h3>
-                    <p className="text-sm text-slate-600">
-                      Applied on {new Date(app.applied_at).toLocaleDateString('en-IN')} • Match:{' '}
-                      {app.compatibility_score ?? '--'}%
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {app.status === 'shortlisted' && (
-                      <>
-                        <AccentButton
-                          type="button"
-                          onClick={() => void handleApplicationDecision(app.id, 'accepted')}
-                        >
-                          Accept Offer
-                        </AccentButton>
-                        <SecondaryButton
-                          type="button"
-                          onClick={() => void handleApplicationDecision(app.id, 'rejected')}
-                        >
-                          Decline Offer
-                        </SecondaryButton>
-                      </>
-                    )}
-                    {['applied', 'viewed'].includes(app.status) && (
-                      <SecondaryButton
-                        type="button"
-                        onClick={() => void handleApplicationDecision(app.id, 'withdrawn')}
-                      >
-                        Withdraw
-                      </SecondaryButton>
-                    )}
-                  </div>
-                </Card>
-              ))
-            )}
-          </div>
-        )}
-
-        {tab === 'history' && (
-          <div className="space-y-4">
-            {workHistory.length === 0 ? (
-              <Card className="p-8 text-center">
-                <p className="font-bold text-slate-800">No work history records yet.</p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Work history is created automatically when an employer accepts your application.
-                </p>
-              </Card>
-            ) : (
-              workHistory.map((wh) => (
-                <Card key={wh.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
-                  <div>
-                    <Badge variant={wh.status === 'completed' ? 'green' : 'amber'}>
-                      {wh.status.replace('_', ' ').toUpperCase()}
-                    </Badge>
-                    <h3 className="mt-2 text-lg font-bold text-slate-900">{wh.job_title}</h3>
-                    <p className="text-sm text-slate-600">
-                      {wh.days_worked} day(s) × ₹{wh.agreed_daily_wage}/day ={' '}
-                      <strong className="text-emerald-800">₹{wh.total_earned}</strong>
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Worker Confirmed: {wh.worker_confirmed ? 'Yes' : 'Pending'} • Employer
-                      Confirmed: {wh.employer_confirmed ? 'Yes' : 'Pending'}
-                    </p>
-                  </div>
-
-                  {!wh.worker_confirmed && wh.status !== 'completed' && (
-                    <AccentButton type="button" onClick={() => void handleConfirmWork(wh.id)}>
-                      <CheckCircle2 className="h-4 w-4" /> Confirm Work Completed
-                    </AccentButton>
-                  )}
-                </Card>
-              ))
-            )}
-          </div>
-        )}
-
-        {tab === 'messages' && (
-          <div className="grid gap-6 lg:grid-cols-12">
-            <Card className="space-y-2 p-4 lg:col-span-4">
-              <h3 className="text-sm font-bold text-slate-800">Conversations</h3>
-              {conversations.length === 0 ? (
-                <p className="text-xs text-slate-500">
-                  No conversations yet. Start a message from any Job Details page.
-                </p>
-              ) : (
-                conversations.map((conv) => (
-                  <div
-                    key={conv.id}
-                    className={`rounded-xl border p-3 ${
-                      activeConvId === conv.id ? 'border-[#10243A] bg-slate-50/50' : 'border-slate-200'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => void openConversation(conv.id)}
-                      className="w-full text-left"
-                    >
-                      <p className="text-sm font-bold text-slate-900">
-                        {conv.employer_profiles?.business_name ?? 'Employer'}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {conv.jobs?.title ?? 'Direct Inquiry'}
-                      </p>
-                      {conv.employer_consent_contact && conv.employer_profiles?.mobile_number && (
-                        <p className="mt-1 text-xs font-bold text-emerald-700">
-                          Employer Phone: {conv.employer_profiles.mobile_number}
-                        </p>
-                      )}
-                    </button>
-                    <label className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                      <input
-                        type="checkbox"
-                        checked={conv.worker_consent_contact}
-                        onChange={(e) => void toggleContactConsent(conv.id, e.target.checked)}
-                      />
-                      Share my phone number in this chat
-                    </label>
-                  </div>
-                ))
-              )}
+      {initialLoading ? (
+        <div className="mt-6">
+          <DashboardSkeleton />
+        </div>
+      ) : (
+        <>
+          {/* Top Metrics */}
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card className="p-4">
+              <RadialProgressRing
+                percentage={worker.profile_completion_pct}
+                label="Profile Completion"
+                sublabel={
+                  worker.profile_completion_pct >= 80
+                    ? 'High employer visibility'
+                    : 'Add skills to boost score'
+                }
+                accentColor={worker.profile_completion_pct >= 75 ? '#138985' : '#E47B00'}
+              />
             </Card>
+            <Card className="p-4">
+              <div className="flex items-start justify-between">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#526A68]">
+                  Applications
+                </p>
+                <span className="rounded-lg bg-[#0D4946]/10 p-1.5 text-[#0D4946]">
+                  <ClipboardList className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2 font-heading text-3xl font-extrabold text-[#0F2928]">
+                <AnimatedCounter value={applications.length} />
+              </p>
+              <p className="mt-1 text-xs text-[#526A68]">
+                {applications.filter((a) => ['shortlisted', 'accepted'].includes(a.status)).length}{' '}
+                shortlisted / active
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-start justify-between">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#526A68]">
+                  Verified Completions
+                </p>
+                <span className="rounded-lg bg-[#138985]/12 p-1.5 text-[#138985]">
+                  <Award className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2 font-heading text-3xl font-extrabold text-[#138985]">
+                <AnimatedCounter value={worker.verified_completions_count} />
+              </p>
+              <p className="mt-1 text-xs text-[#526A68]">
+                Reliability:{' '}
+                {worker.reliability_score > 0
+                  ? `${worker.reliability_score} / 5`
+                  : 'No completed jobs yet'}
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-start justify-between">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#526A68]">
+                  Recorded Earnings
+                </p>
+                <span className="rounded-lg bg-[#E47B00]/12 p-1.5 text-[#E47B00]">
+                  <TrendingUp className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2 flex items-center gap-1 font-heading text-3xl font-extrabold text-[#0F2928]">
+                <IndianRupee className="h-5 w-5 text-[#E47B00]" />
+                <AnimatedCounter value={totalEarnings} />
+              </p>
+              <p className="mt-1 text-xs text-[#526A68]">Confirmed work records</p>
+            </Card>
+          </div>
 
-            <Card className="flex h-[420px] flex-col p-4 lg:col-span-8">
-              <div className="flex-1 space-y-2 overflow-y-auto">
-                {!activeConvId ? (
-                  <p className="text-sm text-slate-500">Select a conversation to view messages.</p>
-                ) : (
-                  chatMessages.map((m) => (
-                    <div
-                      key={m.id}
-                      className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${
-                        m.sender_id === profile.id
-                          ? 'ml-auto bg-[#10243A] text-white'
-                          : 'bg-slate-100 text-slate-900'
-                      }`}
-                    >
-                      {m.body}
+          {/* Navigation Tabs */}
+          <div className="mt-6 flex flex-wrap gap-2 border-b border-[#E5DFD1] pb-3">
+            {[
+              { id: 'matches', label: 'AI Job Matches & Skill Gaps', icon: Sparkles },
+              { id: 'applications', label: `Applications (${applications.length})`, icon: ClipboardList },
+              { id: 'history', label: 'Work History & Earnings', icon: Award },
+              { id: 'messages', label: `Messages (${conversations.length})`, icon: MessageSquare },
+              { id: 'profile', label: 'Edit Profile, Skills & QR', icon: UserCheck },
+            ].map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id as WorkerTab)}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
+                    active
+                      ? 'bg-[#0D4946] text-white shadow-sm'
+                      : 'border border-[#E5DFD1] bg-white text-[#526A68] hover:border-[#138985]/40 hover:bg-[#FAF7F0] hover:text-[#0D4946]'
+                  }`}
+                >
+                  <item.icon className={`h-4 w-4 ${active ? 'text-[#E47B00]' : ''}`} />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tab Content */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22 }}
+              className="mt-6"
+            >
+              {tab === 'matches' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-heading text-xl font-extrabold text-[#0F2928]">
+                        AI-Recommended Jobs For Your Skills
+                      </h2>
+                      <p className="text-sm text-[#526A68]">
+                        Ranked by skill overlap, distance, daily wage alignment, and availability.
+                      </p>
                     </div>
-                  ))
-                )}
-              </div>
-              {activeConvId && (
-                <form onSubmit={sendMessage} className="mt-3 flex gap-2 border-t pt-3">
-                  <input
-                    type="text"
-                    value={newChatText}
-                    onChange={(e) => setNewChatText(e.target.value)}
-                    placeholder="Type a message..."
-                    className="min-h-11 flex-1 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                  <PrimaryButton type="submit">Send</PrimaryButton>
-                </form>
-              )}
-            </Card>
-          </div>
-        )}
+                    <div className="flex items-center gap-3">
+                      {loadingMatches && (
+                        <LogoLoader variant="inline" label="Scoring nearby jobs..." />
+                      )}
+                      <SecondaryButton type="button" onClick={refreshMatches} disabled={loadingMatches}>
+                        {loadingMatches ? 'Refreshing...' : 'Recompute AI Matches'}
+                      </SecondaryButton>
+                    </div>
+                  </div>
 
-        {tab === 'profile' && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleSaveProfile} className="space-y-5 lg:col-span-8">
-              <Card className="p-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <h2 className="text-lg font-extrabold text-slate-900">
-                    Personal & Work Details
-                  </h2>
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                    <Upload className="h-4 w-4 text-[#10243A]" />
-                    Upload Photo (≤ 2MB)
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handlePhotoUpload}
-                      className="hidden"
+                  {recommendations.length > 0 && (
+                    <HorizontalBarChart
+                      title="Top AI Match Compatibility Scores"
+                      subtitle="Calculated from your selected skills, wage expectations, and verified availability"
+                      data={recommendations.slice(0, 5).map(({ job, match }, idx) => ({
+                        label: job.title,
+                        value: match.compatibilityScore,
+                        suffix: '%',
+                        tone:
+                          idx === 0 ? 'teal' : idx % 2 === 1 ? 'turquoise' : 'saffron',
+                      }))}
                     />
-                  </label>
-                </div>
+                  )}
 
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">Full Name</label>
-                    <input
-                      type="text"
-                      value={editForm.fullName}
-                      onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">Mobile Number</label>
-                    <input
-                      type="tel"
-                      value={editForm.mobileNumber}
-                      onChange={(e) => setEditForm({ ...editForm, mobileNumber: e.target.value })}
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">Age (18+)</label>
-                    <input
-                      type="number"
-                      min={18}
-                      max={85}
-                      value={editForm.age}
-                      onChange={(e) => setEditForm({ ...editForm, age: e.target.value })}
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Expected Daily Wage (₹)
-                    </label>
-                    <input
-                      type="number"
-                      value={editForm.expectedDailyWage}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, expectedDailyWage: e.target.value })
-                      }
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">State</label>
-                    <input
-                      type="text"
-                      value={editForm.state}
-                      onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">District</label>
-                    <input
-                      type="text"
-                      value={editForm.district}
-                      onChange={(e) => setEditForm({ ...editForm, district: e.target.value })}
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">City / Village</label>
-                    <input
-                      type="text"
-                      value={editForm.cityOrVillage}
-                      onChange={(e) => setEditForm({ ...editForm, cityOrVillage: e.target.value })}
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Approximate Area (Never Private Address)
-                    </label>
-                    <input
-                      type="text"
-                      value={editForm.currentLocationApprox}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, currentLocationApprox: e.target.value })
-                      }
-                      placeholder="e.g. Yelahanka North"
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Preferred Work Location
-                    </label>
-                    <input
-                      type="text"
-                      value={editForm.preferredWorkLocation}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, preferredWorkLocation: e.target.value })
-                      }
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Preferred Job Category
-                    </label>
-                    <select
-                      value={editForm.preferredJobCategoryId}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, preferredJobCategoryId: e.target.value })
-                      }
-                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                    >
-                      <option value="">Select Category</option>
-                      {allCategories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name_en}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Skills picker */}
-                <div className="mt-5">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Select Your Skills
-                  </label>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {allSkills.map((skill) => {
-                      const active = selectedSkillIds.includes(skill.id);
-                      return (
-                        <button
-                          key={skill.id}
-                          type="button"
-                          onClick={() =>
-                            setSelectedSkillIds((prev) =>
-                              active
-                                ? prev.filter((id) => id !== skill.id)
-                                : [...prev, skill.id]
+                  {recommendations.length > 0 &&
+                    recommendations[0].match.missingSkills.length > 0 && (
+                      <Card className="border-[#E47B00]/30 bg-[#E47B00]/8 p-4">
+                        <p className="text-sm font-bold text-[#0F2928]">
+                          Skill Gap Analysis Insight
+                        </p>
+                        <p className="mt-1 text-xs text-[#526A68]">
+                          Adding skills like{' '}
+                          <strong className="text-[#0D4946]">
+                            {Array.from(
+                              new Set(recommendations.flatMap((r) => r.match.missingSkills))
                             )
-                          }
-                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                            active
-                              ? 'border-[#10243A] bg-[#10243A] text-white'
-                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                              .slice(0, 5)
+                              .join(', ')}
+                          </strong>{' '}
+                          can unlock higher compatibility scores across nearby jobs.
+                        </p>
+                      </Card>
+                    )}
+
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {recommendations.map(({ job, match }) => (
+                      <JobCard
+                        key={job.id}
+                        job={{ ...job, match }}
+                        isSaved={savedIds.has(job.id)}
+                        onToggleSave={handleToggleSave}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tab === 'applications' && (
+                <div className="space-y-4">
+                  {applications.length === 0 ? (
+                    <Card className="p-8 text-center">
+                      <p className="font-bold text-[#0F2928]">No applications yet.</p>
+                      <p className="mt-1 text-sm text-[#526A68]">
+                        Explore nearby jobs and submit your first application.
+                      </p>
+                    </Card>
+                  ) : (
+                    applications.map((app) => (
+                      <Card
+                        key={app.id}
+                        className="flex flex-wrap items-center justify-between gap-4 p-5"
+                      >
+                        <div>
+                          <Badge
+                            variant={
+                              app.status === 'accepted' || app.status === 'completed'
+                                ? 'teal'
+                                : app.status === 'rejected' || app.status === 'withdrawn'
+                                ? 'red'
+                                : app.status === 'shortlisted'
+                                ? 'saffron'
+                                : 'blue'
+                            }
+                          >
+                            Status: {app.status.toUpperCase()}
+                          </Badge>
+                          <h3 className="mt-2 font-heading text-lg font-bold text-[#0F2928]">
+                            {app.job?.title ?? 'Job Application'}
+                          </h3>
+                          <p className="text-sm text-[#526A68]">
+                            Applied on {new Date(app.applied_at).toLocaleDateString('en-IN')} •
+                            Match:{' '}
+                            <span className="font-semibold text-[#0D4946]">
+                              {app.compatibility_score ?? '--'}%
+                            </span>
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          {app.status === 'shortlisted' && (
+                            <>
+                              <AccentButton
+                                type="button"
+                                onClick={() => void handleApplicationDecision(app.id, 'accepted')}
+                              >
+                                Accept Offer
+                              </AccentButton>
+                              <SecondaryButton
+                                type="button"
+                                onClick={() => void handleApplicationDecision(app.id, 'rejected')}
+                              >
+                                Decline Offer
+                              </SecondaryButton>
+                            </>
+                          )}
+                          {['applied', 'viewed'].includes(app.status) && (
+                            <SecondaryButton
+                              type="button"
+                              onClick={() => void handleApplicationDecision(app.id, 'withdrawn')}
+                            >
+                              Withdraw
+                            </SecondaryButton>
+                          )}
+                        </div>
+                      </Card>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {tab === 'history' && (
+                <div className="space-y-6">
+                  {workHistory.length > 0 && (
+                    <VerticalColumnChart
+                      title="Recent Verified Work Earnings"
+                      subtitle="Total recorded earnings across recent completed or active engagements (INR)"
+                      bars={workHistory.slice(0, 6).map((wh, idx) => ({
+                        label: wh.job_title.split(' ').slice(0, 2).join(' '),
+                        value: wh.total_earned,
+                        tone: idx % 2 === 0 ? 'teal' : 'turquoise',
+                      }))}
+                    />
+                  )}
+                  <div className="space-y-4">
+                    {workHistory.length === 0 ? (
+                      <Card className="p-8 text-center">
+                        <p className="font-bold text-[#0F2928]">No work history records yet.</p>
+                        <p className="mt-1 text-sm text-[#526A68]">
+                          Work history is created automatically when an employer accepts your
+                          application.
+                        </p>
+                      </Card>
+                    ) : (
+                      workHistory.map((wh) => (
+                        <Card
+                          key={wh.id}
+                          className="flex flex-wrap items-center justify-between gap-4 p-5"
+                        >
+                          <div>
+                            <Badge variant={wh.status === 'completed' ? 'teal' : 'saffron'}>
+                              {wh.status.replace('_', ' ').toUpperCase()}
+                            </Badge>
+                            <h3 className="mt-2 font-heading text-lg font-bold text-[#0F2928]">
+                              {wh.job_title}
+                            </h3>
+                            <p className="text-sm text-[#526A68]">
+                              {wh.days_worked} day(s) × ₹{wh.agreed_daily_wage}/day ={' '}
+                              <strong className="text-[#0D4946]">
+                                ₹{wh.total_earned.toLocaleString('en-IN')}
+                              </strong>
+                            </p>
+                            <p className="mt-1 text-xs text-[#526A68]">
+                              Worker Confirmed: {wh.worker_confirmed ? 'Yes' : 'Pending'} • Employer
+                              Confirmed: {wh.employer_confirmed ? 'Yes' : 'Pending'}
+                            </p>
+                          </div>
+
+                          {!wh.worker_confirmed && wh.status !== 'completed' && (
+                            <AccentButton
+                              type="button"
+                              onClick={() => void handleConfirmWork(wh.id)}
+                            >
+                              <CheckCircle2 className="h-4 w-4" /> Confirm Work Completed
+                            </AccentButton>
+                          )}
+                        </Card>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {tab === 'messages' && (
+                <div className="grid gap-6 lg:grid-cols-12">
+                  <Card className="space-y-2 p-4 lg:col-span-4">
+                    <h3 className="font-heading text-sm font-bold text-[#0F2928]">Conversations</h3>
+                    {conversations.length === 0 ? (
+                      <p className="text-xs text-[#526A68]">
+                        No conversations yet. Start a message from any Job Details page.
+                      </p>
+                    ) : (
+                      conversations.map((conv) => (
+                        <div
+                          key={conv.id}
+                          className={`rounded-xl border p-3 transition ${
+                            activeConvId === conv.id
+                              ? 'border-[#0D4946] bg-[#FAF7F0]'
+                              : 'border-[#E5DFD1] hover:border-[#138985]/40'
                           }`}
                         >
-                          {skill.name_en}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                          <button
+                            type="button"
+                            onClick={() => void openConversation(conv.id)}
+                            className="w-full text-left"
+                          >
+                            <p className="text-sm font-bold text-[#0F2928]">
+                              {conv.employer_profiles?.business_name ?? 'Employer'}
+                            </p>
+                            <p className="text-xs text-[#526A68]">
+                              {conv.jobs?.title ?? 'Direct Inquiry'}
+                            </p>
+                            {conv.employer_consent_contact &&
+                              conv.employer_profiles?.mobile_number && (
+                                <p className="mt-1 text-xs font-bold text-[#138985]">
+                                  Employer Phone: {conv.employer_profiles.mobile_number}
+                                </p>
+                              )}
+                          </button>
+                          <label className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#526A68]">
+                            <input
+                              type="checkbox"
+                              checked={conv.worker_consent_contact}
+                              onChange={(e) =>
+                                void toggleContactConsent(conv.id, e.target.checked)
+                              }
+                              className="accent-[#0D4946]"
+                            />
+                            Share my phone number in this chat
+                          </label>
+                        </div>
+                      ))
+                    )}
+                  </Card>
 
-                {/* Experience & AI Bio */}
-                <div className="mt-5 space-y-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Experience Years & Previous Work
-                    </label>
-                    <div className="mt-1 grid gap-3 sm:grid-cols-4">
-                      <input
-                        type="number"
-                        step="0.5"
-                        min={0}
-                        value={editForm.experienceYears}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, experienceYears: e.target.value })
-                        }
-                        className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm"
-                      />
-                      <input
-                        type="text"
-                        value={editForm.previousExperience}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, previousExperience: e.target.value })
-                        }
-                        placeholder="Describe past construction, shop, farm or factory experience..."
-                        className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm sm:col-span-3"
-                      />
+                  <Card className="flex h-[420px] flex-col p-4 lg:col-span-8">
+                    <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+                      {!activeConvId ? (
+                        <p className="text-sm text-[#526A68]">
+                          Select a conversation to view messages.
+                        </p>
+                      ) : (
+                        chatMessages.map((m) => (
+                          <div
+                            key={m.id}
+                            className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${
+                              m.sender_id === profile.id
+                                ? 'ml-auto bg-[#0D4946] text-white'
+                                : 'border border-[#E5DFD1] bg-[#FAF7F0] text-[#0F2928]'
+                            }`}
+                          >
+                            {m.body}
+                          </div>
+                        ))
+                      )}
                     </div>
-                  </div>
+                    {activeConvId && (
+                      <form onSubmit={sendMessage} className="mt-3 flex gap-2 border-t border-[#E5DFD1] pt-3">
+                        <input
+                          type="text"
+                          value={newChatText}
+                          onChange={(e) => setNewChatText(e.target.value)}
+                          placeholder="Type a message..."
+                          className="min-h-11 flex-1 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                        <PrimaryButton type="submit">Send</PrimaryButton>
+                      </form>
+                    )}
+                  </Card>
+                </div>
+              )}
 
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-slate-700">
-                        Professional Worker Summary (AI-Assisted)
-                      </label>
-                      <button
-                        type="button"
-                        onClick={handleGenerateAiBio}
-                        disabled={aiBioLoading}
-                        className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#10243A] hover:bg-slate-100"
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        {aiBioLoading ? 'Generating...' : 'Generate with AI'}
-                      </button>
-                    </div>
-                    <textarea
-                      rows={3}
-                      value={editForm.bioAiEnhanced}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, bioAiEnhanced: e.target.value })
-                      }
-                      className="mt-1 w-full rounded-xl border border-slate-300 p-3 text-sm"
+              {tab === 'profile' && (
+                <div className="grid gap-8 lg:grid-cols-12">
+                  <form onSubmit={handleSaveProfile} className="space-y-5 lg:col-span-8">
+                    <Card className="p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <h2 className="font-heading text-lg font-extrabold text-[#0F2928]">
+                          Personal & Work Details
+                        </h2>
+                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3.5 py-2 text-xs font-bold text-[#0D4946] transition hover:border-[#138985]">
+                          <Upload className="h-4 w-4 text-[#138985]" />
+                          Upload Photo (≤ 2MB)
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handlePhotoUpload}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">Full Name</label>
+                          <input
+                            type="text"
+                            value={editForm.fullName}
+                            onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">
+                            Mobile Number
+                          </label>
+                          <input
+                            type="tel"
+                            value={editForm.mobileNumber}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, mobileNumber: e.target.value })
+                            }
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">Age (18+)</label>
+                          <input
+                            type="number"
+                            min={18}
+                            max={85}
+                            value={editForm.age}
+                            onChange={(e) => setEditForm({ ...editForm, age: e.target.value })}
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">
+                            Expected Daily Wage (₹)
+                          </label>
+                          <input
+                            type="number"
+                            value={editForm.expectedDailyWage}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, expectedDailyWage: e.target.value })
+                            }
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">State</label>
+                          <input
+                            type="text"
+                            value={editForm.state}
+                            onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">District</label>
+                          <input
+                            type="text"
+                            value={editForm.district}
+                            onChange={(e) => setEditForm({ ...editForm, district: e.target.value })}
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">
+                            City / Village
+                          </label>
+                          <input
+                            type="text"
+                            value={editForm.cityOrVillage}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, cityOrVillage: e.target.value })
+                            }
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">
+                            Approximate Area (Never Private Address)
+                          </label>
+                          <input
+                            type="text"
+                            value={editForm.currentLocationApprox}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, currentLocationApprox: e.target.value })
+                            }
+                            placeholder="e.g. Yelahanka North"
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">
+                            Preferred Work Location
+                          </label>
+                          <input
+                            type="text"
+                            value={editForm.preferredWorkLocation}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, preferredWorkLocation: e.target.value })
+                            }
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">
+                            Preferred Job Category
+                          </label>
+                          <select
+                            value={editForm.preferredJobCategoryId}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, preferredJobCategoryId: e.target.value })
+                            }
+                            className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          >
+                            <option value="">Select Category</option>
+                            {allCategories.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name_en}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Skills picker */}
+                      <div className="mt-5">
+                        <label className="block text-xs font-bold text-[#0F2928]">
+                          Select Your Skills
+                        </label>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {allSkills.map((skill) => {
+                            const active = selectedSkillIds.includes(skill.id);
+                            return (
+                              <button
+                                key={skill.id}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedSkillIds((prev) =>
+                                    active
+                                      ? prev.filter((id) => id !== skill.id)
+                                      : [...prev, skill.id]
+                                  )
+                                }
+                                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                                  active
+                                    ? 'border-[#0D4946] bg-[#0D4946] text-white shadow-sm'
+                                    : 'border-[#E5DFD1] bg-[#FAF7F0] text-[#526A68] hover:border-[#138985]/50 hover:text-[#0D4946]'
+                                }`}
+                              >
+                                {skill.name_en}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Experience & AI Bio */}
+                      <div className="mt-5 space-y-3">
+                        <div>
+                          <label className="block text-xs font-bold text-[#0F2928]">
+                            Experience Years & Previous Work
+                          </label>
+                          <div className="mt-1 grid gap-3 sm:grid-cols-4">
+                            <input
+                              type="number"
+                              step="0.5"
+                              min={0}
+                              value={editForm.experienceYears}
+                              onChange={(e) =>
+                                setEditForm({ ...editForm, experienceYears: e.target.value })
+                              }
+                              className="min-h-11 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              value={editForm.previousExperience}
+                              onChange={(e) =>
+                                setEditForm({ ...editForm, previousExperience: e.target.value })
+                              }
+                              placeholder="Describe past construction, shop, farm or factory experience..."
+                              className="min-h-11 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none sm:col-span-3"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <label className="text-xs font-bold text-[#0F2928]">
+                              Professional Worker Summary (AI-Assisted)
+                            </label>
+                            <button
+                              type="button"
+                              onClick={handleGenerateAiBio}
+                              disabled={aiBioLoading}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E47B00]/30 bg-[#E47B00]/10 px-2.5 py-1 text-xs font-bold text-[#C96A00] transition hover:bg-[#E47B00]/20"
+                            >
+                              <Sparkles className="h-3.5 w-3.5" />
+                              {aiBioLoading ? 'Generating...' : 'Generate with AI'}
+                            </button>
+                          </div>
+                          <textarea
+                            rows={3}
+                            value={editForm.bioAiEnhanced}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, bioAiEnhanced: e.target.value })
+                            }
+                            className="mt-1 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 p-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Private Payment Preference */}
+                      <div className="mt-5 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-4">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[#0F2928]">
+                          <ShieldCheck className="h-4 w-4 text-[#138985]" />
+                          <span>
+                            Private Payment Preference (Optional — Never Shown Publicly)
+                          </span>
+                        </div>
+                        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                          <select
+                            value={editForm.paymentMethod}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                paymentMethod: e.target.value as 'cash' | 'upi' | 'bank_transfer',
+                              })
+                            }
+                            className="min-h-10 rounded-lg border border-[#E5DFD1] bg-white px-2 text-xs text-[#0F2928]"
+                          >
+                            <option value="cash">Cash Daily</option>
+                            <option value="upi">UPI Transfer</option>
+                            <option value="bank_transfer">Bank Transfer</option>
+                          </select>
+                          <input
+                            type="text"
+                            value={editForm.upiId}
+                            onChange={(e) => setEditForm({ ...editForm, upiId: e.target.value })}
+                            placeholder="UPI ID (stored masked)"
+                            className="min-h-10 rounded-lg border border-[#E5DFD1] bg-white px-2 text-xs text-[#0F2928]"
+                          />
+                          <input
+                            type="text"
+                            maxLength={4}
+                            value={editForm.bankAccountLast4}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, bankAccountLast4: e.target.value })
+                            }
+                            placeholder="Bank Last 4 digits"
+                            className="min-h-10 rounded-lg border border-[#E5DFD1] bg-white px-2 text-xs text-[#0F2928]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-6">
+                        <AccentButton
+                          type="submit"
+                          disabled={savingProfile}
+                          className="w-full sm:w-auto"
+                        >
+                          {savingProfile ? 'Saving Profile...' : 'Save Worker Profile'}
+                        </AccentButton>
+                      </div>
+                    </Card>
+                  </form>
+
+                  <div className="space-y-4 lg:col-span-4">
+                    <WorkerQrCard
+                      fullName={profile.full_name}
+                      shareToken={worker.share_token}
+                      district={worker.district}
+                      skills={selectedSkillNames}
+                      expectedWage={worker.expected_daily_wage}
                     />
+                    <Card className="p-4 text-xs text-[#526A68]">
+                      <p className="flex items-center gap-1.5 font-bold text-[#0F2928]">
+                        <MapPin className="h-4 w-4 text-[#0D4946]" /> Privacy Guarantee
+                      </p>
+                      <p className="mt-1">
+                        Your exact home address and payment preferences are strictly protected by
+                        PostgreSQL Row Level Security.
+                      </p>
+                    </Card>
                   </div>
                 </div>
-
-                {/* Private Payment Preference */}
-                <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                    <ShieldCheck className="h-4 w-4 text-[#059669]" />
-                    <span>
-                      Private Payment Preference (Optional — Never Shown Publicly)
-                    </span>
-                  </div>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                    <select
-                      value={editForm.paymentMethod}
-                      onChange={(e) =>
-                        setEditForm({
-                          ...editForm,
-                          paymentMethod: e.target.value as 'cash' | 'upi' | 'bank_transfer',
-                        })
-                      }
-                      className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-xs"
-                    >
-                      <option value="cash">Cash Daily</option>
-                      <option value="upi">UPI Transfer</option>
-                      <option value="bank_transfer">Bank Transfer</option>
-                    </select>
-                    <input
-                      type="text"
-                      value={editForm.upiId}
-                      onChange={(e) => setEditForm({ ...editForm, upiId: e.target.value })}
-                      placeholder="UPI ID (stored masked)"
-                      className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-xs"
-                    />
-                    <input
-                      type="text"
-                      maxLength={4}
-                      value={editForm.bankAccountLast4}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, bankAccountLast4: e.target.value })
-                      }
-                      placeholder="Bank Last 4 digits"
-                      className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-xs"
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-6">
-                  <AccentButton type="submit" disabled={savingProfile} className="w-full sm:w-auto">
-                    {savingProfile ? 'Saving Profile...' : 'Save Worker Profile'}
-                  </AccentButton>
-                </div>
-              </Card>
-            </form>
-
-            <div className="space-y-4 lg:col-span-4">
-              <WorkerQrCard
-                fullName={profile.full_name}
-                shareToken={worker.share_token}
-                district={worker.district}
-                skills={selectedSkillNames}
-                expectedWage={worker.expected_daily_wage}
-              />
-              <Card className="p-4 text-xs text-slate-600">
-                <p className="flex items-center gap-1.5 font-bold text-slate-900">
-                  <MapPin className="h-4 w-4 text-[#10243A]" /> Privacy Guarantee
-                </p>
-                <p className="mt-1">
-                  Your exact home address and payment preferences are strictly protected by PostgreSQL Row Level Security.
-                </p>
-              </Card>
-            </div>
-          </div>
-        )}
-      </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </>
+      )}
     </div>
   );
 }

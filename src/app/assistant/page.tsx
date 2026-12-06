@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Bot, Mic, Send, ShieldCheck } from 'lucide-react';
 import { AccentButton, Badge, Card } from '@/components/ui/Primitives';
+import { LogoLoader } from '@/components/ui/LogoLoader';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { SupportedLanguage } from '@/types/domain';
 
@@ -90,12 +91,12 @@ export default function AssistantPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#10243A] px-6 py-4 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0D4946] px-6 py-4 text-white">
           <div className="flex items-center gap-3">
-            <Bot className="h-7 w-7 text-[#10B981]" />
+            <Bot className="h-7 w-7 text-[#E47B00]" />
             <div>
-              <h1 className="text-xl font-extrabold">{t.chatbot.title}</h1>
-              <p className="text-xs text-blue-100">{t.chatbot.subtitle}</p>
+              <h1 className="font-heading text-xl font-extrabold">{t.chatbot.title}</h1>
+              <p className="text-xs text-[#FAF7F0]/80">{t.chatbot.subtitle}</p>
             </div>
           </div>
           <select
@@ -104,28 +105,28 @@ export default function AssistantPage() {
             onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
             className="rounded-xl bg-white/15 px-3 py-1.5 text-xs font-bold text-white"
           >
-            <option value="en" className="text-slate-900">English</option>
-            <option value="kn" className="text-slate-900">ಕನ್ನಡ</option>
-            <option value="hi" className="text-slate-900">हिन्दी</option>
+            <option value="en" className="text-[#0F2928]">English</option>
+            <option value="kn" className="text-[#0F2928]">ಕನ್ನಡ</option>
+            <option value="hi" className="text-[#0F2928]">हिन्दी</option>
           </select>
         </div>
 
-        <div className="flex items-center gap-2 border-b border-emerald-200 bg-emerald-50 px-5 py-2 text-xs font-semibold text-emerald-900">
-          <ShieldCheck className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2 border-b border-[#138985]/25 bg-[#138985]/10 px-5 py-2 text-xs font-semibold text-[#0D4946]">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#138985]" />
           <span>{t.chatbot.disclaimer}</span>
         </div>
 
-        <div className="h-[440px] space-y-4 overflow-y-auto p-5">
+        <div className="h-[440px] space-y-4 overflow-y-auto bg-[#FAF7F0]/35 p-5">
           {messages.map((m, i) => (
             <div
               key={i}
               className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-2xs ${
                   m.role === 'user'
-                    ? 'bg-[#10243A] text-white'
-                    : 'border border-slate-200 bg-slate-50 text-slate-900'
+                    ? 'bg-[#0D4946] text-white'
+                    : 'border border-[#E5DFD1] bg-white text-[#0F2928]'
                 }`}
               >
                 {m.content}
@@ -136,13 +137,13 @@ export default function AssistantPage() {
                     <Link
                       key={j.id}
                       href={`/jobs/${j.id}`}
-                      className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs hover:bg-slate-100"
+                      className="rounded-xl border border-[#E5DFD1] bg-white p-3 text-xs transition hover:border-[#138985] hover:bg-[#FAF7F0]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-[#10243A]">{j.title}</span>
-                        {j.verifiedEmployer && <Badge variant="green">Verified</Badge>}
+                        <span className="font-bold text-[#0D4946]">{j.title}</span>
+                        {j.verifiedEmployer && <Badge variant="teal">Verified</Badge>}
                       </div>
-                      <p className="mt-1 text-slate-600">
+                      <p className="mt-1 text-[#526A68]">
                         {j.location} • {j.wage}
                       </p>
                     </Link>
@@ -151,10 +152,10 @@ export default function AssistantPage() {
               )}
             </div>
           ))}
-          {loading && <p className="text-xs font-semibold text-slate-500">Thinking...</p>}
+          {loading && <LogoLoader variant="inline" label="Thinking..." />}
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-slate-100 px-5 py-2.5">
+        <div className="flex flex-wrap gap-2 border-t border-[#E5DFD1] bg-[#FAF7F0]/50 px-5 py-2.5">
           {[
             'Find painting or construction jobs',
             'How do I build a strong worker profile?',
@@ -165,7 +166,7 @@ export default function AssistantPage() {
               key={prompt}
               type="button"
               onClick={() => void send(prompt)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-full border border-[#E5DFD1] bg-white px-3 py-1 text-xs font-semibold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]"
             >
               {prompt}
             </button>
@@ -177,12 +178,12 @@ export default function AssistantPage() {
             e.preventDefault();
             void send();
           }}
-          className="flex items-center gap-2 border-t border-slate-200 p-4"
+          className="flex items-center gap-2 border-t border-[#E5DFD1] bg-white p-4"
         >
           <button
             type="button"
             onClick={handleVoice}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] text-[#0D4946] transition hover:border-[#138985]"
             title="Speak"
           >
             <Mic className="h-5 w-5" />
@@ -192,7 +193,7 @@ export default function AssistantPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t.chatbot.placeholder}
-            className="min-h-11 flex-1 rounded-xl border border-slate-300 px-4 text-sm"
+            className="min-h-11 flex-1 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-4 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
           />
           <AccentButton type="submit" disabled={loading || !input.trim()}>
             <Send className="h-4 w-4" /> {t.chatbot.send}

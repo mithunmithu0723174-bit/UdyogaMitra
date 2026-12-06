@@ -66,17 +66,17 @@ export function VoiceSearchButton({
         aria-label={t.hero.voiceSearchBtn}
         className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
           listening
-            ? 'border-red-300 bg-red-50 text-[#EF4444] animate-pulse'
-            : 'border-slate-200 bg-white text-[#172B3A] hover:border-slate-300 hover:bg-[#F8FAFC]'
+            ? 'border-[#E47B00] bg-[#FFF5E8] text-[#E47B00] animate-pulse'
+            : 'border-[#E5DFD1] bg-white text-[#0F2928] hover:border-[#138985]/50 hover:bg-[#FAF7F0]'
         } ${className}`}
       >
-        {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4 text-[#059669]" />}
+        {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4 text-[#E47B00]" />}
         <span className="hidden sm:inline">
           {listening ? 'Listening...' : t.hero.voiceSearchBtn}
         </span>
       </button>
       {unsupported && (
-        <span className="absolute -bottom-8 left-0 z-20 whitespace-nowrap rounded-lg bg-[#10243A] px-2.5 py-1 text-[11px] text-white shadow-md">
+        <span className="absolute -bottom-8 left-0 z-20 whitespace-nowrap rounded-lg bg-[#0D4946] px-2.5 py-1 text-[11px] text-white shadow-md">
           Voice input requires Chrome / Edge / Android browser
         </span>
       )}

@@ -31,8 +31,8 @@ export default function ContactPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-3xl font-extrabold text-[#10243A]">Contact &amp; Support</h1>
-      <p className="mt-2 text-sm text-[#64748B]">
+      <h1 className="font-heading text-3xl font-extrabold text-[#0F2928]">Contact &amp; Support</h1>
+      <p className="mt-2 text-sm text-[#526A68]">
         Need help registering, verifying an employer account, or reporting an urgent safety issue? Reach out below.
       </p>
 
@@ -40,17 +40,17 @@ export default function ContactPage() {
         <form onSubmit={handleSubmit} className="md:col-span-7">
           <Card className="space-y-4 p-6">
             <div>
-              <label className="block text-xs font-bold text-slate-700">Your Name *</label>
+              <label className="block text-xs font-bold text-[#0F2928]">Your Name *</label>
               <input
                 required
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">
+              <label className="block text-xs font-bold text-[#0F2928]">
                 Mobile Number or Email *
               </label>
               <input
@@ -58,15 +58,15 @@ export default function ContactPage() {
                 type="text"
                 value={form.phoneOrEmail}
                 onChange={(e) => setForm({ ...form, phoneOrEmail: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Topic</label>
+              <label className="block text-xs font-bold text-[#0F2928]">Topic</label>
               <select
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               >
                 <option>Support & Grievance</option>
                 <option>Employer Verification Help</option>
@@ -75,17 +75,17 @@ export default function ContactPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Message *</label>
+              <label className="block text-xs font-bold text-[#0F2928]">Message *</label>
               <textarea
                 required
                 rows={4}
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-slate-300 p-3 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 p-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
             {feedback && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+              <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-xs font-semibold text-[#0D4946]">
                 {feedback}
               </div>
             )}
@@ -97,17 +97,17 @@ export default function ContactPage() {
 
         <div className="space-y-4 md:col-span-5">
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-display text-base font-bold text-[#10243A]">
-              <Phone className="h-4 w-4 text-[#059669]" /> Support Channels
+            <h2 className="font-heading flex items-center gap-2 text-base font-bold text-[#0F2928]">
+              <Phone className="h-4 w-4 text-[#138985]" /> Support Channels
             </h2>
-            <p className="mt-2 text-sm text-[#64748B]">
+            <p className="mt-2 text-sm text-[#526A68]">
               Languages supported: English, ಕನ್ನಡ, हिन्दी
             </p>
-            <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[#172B3A]">
-              <Mail className="h-4 w-4 text-[#059669]" /> support@udyogamitra.in
+            <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[#0D4946]">
+              <Mail className="h-4 w-4 text-[#E47B00]" /> support@udyogamitra.in
             </p>
-            <p className="mt-2 flex items-center gap-2 text-xs text-[#64748B]">
-              <MessageSquare className="h-4 w-4" /> You can also ask the AI Assistant floating at the bottom-right anytime.
+            <p className="mt-2 flex items-center gap-2 text-xs text-[#526A68]">
+              <MessageSquare className="h-4 w-4 text-[#138985]" /> You can also ask the AI Assistant floating at the bottom-right anytime.
             </p>
           </Card>
         </div>

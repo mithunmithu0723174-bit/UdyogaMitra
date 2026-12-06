@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
   BarChart3,
@@ -9,6 +11,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Edit3,
+  MapPin,
   MessageSquare,
   PlusCircle,
   Search,
@@ -19,6 +22,10 @@ import {
   Users,
 } from 'lucide-react';
 import { AccentButton, Badge, Card, PrimaryButton, SecondaryButton } from '@/components/ui/Primitives';
+import { AnimatedCounter } from '@/components/ui/MotionPrimitives';
+import { LogoLoader } from '@/components/ui/LogoLoader';
+import { DashboardSkeleton } from '@/components/ui/Skeletons';
+import { HorizontalBarChart, VerticalColumnChart } from '@/components/charts/AnalyticsCharts';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import type {
   EmployerProfile,
@@ -27,6 +34,18 @@ import type {
   Profile,
   WorkerPublicSummary,
 } from '@/types/domain';
+
+const JobMapPicker = dynamic(
+  () => import('@/components/maps/JobMap').then((mod) => mod.JobMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[260px] items-center justify-center rounded-2xl border border-[#E5DFD1] bg-[#FAF7F0]">
+        <LogoLoader variant="inline" label="Loading interactive map..." />
+      </div>
+    ),
+  }
+);
 
 type EmployerTab =
   | 'jobs'
@@ -46,7 +65,9 @@ export function EmployerDashboardClient({
   categories: JobCategory[];
 }) {
   const { language } = useLanguage();
+  const shouldReduceMotion = useReducedMotion();
   const [tab, setTab] = useState<EmployerTab>('jobs');
+  const [initialLoading, setInitialLoading] = useState(true);
   const [employer, setEmployer] = useState(initialEmployer);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<
@@ -127,7 +148,10 @@ export function EmployerDashboardClient({
     experienceRequired: 'none',
     contactPhone: initialEmployer.mobile_number || '',
     isEmergency: false,
+    latitude: initialEmployer.latitude != null ? String(initialEmployer.latitude) : '',
+    longitude: initialEmployer.longitude != null ? String(initialEmployer.longitude) : '',
   });
+  const [showMapPicker, setShowMapPicker] = useState(false);
 
   // Worker search
   const [workerFilters, setWorkerFilters] = useState({
@@ -208,7 +232,10 @@ export function EmployerDashboardClient({
           setConversations(c.conversations ?? []);
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setInitialLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -296,6 +323,14 @@ export function EmployerDashboardClient({
       experienceRequired: jobForm.experienceRequired,
       contactPhone: jobForm.contactPhone,
       isEmergency: jobForm.isEmergency,
+      latitude:
+        jobForm.latitude.trim() && Number.isFinite(Number(jobForm.latitude))
+          ? Number(jobForm.latitude)
+          : null,
+      longitude:
+        jobForm.longitude.trim() && Number.isFinite(Number(jobForm.longitude))
+          ? Number(jobForm.longitude)
+          : null,
     };
 
     try {
@@ -455,775 +490,995 @@ export function EmployerDashboardClient({
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold text-slate-900">
-              {employer.business_name}
-            </h1>
-            {employer.verification_badge ? (
-              <Badge variant="green">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Verified Employer
-              </Badge>
-            ) : (
-              <Badge variant="amber">
-                Status: {employer.verification_status.toUpperCase()}
-              </Badge>
-            )}
+      <div className="relative overflow-hidden rounded-3xl border border-[#E5DFD1] bg-gradient-to-br from-white via-[#FAF7F0] to-[#138985]/10 p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+                {employer.business_name}
+              </h1>
+              {employer.verification_badge ? (
+                <Badge variant="teal">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Verified Employer
+                </Badge>
+              ) : (
+                <Badge variant="saffron">
+                  Status: {employer.verification_status.toUpperCase()}
+                </Badge>
+              )}
+            </div>
+            <p className="mt-1 text-sm text-[#526A68]">
+              Owner: <span className="font-semibold text-[#0F2928]">{employer.owner_name}</span> •{' '}
+              {employer.business_category} • {employer.business_location}
+            </p>
           </div>
-          <p className="mt-1 text-sm text-slate-600">
-            Owner: {employer.owner_name} • {employer.business_category} • {employer.business_location}
-          </p>
-        </div>
 
-        <Link
-          href="/profile/employer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          <Edit3 className="h-4 w-4" /> Edit Business Profile
-        </Link>
+          <Link
+            href="/profile/employer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E5DFD1] bg-white px-4 py-2 text-sm font-semibold text-[#0D4946] shadow-sm transition hover:border-[#138985] hover:bg-[#FAF7F0]"
+          >
+            <Edit3 className="h-4 w-4 text-[#138985]" /> Edit Business Profile
+          </Link>
+        </div>
       </div>
 
       {banner && (
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-[#10243A]">
+        <div className="mt-4 rounded-xl border border-[#138985]/30 bg-[#138985]/10 px-4 py-3 text-sm font-semibold text-[#0D4946]">
           {banner}
         </div>
       )}
 
-      {/* Analytics Row */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Active Jobs</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#10243A]">
-            {analytics.openJobsCount}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Filled Jobs</p>
-          <p className="mt-1 text-2xl font-extrabold text-[#059669]">
-            {analytics.filledJobsCount}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Applications</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">
-            {analytics.totalApplications}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Job Views</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">{analytics.totalViews}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Completed Hires</p>
-          <p className="mt-1 text-2xl font-extrabold text-emerald-700">
-            {analytics.totalHires}
-          </p>
-        </Card>
-      </div>
-
-      {/* Tabs */}
-      <div className="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-        {[
-          { id: 'jobs', label: `Post & Manage Jobs (${jobs.length})`, icon: Briefcase },
-          { id: 'applications', label: `Applications (${applications.length})`, icon: ClipboardCheck },
-          { id: 'workers', label: 'Find Workers', icon: Users },
-          { id: 'history', label: 'Hiring History', icon: BarChart3 },
-          { id: 'messages', label: `Messages (${conversations.length})`, icon: MessageSquare },
-          { id: 'verification', label: 'Verification Docs', icon: ShieldCheck },
-        ].map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => handleTabSwitch(item.id as EmployerTab)}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
-              tab === item.id
-                ? 'bg-[#10243A] text-white'
-                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <item.icon className="h-4 w-4" />
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6">
-        {tab === 'jobs' && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            {/* Post/Edit Job Form */}
-            <form onSubmit={handleSaveJob} className="lg:col-span-5">
-              <Card className="space-y-3 p-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-                    <PlusCircle className="h-5 w-5 text-[#059669]" />
-                    {editingJobId ? 'Edit Job Posting' : 'Post a New Job'}
-                  </h2>
-                  {editingJobId && (
-                    <button
-                      type="button"
-                      onClick={() => setEditingJobId(null)}
-                      className="text-xs font-bold text-slate-500 hover:underline"
-                    >
-                      Cancel Edit
-                    </button>
-                  )}
-                </div>
-
-                <input
-                  required
-                  type="text"
-                  value={jobForm.title}
-                  onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })}
-                  placeholder="Job Title (e.g. Construction Helper)"
-                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                />
-
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={jobForm.categoryId}
-                    onChange={(e) => setJobForm({ ...jobForm, categoryId: e.target.value })}
-                    className="min-h-11 rounded-xl border border-slate-300 px-2.5 text-sm"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name_en}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={jobForm.jobType}
-                    onChange={(e) => setJobForm({ ...jobForm, jobType: e.target.value })}
-                    className="min-h-11 rounded-xl border border-slate-300 px-2.5 text-sm"
-                  >
-                    <option value="daily_wage">Daily Wage</option>
-                    <option value="short_term">Short Term</option>
-                    <option value="contract">Contract</option>
-                    <option value="seasonal">Seasonal</option>
-                    <option value="full_time_local">Full-Time Local</option>
-                  </select>
-                </div>
-
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-700">Job Description *</label>
-                    <button
-                      type="button"
-                      onClick={handleGenerateJobDesc}
-                      disabled={aiGenLoading}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#10243A]"
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      {aiGenLoading ? 'Drafting...' : 'Draft with AI'}
-                    </button>
-                  </div>
-                  <textarea
-                    required
-                    rows={3}
-                    value={jobForm.description}
-                    onChange={(e) => setJobForm({ ...jobForm, description: e.target.value })}
-                    placeholder="Clear details on tasks, site rules, and pay frequency..."
-                    className="w-full rounded-xl border border-slate-300 p-3 text-sm"
-                  />
-                </div>
-
-                <input
-                  required
-                  type="text"
-                  value={jobForm.requiredSkillsText}
-                  onChange={(e) =>
-                    setJobForm({ ...jobForm, requiredSkillsText: e.target.value })
-                  }
-                  placeholder="Required skills (comma-separated)"
-                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                />
-
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600">Workers Needed</label>
-                    <input
-                      required
-                      type="number"
-                      min={1}
-                      value={jobForm.workersNeeded}
-                      onChange={(e) => setJobForm({ ...jobForm, workersNeeded: e.target.value })}
-                      className="min-h-10 w-full rounded-xl border border-slate-300 px-2.5 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600">Min Wage (₹)</label>
-                    <input
-                      required
-                      type="number"
-                      value={jobForm.dailyWageMin}
-                      onChange={(e) => setJobForm({ ...jobForm, dailyWageMin: e.target.value })}
-                      className="min-h-10 w-full rounded-xl border border-slate-300 px-2.5 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600">Max Wage (₹)</label>
-                    <input
-                      required
-                      type="number"
-                      value={jobForm.dailyWageMax}
-                      onChange={(e) => setJobForm({ ...jobForm, dailyWageMax: e.target.value })}
-                      className="min-h-10 w-full rounded-xl border border-slate-300 px-2.5 text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    required
-                    type="text"
-                    value={jobForm.workLocation}
-                    onChange={(e) => setJobForm({ ...jobForm, workLocation: e.target.value })}
-                    placeholder="Site Work Location"
-                    className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                  <input
-                    required
-                    type="text"
-                    value={jobForm.district}
-                    onChange={(e) => setJobForm({ ...jobForm, district: e.target.value })}
-                    placeholder="District"
-                    className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                  <input
-                    required
-                    type="text"
-                    value={jobForm.cityOrVillage}
-                    onChange={(e) => setJobForm({ ...jobForm, cityOrVillage: e.target.value })}
-                    placeholder="City or Village"
-                    className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={jobForm.pinCode}
-                    onChange={(e) => setJobForm({ ...jobForm, pinCode: e.target.value })}
-                    placeholder="PIN Code (6 digits)"
-                    className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    required
-                    type="text"
-                    value={jobForm.workingHours}
-                    onChange={(e) => setJobForm({ ...jobForm, workingHours: e.target.value })}
-                    placeholder="Hours (9 AM - 6 PM)"
-                    className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                  <input
-                    required
-                    type="text"
-                    value={jobForm.durationText}
-                    onChange={(e) => setJobForm({ ...jobForm, durationText: e.target.value })}
-                    placeholder="Duration (e.g. 14 days)"
-                    className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                  <input
-                    type="date"
-                    value={jobForm.startDate}
-                    onChange={(e) => setJobForm({ ...jobForm, startDate: e.target.value })}
-                    className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                  <select
-                    value={jobForm.experienceRequired}
-                    onChange={(e) =>
-                      setJobForm({ ...jobForm, experienceRequired: e.target.value })
-                    }
-                    className="min-h-10 rounded-xl border border-slate-300 px-2.5 text-sm"
-                  >
-                    <option value="none">No Prior Experience</option>
-                    <option value="1_plus_years">1+ Years</option>
-                    <option value="3_plus_years">3+ Years</option>
-                    <option value="5_plus_years">5+ Years</option>
-                  </select>
-                </div>
-
-                <input
-                  required
-                  type="tel"
-                  value={jobForm.contactPhone}
-                  onChange={(e) => setJobForm({ ...jobForm, contactPhone: e.target.value })}
-                  placeholder="Contact Mobile Number"
-                  className="min-h-10 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                />
-
-                <div className="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
-                  <label className="flex items-center gap-1.5">
-                    <input
-                      type="checkbox"
-                      checked={jobForm.foodProvided}
-                      onChange={(e) => setJobForm({ ...jobForm, foodProvided: e.target.checked })}
-                    />
-                    Food Provided
-                  </label>
-                  <label className="flex items-center gap-1.5">
-                    <input
-                      type="checkbox"
-                      checked={jobForm.accommodationProvided}
-                      onChange={(e) =>
-                        setJobForm({ ...jobForm, accommodationProvided: e.target.checked })
-                      }
-                    />
-                    Accommodation
-                  </label>
-                  <label className="flex items-center gap-1.5 text-rose-700">
-                    <input
-                      type="checkbox"
-                      checked={jobForm.isEmergency}
-                      onChange={(e) => setJobForm({ ...jobForm, isEmergency: e.target.checked })}
-                    />
-                    Urgent / Today
-                  </label>
-                </div>
-
-                <AccentButton type="submit" disabled={submitting} className="w-full">
-                  {submitting
-                    ? 'Saving...'
-                    : editingJobId
-                    ? 'Update Job Listing'
-                    : 'Publish Job Listing'}
-                </AccentButton>
-              </Card>
-            </form>
-
-            {/* Posted Jobs List */}
-            <div className="space-y-4 lg:col-span-7">
-              <h2 className="text-lg font-extrabold text-slate-900">Your Job Postings</h2>
-              {jobs.length === 0 ? (
-                <Card className="p-8 text-center text-sm text-slate-600">
-                  No jobs posted yet. Use the form on the left to publish your first job.
-                </Card>
-              ) : (
-                jobs.map((job) => (
-                  <Card key={job.id} className="p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <Badge
-                            variant={
-                              job.status === 'open'
-                                ? 'green'
-                                : job.status === 'filled'
-                                ? 'blue'
-                                : 'neutral'
-                            }
-                          >
-                            {job.status.toUpperCase()}
-                          </Badge>
-                          {job.is_emergency && <Badge variant="red">Urgent</Badge>}
-                        </div>
-                        <h3 className="mt-2 text-lg font-bold text-slate-900">{job.title}</h3>
-                        <p className="text-xs text-slate-600">
-                          {job.work_location} • ₹{job.daily_wage_min}–₹{job.daily_wage_max}/day •{' '}
-                          {job.workers_filled}/{job.workers_needed} filled
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5">
-                        <SecondaryButton
-                          type="button"
-                          onClick={() => {
-                            setEditingJobId(job.id);
-                            setJobForm((prev) => ({
-                              ...prev,
-                              title: job.title,
-                              description: job.description,
-                              requiredSkillsText: job.required_skills.join(', '),
-                              workersNeeded: String(job.workers_needed),
-                              dailyWageMin: String(job.daily_wage_min),
-                              dailyWageMax: String(job.daily_wage_max),
-                              workLocation: job.work_location,
-                              district: job.district,
-                              cityOrVillage: job.city_or_village,
-                              isEmergency: job.is_emergency,
-                            }));
-                          }}
-                        >
-                          <Edit3 className="h-3.5 w-3.5" /> Edit
-                        </SecondaryButton>
-                        {job.status === 'open' && (
-                          <SecondaryButton
-                            type="button"
-                            onClick={() => void handleJobStatus(job.id, 'filled')}
-                          >
-                            Mark Filled
-                          </SecondaryButton>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteJob(job.id)}
-                          className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </Card>
-                ))
-              )}
-            </div>
-          </div>
-        )}
-
-        {tab === 'applications' && (
-          <div className="space-y-4">
-            {applications.length === 0 ? (
-              <Card className="p-8 text-center text-sm text-slate-600">
-                No incoming worker applications yet.
-              </Card>
-            ) : (
-              applications.map((app) => (
-                <Card key={app.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="blue">{app.status.toUpperCase()}</Badge>
-                      {app.compatibility_score != null && (
-                        <Badge variant="green">{app.compatibility_score}% AI Match</Badge>
-                      )}
-                    </div>
-                    <h3 className="mt-2 text-lg font-bold text-slate-900">
-                      {app.worker_profiles?.profiles?.full_name ?? 'Worker Applicant'} →{' '}
-                      {app.jobs?.title}
-                    </h3>
-                    <p className="text-sm text-slate-600">
-                      {app.worker_profiles?.current_location_approx || app.worker_profiles?.district} •{' '}
-                      {app.worker_profiles?.experience_years ?? 0} yrs exp • Proposed Wage:{' '}
-                      {app.proposed_daily_wage ? `₹${app.proposed_daily_wage}/day` : 'Standard'}
-                    </p>
-                    {app.cover_note && (
-                      <p className="mt-1 text-xs italic text-slate-600">&ldquo;{app.cover_note}&rdquo;</p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {app.worker_profiles?.share_token && (
-                      <Link
-                        href={`/profile/worker/${app.worker_profiles.share_token}`}
-                        className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                      >
-                        View Profile
-                      </Link>
-                    )}
-                    <SecondaryButton
-                      type="button"
-                      onClick={() => void handleAppAction(app.id, 'shortlisted')}
-                    >
-                      Shortlist
-                    </SecondaryButton>
-                    <AccentButton
-                      type="button"
-                      onClick={() => void handleAppAction(app.id, 'accepted')}
-                    >
-                      Accept
-                    </AccentButton>
-                    <button
-                      type="button"
-                      onClick={() => void handleAppAction(app.id, 'rejected')}
-                      className="min-h-10 rounded-xl border border-rose-200 px-3 text-xs font-bold text-rose-700 hover:bg-rose-50"
-                    >
-                      Reject
-                    </button>
-                    {app.worker_profiles?.user_id && (
-                      <button
-                        type="button"
-                        onClick={() => void handleReportWorker(app.worker_profiles!.user_id)}
-                        className="min-h-10 rounded-xl px-2 text-xs font-semibold text-slate-500 hover:text-rose-700"
-                        title="Report suspicious profile"
-                      >
-                        <AlertCircle className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                </Card>
-              ))
-            )}
-          </div>
-        )}
-
-        {tab === 'workers' && (
-          <div className="space-y-6">
-            <Card className="p-5">
-              <form onSubmit={searchWorkers} className="grid gap-3 sm:grid-cols-4">
-                <input
-                  type="text"
-                  value={workerFilters.skill}
-                  onChange={(e) => setWorkerFilters({ ...workerFilters, skill: e.target.value })}
-                  placeholder="Filter by skill (e.g. Masonry)"
-                  className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm"
-                />
-                <input
-                  type="text"
-                  value={workerFilters.location}
-                  onChange={(e) =>
-                    setWorkerFilters({ ...workerFilters, location: e.target.value })
-                  }
-                  placeholder="Filter by district / town"
-                  className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm"
-                />
-                <input
-                  type="number"
-                  value={workerFilters.maxWage}
-                  onChange={(e) => setWorkerFilters({ ...workerFilters, maxWage: e.target.value })}
-                  placeholder="Max expected daily wage (₹)"
-                  className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm"
-                />
-                <PrimaryButton type="submit">
-                  <Search className="h-4 w-4" /> Search Workers
-                </PrimaryButton>
-              </form>
+      {initialLoading ? (
+        <div className="mt-6">
+          <DashboardSkeleton />
+        </div>
+      ) : (
+        <>
+          {/* Analytics Row */}
+          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+            <Card className="p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#526A68]">
+                Active Jobs
+              </p>
+              <p className="mt-1 font-heading text-3xl font-extrabold text-[#0D4946]">
+                <AnimatedCounter value={analytics.openJobsCount} />
+              </p>
             </Card>
-
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {workerResults.map((w) => (
-                <Card key={w.id} className="flex flex-col justify-between p-5">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <Badge variant={w.is_available ? 'green' : 'neutral'}>
-                        {w.is_available ? 'Available' : 'Busy'}
-                      </Badge>
-                      <span className="text-xs font-bold text-slate-500">
-                        {w.verified_completions_count} Verified Jobs
-                      </span>
-                    </div>
-                    <h3 className="mt-3 text-lg font-bold text-slate-900">{w.full_name}</h3>
-                    <p className="text-xs text-slate-600">
-                      {w.current_location_approx || w.district} • {w.experience_years} yrs exp
-                    </p>
-                    <p className="mt-2 text-sm font-extrabold text-[#059669]">
-                      Expected: {w.expected_daily_wage ? `₹${w.expected_daily_wage}/day` : 'Negotiable'}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {w.skills.map((s) => (
-                        <span
-                          key={s}
-                          className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700"
-                        >
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="mt-4 flex gap-2 border-t pt-3">
-                    <Link
-                      href={`/profile/worker/${w.share_token}`}
-                      className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                    >
-                      View Profile
-                    </Link>
-                    <PrimaryButton
-                      type="button"
-                      onClick={() => void handleStartChatWithWorker(w.id)}
-                      className="flex-1"
-                    >
-                      Contact
-                    </PrimaryButton>
-                  </div>
-                </Card>
-              ))}
-            </div>
+            <Card className="p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#526A68]">
+                Filled Jobs
+              </p>
+              <p className="mt-1 font-heading text-3xl font-extrabold text-[#138985]">
+                <AnimatedCounter value={analytics.filledJobsCount} />
+              </p>
+            </Card>
+            <Card className="p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#526A68]">
+                Applications
+              </p>
+              <p className="mt-1 font-heading text-3xl font-extrabold text-[#0F2928]">
+                <AnimatedCounter value={analytics.totalApplications} />
+              </p>
+            </Card>
+            <Card className="p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#526A68]">Job Views</p>
+              <p className="mt-1 font-heading text-3xl font-extrabold text-[#0F2928]">
+                <AnimatedCounter value={analytics.totalViews} />
+              </p>
+            </Card>
+            <Card className="col-span-2 p-4 lg:col-span-1">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#526A68]">
+                Completed Hires
+              </p>
+              <p className="mt-1 font-heading text-3xl font-extrabold text-[#E47B00]">
+                <AnimatedCounter value={analytics.totalHires} />
+              </p>
+            </Card>
           </div>
-        )}
 
-        {tab === 'history' && (
-          <div className="space-y-4">
-            {workHistory.length === 0 ? (
-              <Card className="p-8 text-center text-sm text-slate-600">
-                Accepted hires will appear here for digital completion confirmation.
-              </Card>
-            ) : (
-              workHistory.map((wh) => (
-                <Card key={wh.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
-                  <div>
-                    <Badge variant={wh.status === 'completed' ? 'green' : 'amber'}>
-                      {wh.status.replace('_', ' ').toUpperCase()}
-                    </Badge>
-                    <h3 className="mt-2 text-lg font-bold text-slate-900">
-                      {wh.job_title} — {wh.worker_profiles?.profiles?.full_name ?? 'Worker'}
-                    </h3>
-                    <p className="text-sm text-slate-600">
-                      Wage: ₹{wh.agreed_daily_wage}/day • Total: ₹{wh.total_earned}
-                    </p>
-                  </div>
-
-                  {!wh.employer_confirmed && wh.status !== 'completed' && (
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min={1}
-                        value={daysWorkedMap[wh.id] ?? String(wh.days_worked)}
-                        onChange={(e) =>
-                          setDaysWorkedMap((prev) => ({ ...prev, [wh.id]: e.target.value }))
-                        }
-                        aria-label="Days worked"
-                        className="min-h-10 w-20 rounded-xl border border-slate-300 px-2 text-sm"
-                      />
-                      <AccentButton type="button" onClick={() => void handleConfirmWork(wh.id)}>
-                        Confirm Completed
-                      </AccentButton>
-                    </div>
-                  )}
-                </Card>
-              ))
-            )}
-          </div>
-        )}
-
-        {tab === 'messages' && (
-          <div className="grid gap-6 lg:grid-cols-12">
-            <Card className="space-y-2 p-4 lg:col-span-4">
-              <h3 className="text-sm font-bold text-slate-800">Worker Threads</h3>
-              {conversations.map((conv) => (
-                <div
-                  key={conv.id}
-                  className={`rounded-xl border p-3 ${
-                    activeConvId === conv.id ? 'border-[#10243A] bg-slate-50/50' : 'border-slate-200'
+          {/* Tabs */}
+          <div className="mt-6 flex flex-wrap gap-2 border-b border-[#E5DFD1] pb-3">
+            {[
+              { id: 'jobs', label: `Post & Manage Jobs (${jobs.length})`, icon: Briefcase },
+              {
+                id: 'applications',
+                label: `Applications (${applications.length})`,
+                icon: ClipboardCheck,
+              },
+              { id: 'workers', label: 'Find Workers', icon: Users },
+              { id: 'history', label: 'Hiring History', icon: BarChart3 },
+              { id: 'messages', label: `Messages (${conversations.length})`, icon: MessageSquare },
+              { id: 'verification', label: 'Verification Docs', icon: ShieldCheck },
+            ].map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleTabSwitch(item.id as EmployerTab)}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
+                    active
+                      ? 'bg-[#0D4946] text-white shadow-sm'
+                      : 'border border-[#E5DFD1] bg-white text-[#526A68] hover:border-[#138985]/40 hover:bg-[#FAF7F0] hover:text-[#0D4946]'
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => void openChat(conv.id)}
-                    className="w-full text-left"
-                  >
-                    <p className="text-sm font-bold text-slate-900">
-                      {conv.worker_profiles?.profiles?.full_name ?? 'Worker'}
-                    </p>
-                    <p className="text-xs text-slate-500">{conv.jobs?.title ?? 'Direct Inquiry'}</p>
-                    {conv.worker_consent_contact && conv.worker_profiles?.profiles?.mobile_number && (
-                      <p className="mt-1 text-xs font-bold text-emerald-700">
-                        Worker Phone: {conv.worker_profiles.profiles.mobile_number}
-                      </p>
+                  <item.icon className={`h-4 w-4 ${active ? 'text-[#E47B00]' : ''}`} />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22 }}
+              className="mt-6"
+            >
+              {tab === 'jobs' && (
+                <div className="grid gap-8 lg:grid-cols-12">
+                  {/* Post/Edit Job Form */}
+                  <form onSubmit={handleSaveJob} className="lg:col-span-5">
+                    <Card className="space-y-3 p-6">
+                      <div className="flex items-center justify-between">
+                        <h2 className="font-heading flex items-center gap-2 text-lg font-extrabold text-[#0F2928]">
+                          <PlusCircle className="h-5 w-5 text-[#138985]" />
+                          {editingJobId ? 'Edit Job Posting' : 'Post a New Job'}
+                        </h2>
+                        {editingJobId && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingJobId(null)}
+                            className="text-xs font-bold text-[#526A68] hover:underline"
+                          >
+                            Cancel Edit
+                          </button>
+                        )}
+                      </div>
+
+                      <input
+                        required
+                        type="text"
+                        value={jobForm.title}
+                        onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })}
+                        placeholder="Job Title (e.g. Construction Helper)"
+                        className="min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                      />
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={jobForm.categoryId}
+                          onChange={(e) => setJobForm({ ...jobForm, categoryId: e.target.value })}
+                          className="min-h-11 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-2.5 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        >
+                          {categories.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name_en}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={jobForm.jobType}
+                          onChange={(e) => setJobForm({ ...jobForm, jobType: e.target.value })}
+                          className="min-h-11 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-2.5 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        >
+                          <option value="daily_wage">Daily Wage</option>
+                          <option value="short_term">Short Term</option>
+                          <option value="contract">Contract</option>
+                          <option value="seasonal">Seasonal</option>
+                          <option value="full_time_local">Full-Time Local</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <div className="mb-1 flex items-center justify-between">
+                          <label className="text-xs font-bold text-[#0F2928]">
+                            Job Description *
+                          </label>
+                          <button
+                            type="button"
+                            onClick={handleGenerateJobDesc}
+                            disabled={aiGenLoading}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#E47B00]/30 bg-[#E47B00]/10 px-2.5 py-1 text-xs font-bold text-[#C96A00] transition hover:bg-[#E47B00]/20"
+                          >
+                            <Sparkles className="h-3 w-3" />
+                            {aiGenLoading ? 'Drafting...' : 'Draft with AI'}
+                          </button>
+                        </div>
+                        <textarea
+                          required
+                          rows={3}
+                          value={jobForm.description}
+                          onChange={(e) =>
+                            setJobForm({ ...jobForm, description: e.target.value })
+                          }
+                          placeholder="Clear details on tasks, site rules, and pay frequency..."
+                          className="w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 p-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <input
+                        required
+                        type="text"
+                        value={jobForm.requiredSkillsText}
+                        onChange={(e) =>
+                          setJobForm({ ...jobForm, requiredSkillsText: e.target.value })
+                        }
+                        placeholder="Required skills (comma-separated)"
+                        className="min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                      />
+
+                      <div className="grid grid-cols-3 gap-2">
+                        <div>
+                          <label className="text-[11px] font-bold text-[#526A68]">
+                            Workers Needed
+                          </label>
+                          <input
+                            required
+                            type="number"
+                            min={1}
+                            value={jobForm.workersNeeded}
+                            onChange={(e) =>
+                              setJobForm({ ...jobForm, workersNeeded: e.target.value })
+                            }
+                            className="min-h-10 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-2.5 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-[#526A68]">
+                            Min Wage (₹)
+                          </label>
+                          <input
+                            required
+                            type="number"
+                            value={jobForm.dailyWageMin}
+                            onChange={(e) =>
+                              setJobForm({ ...jobForm, dailyWageMin: e.target.value })
+                            }
+                            className="min-h-10 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-2.5 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-[#526A68]">
+                            Max Wage (₹)
+                          </label>
+                          <input
+                            required
+                            type="number"
+                            value={jobForm.dailyWageMax}
+                            onChange={(e) =>
+                              setJobForm({ ...jobForm, dailyWageMax: e.target.value })
+                            }
+                            className="min-h-10 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-2.5 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          required
+                          type="text"
+                          value={jobForm.workLocation}
+                          onChange={(e) =>
+                            setJobForm({ ...jobForm, workLocation: e.target.value })
+                          }
+                          placeholder="Site Work Location"
+                          className="min-h-10 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                        <input
+                          required
+                          type="text"
+                          value={jobForm.district}
+                          onChange={(e) => setJobForm({ ...jobForm, district: e.target.value })}
+                          placeholder="District"
+                          className="min-h-10 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                        <input
+                          required
+                          type="text"
+                          value={jobForm.cityOrVillage}
+                          onChange={(e) =>
+                            setJobForm({ ...jobForm, cityOrVillage: e.target.value })
+                          }
+                          placeholder="City or Village"
+                          className="min-h-10 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          maxLength={6}
+                          value={jobForm.pinCode}
+                          onChange={(e) => setJobForm({ ...jobForm, pinCode: e.target.value })}
+                          placeholder="PIN Code (6 digits)"
+                          className="min-h-10 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      {/* Interactive Map Location Pin Picker */}
+                      <div className="rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D4946]">
+                            <MapPin className="h-3.5 w-3.5 text-[#138985]" />
+                            Worksite Map Coordinates
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowMapPicker((v) => !v)}
+                            className="rounded-lg border border-[#E5DFD1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0D4946] transition hover:border-[#138985]"
+                          >
+                            {showMapPicker ? 'Hide Map Picker' : 'Pin on Map'}
+                          </button>
+                        </div>
+                        {jobForm.latitude && jobForm.longitude && (
+                          <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#526A68]">
+                            <span>
+                              Pinned: {Number(jobForm.latitude).toFixed(4)},{' '}
+                              {Number(jobForm.longitude).toFixed(4)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setJobForm((prev) => ({ ...prev, latitude: '', longitude: '' }))
+                              }
+                              className="font-semibold text-[#D9383A] hover:underline"
+                            >
+                              Clear
+                            </button>
+                          </div>
+                        )}
+                        {showMapPicker && (
+                          <div className="mt-3">
+                            <JobMapPicker
+                              jobs={[]}
+                              interactivePicker
+                              heightClass="h-[260px]"
+                              centerLat={
+                                jobForm.latitude && Number.isFinite(Number(jobForm.latitude))
+                                  ? Number(jobForm.latitude)
+                                  : 12.9716
+                              }
+                              centerLng={
+                                jobForm.longitude && Number.isFinite(Number(jobForm.longitude))
+                                  ? Number(jobForm.longitude)
+                                  : 77.5946
+                              }
+                              pickedCoords={
+                                jobForm.latitude &&
+                                jobForm.longitude &&
+                                Number.isFinite(Number(jobForm.latitude)) &&
+                                Number.isFinite(Number(jobForm.longitude))
+                                  ? {
+                                      lat: Number(jobForm.latitude),
+                                      lng: Number(jobForm.longitude),
+                                    }
+                                  : null
+                              }
+                              onPickLocation={({ lat, lng }) =>
+                                setJobForm((prev) => ({
+                                  ...prev,
+                                  latitude: lat.toFixed(6),
+                                  longitude: lng.toFixed(6),
+                                }))
+                              }
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          required
+                          type="text"
+                          value={jobForm.workingHours}
+                          onChange={(e) =>
+                            setJobForm({ ...jobForm, workingHours: e.target.value })
+                          }
+                          placeholder="Hours (9 AM - 6 PM)"
+                          className="min-h-10 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                        <input
+                          required
+                          type="text"
+                          value={jobForm.durationText}
+                          onChange={(e) =>
+                            setJobForm({ ...jobForm, durationText: e.target.value })
+                          }
+                          placeholder="Duration (e.g. 14 days)"
+                          className="min-h-10 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                        <input
+                          type="date"
+                          value={jobForm.startDate}
+                          onChange={(e) => setJobForm({ ...jobForm, startDate: e.target.value })}
+                          className="min-h-10 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                        <select
+                          value={jobForm.experienceRequired}
+                          onChange={(e) =>
+                            setJobForm({ ...jobForm, experienceRequired: e.target.value })
+                          }
+                          className="min-h-10 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-2.5 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        >
+                          <option value="none">No Prior Experience</option>
+                          <option value="1_plus_years">1+ Years</option>
+                          <option value="3_plus_years">3+ Years</option>
+                          <option value="5_plus_years">5+ Years</option>
+                        </select>
+                      </div>
+
+                      <input
+                        required
+                        type="tel"
+                        value={jobForm.contactPhone}
+                        onChange={(e) =>
+                          setJobForm({ ...jobForm, contactPhone: e.target.value })
+                        }
+                        placeholder="Contact Mobile Number"
+                        className="min-h-10 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                      />
+
+                      <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#0F2928]">
+                        <label className="flex items-center gap-1.5">
+                          <input
+                            type="checkbox"
+                            checked={jobForm.foodProvided}
+                            onChange={(e) =>
+                              setJobForm({ ...jobForm, foodProvided: e.target.checked })
+                            }
+                            className="accent-[#0D4946]"
+                          />
+                          Food Provided
+                        </label>
+                        <label className="flex items-center gap-1.5">
+                          <input
+                            type="checkbox"
+                            checked={jobForm.accommodationProvided}
+                            onChange={(e) =>
+                              setJobForm({ ...jobForm, accommodationProvided: e.target.checked })
+                            }
+                            className="accent-[#0D4946]"
+                          />
+                          Accommodation
+                        </label>
+                        <label className="flex items-center gap-1.5 text-[#D9383A]">
+                          <input
+                            type="checkbox"
+                            checked={jobForm.isEmergency}
+                            onChange={(e) =>
+                              setJobForm({ ...jobForm, isEmergency: e.target.checked })
+                            }
+                            className="accent-[#D9383A]"
+                          />
+                          Urgent / Today
+                        </label>
+                      </div>
+
+                      <AccentButton type="submit" disabled={submitting} className="w-full">
+                        {submitting
+                          ? 'Saving...'
+                          : editingJobId
+                          ? 'Update Job Listing'
+                          : 'Publish Job Listing'}
+                      </AccentButton>
+                    </Card>
+                  </form>
+
+                  {/* Posted Jobs List */}
+                  <div className="space-y-4 lg:col-span-7">
+                    <h2 className="font-heading text-lg font-extrabold text-[#0F2928]">
+                      Your Job Postings
+                    </h2>
+                    {jobs.length === 0 ? (
+                      <Card className="p-8 text-center text-sm text-[#526A68]">
+                        No jobs posted yet. Use the form on the left to publish your first job.
+                      </Card>
+                    ) : (
+                      jobs.map((job) => (
+                        <Card key={job.id} className="p-5">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <Badge
+                                  variant={
+                                    job.status === 'open'
+                                      ? 'teal'
+                                      : job.status === 'filled'
+                                      ? 'blue'
+                                      : 'neutral'
+                                  }
+                                >
+                                  {job.status.toUpperCase()}
+                                </Badge>
+                                {job.is_emergency && <Badge variant="red">Urgent</Badge>}
+                              </div>
+                              <h3 className="mt-2 font-heading text-lg font-bold text-[#0F2928]">
+                                {job.title}
+                              </h3>
+                              <p className="text-xs text-[#526A68]">
+                                {job.work_location} • ₹{job.daily_wage_min}–₹{job.daily_wage_max}
+                                /day • {job.workers_filled}/{job.workers_needed} filled
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap gap-1.5">
+                              <SecondaryButton
+                                type="button"
+                                onClick={() => {
+                                  setEditingJobId(job.id);
+                                  setJobForm((prev) => ({
+                                    ...prev,
+                                    title: job.title,
+                                    description: job.description,
+                                    requiredSkillsText: job.required_skills.join(', '),
+                                    workersNeeded: String(job.workers_needed),
+                                    dailyWageMin: String(job.daily_wage_min),
+                                    dailyWageMax: String(job.daily_wage_max),
+                                    workLocation: job.work_location,
+                                    district: job.district,
+                                    cityOrVillage: job.city_or_village,
+                                    isEmergency: job.is_emergency,
+                                    latitude: job.latitude != null ? String(job.latitude) : '',
+                                    longitude: job.longitude != null ? String(job.longitude) : '',
+                                  }));
+                                }}
+                              >
+                                <Edit3 className="h-3.5 w-3.5" /> Edit
+                              </SecondaryButton>
+                              {job.status === 'open' && (
+                                <SecondaryButton
+                                  type="button"
+                                  onClick={() => void handleJobStatus(job.id, 'filled')}
+                                >
+                                  Mark Filled
+                                </SecondaryButton>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteJob(job.id)}
+                                className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[#D9383A]/30 px-3 py-2 text-xs font-bold text-[#D9383A] transition hover:bg-[#D9383A]/8"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </Card>
+                      ))
                     )}
-                  </button>
-                  <label className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                    <input
-                      type="checkbox"
-                      checked={conv.employer_consent_contact}
-                      onChange={(e) => void toggleContactConsent(conv.id, e.target.checked)}
-                    />
-                    Share my business phone in chat
-                  </label>
-                </div>
-              ))}
-            </Card>
-            <Card className="flex h-[400px] flex-col p-4 lg:col-span-8">
-              <div className="flex-1 space-y-2 overflow-y-auto">
-                {chatMessages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${
-                      m.sender_id === initialProfile.id
-                        ? 'ml-auto bg-[#10243A] text-white'
-                        : 'bg-slate-100 text-slate-900'
-                    }`}
-                  >
-                    {m.body}
                   </div>
-                ))}
-              </div>
-              {activeConvId && (
-                <form onSubmit={sendMsg} className="mt-3 flex gap-2 border-t pt-3">
-                  <input
-                    type="text"
-                    value={newMsgText}
-                    onChange={(e) => setNewMsgText(e.target.value)}
-                    placeholder="Type message to worker..."
-                    className="min-h-11 flex-1 rounded-xl border border-slate-300 px-3 text-sm"
-                  />
-                  <PrimaryButton type="submit">Send</PrimaryButton>
-                </form>
+                </div>
               )}
-            </Card>
-          </div>
-        )}
 
-        {tab === 'verification' && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleUploadVerification} className="lg:col-span-5">
-              <Card className="space-y-4 p-6">
-                <h2 className="text-lg font-extrabold text-slate-900">
-                  Submit Business Verification Document
-                </h2>
-                <p className="text-xs text-slate-600">
-                  Admin-verified employers receive a green Verified Badge on all job listings.
-                </p>
-                <select
-                  value={verDocType}
-                  onChange={(e) => setVerDocType(e.target.value)}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                >
-                  <option value="gst_certificate">GST Registration Certificate</option>
-                  <option value="udyam_msme">Udyam MSME Certificate</option>
-                  <option value="shop_establishment">Shop & Establishment License</option>
-                  <option value="trade_license">Municipal Trade License</option>
-                  <option value="contractor_license">Contractor License</option>
-                  <option value="pan_business">Business PAN</option>
-                </select>
-                <input
-                  required
-                  type="text"
-                  value={verDocNum}
-                  onChange={(e) => setVerDocNum(e.target.value)}
-                  placeholder="Document Number (stored masked)"
-                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                />
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 p-4 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                  <Upload className="h-4 w-4 text-[#10243A]" />
-                  {verFile ? verFile.name : 'Choose PDF, JPEG, PNG or WebP (≤ 5MB)'}
-                  <input
-                    type="file"
-                    accept=".pdf,image/jpeg,image/png,image/webp"
-                    onChange={(e) => setVerFile(e.target.files?.[0] ?? null)}
-                    className="hidden"
-                  />
-                </label>
-                <PrimaryButton type="submit" className="w-full">
-                  Submit for Verification
-                </PrimaryButton>
-              </Card>
-            </form>
+              {tab === 'applications' && (
+                <div className="space-y-4">
+                  {applications.length === 0 ? (
+                    <Card className="p-8 text-center text-sm text-[#526A68]">
+                      No incoming worker applications yet.
+                    </Card>
+                  ) : (
+                    applications.map((app) => (
+                      <Card
+                        key={app.id}
+                        className="flex flex-wrap items-center justify-between gap-4 p-5"
+                      >
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="blue">{app.status.toUpperCase()}</Badge>
+                            {app.compatibility_score != null && (
+                              <Badge variant="teal">{app.compatibility_score}% AI Match</Badge>
+                            )}
+                          </div>
+                          <h3 className="mt-2 font-heading text-lg font-bold text-[#0F2928]">
+                            {app.worker_profiles?.profiles?.full_name ?? 'Worker Applicant'} →{' '}
+                            {app.jobs?.title}
+                          </h3>
+                          <p className="text-sm text-[#526A68]">
+                            {app.worker_profiles?.current_location_approx ||
+                              app.worker_profiles?.district}{' '}
+                            • {app.worker_profiles?.experience_years ?? 0} yrs exp • Proposed Wage:{' '}
+                            {app.proposed_daily_wage ? `₹${app.proposed_daily_wage}/day` : 'Standard'}
+                          </p>
+                          {app.cover_note && (
+                            <p className="mt-1 text-xs italic text-[#526A68]">
+                              &ldquo;{app.cover_note}&rdquo;
+                            </p>
+                          )}
+                        </div>
 
-            <div className="space-y-3 lg:col-span-7">
-              <h2 className="text-lg font-extrabold text-slate-900">Verification Submissions</h2>
-              {verifications.length === 0 ? (
-                <Card className="p-6 text-sm text-slate-600">No verification submissions yet.</Card>
-              ) : (
-                verifications.map((v) => (
-                  <Card key={v.id} className="flex items-center justify-between p-4">
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">
-                        {v.document_type.replace('_', ' ').toUpperCase()} ({v.document_number_masked})
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Submitted {new Date(v.submitted_at).toLocaleDateString('en-IN')}
-                      </p>
-                      {v.reviewer_notes && (
-                        <p className="mt-1 text-xs text-slate-700">Note: {v.reviewer_notes}</p>
-                      )}
-                    </div>
-                    <Badge
-                      variant={
-                        v.status === 'approved'
-                          ? 'green'
-                          : v.status === 'rejected'
-                          ? 'red'
-                          : 'amber'
-                      }
-                    >
-                      {v.status.toUpperCase()}
-                    </Badge>
+                        <div className="flex flex-wrap gap-2">
+                          {app.worker_profiles?.share_token && (
+                            <Link
+                              href={`/profile/worker/${app.worker_profiles.share_token}`}
+                              className="inline-flex min-h-10 items-center rounded-xl border border-[#E5DFD1] px-3 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]"
+                            >
+                              View Profile
+                            </Link>
+                          )}
+                          <SecondaryButton
+                            type="button"
+                            onClick={() => void handleAppAction(app.id, 'shortlisted')}
+                          >
+                            Shortlist
+                          </SecondaryButton>
+                          <AccentButton
+                            type="button"
+                            onClick={() => void handleAppAction(app.id, 'accepted')}
+                          >
+                            Accept
+                          </AccentButton>
+                          <button
+                            type="button"
+                            onClick={() => void handleAppAction(app.id, 'rejected')}
+                            className="min-h-10 rounded-xl border border-[#D9383A]/30 px-3 text-xs font-bold text-[#D9383A] transition hover:bg-[#D9383A]/8"
+                          >
+                            Reject
+                          </button>
+                          {app.worker_profiles?.user_id && (
+                            <button
+                              type="button"
+                              onClick={() => void handleReportWorker(app.worker_profiles!.user_id)}
+                              className="min-h-10 rounded-xl px-2 text-xs font-semibold text-[#526A68] hover:text-[#D9383A]"
+                              title="Report suspicious profile"
+                            >
+                              <AlertCircle className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </Card>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {tab === 'workers' && (
+                <div className="space-y-6">
+                  <Card className="p-5">
+                    <form onSubmit={searchWorkers} className="grid gap-3 sm:grid-cols-4">
+                      <input
+                        type="text"
+                        value={workerFilters.skill}
+                        onChange={(e) =>
+                          setWorkerFilters({ ...workerFilters, skill: e.target.value })
+                        }
+                        placeholder="Filter by skill (e.g. Masonry)"
+                        className="min-h-11 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={workerFilters.location}
+                        onChange={(e) =>
+                          setWorkerFilters({ ...workerFilters, location: e.target.value })
+                        }
+                        placeholder="Filter by district / town"
+                        className="min-h-11 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                      />
+                      <input
+                        type="number"
+                        value={workerFilters.maxWage}
+                        onChange={(e) =>
+                          setWorkerFilters({ ...workerFilters, maxWage: e.target.value })
+                        }
+                        placeholder="Max expected daily wage (₹)"
+                        className="min-h-11 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                      />
+                      <PrimaryButton type="submit">
+                        <Search className="h-4 w-4" /> Search Workers
+                      </PrimaryButton>
+                    </form>
                   </Card>
-                ))
+
+                  <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {workerResults.map((w) => (
+                      <Card key={w.id} className="flex flex-col justify-between p-5">
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <Badge variant={w.is_available ? 'teal' : 'neutral'}>
+                              {w.is_available ? 'Available' : 'Busy'}
+                            </Badge>
+                            <span className="text-xs font-bold text-[#526A68]">
+                              {w.verified_completions_count} Verified Jobs
+                            </span>
+                          </div>
+                          <h3 className="mt-3 font-heading text-lg font-bold text-[#0F2928]">
+                            {w.full_name}
+                          </h3>
+                          <p className="text-xs text-[#526A68]">
+                            {w.current_location_approx || w.district} • {w.experience_years} yrs
+                            exp
+                          </p>
+                          <p className="mt-2 text-sm font-extrabold text-[#138985]">
+                            Expected:{' '}
+                            {w.expected_daily_wage ? `₹${w.expected_daily_wage}/day` : 'Negotiable'}
+                          </p>
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {w.skills.map((s) => (
+                              <span
+                                key={s}
+                                className="rounded-lg border border-[#E5DFD1] bg-[#FAF7F0] px-2 py-0.5 text-xs font-semibold text-[#0D4946]"
+                              >
+                                {s}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="mt-4 flex gap-2 border-t border-[#E5DFD1] pt-3">
+                          <Link
+                            href={`/profile/worker/${w.share_token}`}
+                            className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-[#E5DFD1] text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]"
+                          >
+                            View Profile
+                          </Link>
+                          <PrimaryButton
+                            type="button"
+                            onClick={() => void handleStartChatWithWorker(w.id)}
+                            className="flex-1"
+                          >
+                            Contact
+                          </PrimaryButton>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
               )}
-            </div>
-          </div>
-        )}
-      </div>
+
+              {tab === 'history' && (
+                <div className="space-y-6">
+                  <div className="grid gap-6 lg:grid-cols-2">
+                    <VerticalColumnChart
+                      title="Hiring & Engagement Overview"
+                      subtitle="Live performance metrics across your job postings"
+                      bars={[
+                        { label: 'Active Jobs', value: analytics.openJobsCount, tone: 'teal' },
+                        { label: 'Filled', value: analytics.filledJobsCount, tone: 'turquoise' },
+                        { label: 'Applicants', value: analytics.totalApplications, tone: 'saffron' },
+                        { label: 'Hires', value: analytics.totalHires, tone: 'turquoise' },
+                      ]}
+                    />
+                    <HorizontalBarChart
+                      title="Application Pipeline Stages"
+                      subtitle="Current breakdown of incoming candidate applications"
+                      data={[
+                        {
+                          label: 'Applied / Under Review',
+                          value: applications.filter((a) => ['applied', 'viewed'].includes(a.status)).length,
+                          tone: 'teal',
+                        },
+                        {
+                          label: 'Shortlisted',
+                          value: applications.filter((a) => a.status === 'shortlisted').length,
+                          tone: 'saffron',
+                        },
+                        {
+                          label: 'Accepted / Hired',
+                          value: applications.filter((a) => ['accepted', 'completed'].includes(a.status)).length,
+                          tone: 'turquoise',
+                        },
+                      ]}
+                    />
+                  </div>
+                  <div className="space-y-4">
+                    {workHistory.length === 0 ? (
+                      <Card className="p-8 text-center text-sm text-[#526A68]">
+                        Accepted hires will appear here for digital completion confirmation.
+                      </Card>
+                    ) : (
+                      workHistory.map((wh) => (
+                        <Card
+                          key={wh.id}
+                          className="flex flex-wrap items-center justify-between gap-4 p-5"
+                        >
+                          <div>
+                            <Badge variant={wh.status === 'completed' ? 'teal' : 'saffron'}>
+                              {wh.status.replace('_', ' ').toUpperCase()}
+                            </Badge>
+                            <h3 className="mt-2 font-heading text-lg font-bold text-[#0F2928]">
+                              {wh.job_title} — {wh.worker_profiles?.profiles?.full_name ?? 'Worker'}
+                            </h3>
+                            <p className="text-sm text-[#526A68]">
+                              Wage: ₹{wh.agreed_daily_wage}/day • Total:{' '}
+                              <strong className="text-[#0D4946]">₹{wh.total_earned}</strong>
+                            </p>
+                          </div>
+
+                          {!wh.employer_confirmed && wh.status !== 'completed' && (
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={1}
+                                value={daysWorkedMap[wh.id] ?? String(wh.days_worked)}
+                                onChange={(e) =>
+                                  setDaysWorkedMap((prev) => ({
+                                    ...prev,
+                                    [wh.id]: e.target.value,
+                                  }))
+                                }
+                                aria-label="Days worked"
+                                className="min-h-10 w-20 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-2 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                              />
+                              <AccentButton
+                                type="button"
+                                onClick={() => void handleConfirmWork(wh.id)}
+                              >
+                                Confirm Completed
+                              </AccentButton>
+                            </div>
+                          )}
+                        </Card>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {tab === 'messages' && (
+                <div className="grid gap-6 lg:grid-cols-12">
+                  <Card className="space-y-2 p-4 lg:col-span-4">
+                    <h3 className="font-heading text-sm font-bold text-[#0F2928]">Worker Threads</h3>
+                    {conversations.map((conv) => (
+                      <div
+                        key={conv.id}
+                        className={`rounded-xl border p-3 transition ${
+                          activeConvId === conv.id
+                            ? 'border-[#0D4946] bg-[#FAF7F0]'
+                            : 'border-[#E5DFD1] hover:border-[#138985]/40'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => void openChat(conv.id)}
+                          className="w-full text-left"
+                        >
+                          <p className="text-sm font-bold text-[#0F2928]">
+                            {conv.worker_profiles?.profiles?.full_name ?? 'Worker'}
+                          </p>
+                          <p className="text-xs text-[#526A68]">
+                            {conv.jobs?.title ?? 'Direct Inquiry'}
+                          </p>
+                          {conv.worker_consent_contact &&
+                            conv.worker_profiles?.profiles?.mobile_number && (
+                              <p className="mt-1 text-xs font-bold text-[#138985]">
+                                Worker Phone: {conv.worker_profiles.profiles.mobile_number}
+                              </p>
+                            )}
+                        </button>
+                        <label className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#526A68]">
+                          <input
+                            type="checkbox"
+                            checked={conv.employer_consent_contact}
+                            onChange={(e) => void toggleContactConsent(conv.id, e.target.checked)}
+                            className="accent-[#0D4946]"
+                          />
+                          Share my business phone in chat
+                        </label>
+                      </div>
+                    ))}
+                  </Card>
+                  <Card className="flex h-[400px] flex-col p-4 lg:col-span-8">
+                    <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+                      {chatMessages.map((m) => (
+                        <div
+                          key={m.id}
+                          className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${
+                            m.sender_id === initialProfile.id
+                              ? 'ml-auto bg-[#0D4946] text-white'
+                              : 'border border-[#E5DFD1] bg-[#FAF7F0] text-[#0F2928]'
+                          }`}
+                        >
+                          {m.body}
+                        </div>
+                      ))}
+                    </div>
+                    {activeConvId && (
+                      <form onSubmit={sendMsg} className="mt-3 flex gap-2 border-t border-[#E5DFD1] pt-3">
+                        <input
+                          type="text"
+                          value={newMsgText}
+                          onChange={(e) => setNewMsgText(e.target.value)}
+                          placeholder="Type message to worker..."
+                          className="min-h-11 flex-1 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                        />
+                        <PrimaryButton type="submit">Send</PrimaryButton>
+                      </form>
+                    )}
+                  </Card>
+                </div>
+              )}
+
+              {tab === 'verification' && (
+                <div className="grid gap-8 lg:grid-cols-12">
+                  <form onSubmit={handleUploadVerification} className="lg:col-span-5">
+                    <Card className="space-y-4 p-6">
+                      <h2 className="font-heading text-lg font-extrabold text-[#0F2928]">
+                        Submit Business Verification Document
+                      </h2>
+                      <p className="text-xs text-[#526A68]">
+                        Admin-verified employers receive a Verified Employer Badge on all job
+                        listings.
+                      </p>
+                      <select
+                        value={verDocType}
+                        onChange={(e) => setVerDocType(e.target.value)}
+                        className="min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                      >
+                        <option value="gst_certificate">GST Registration Certificate</option>
+                        <option value="udyam_msme">Udyam MSME Certificate</option>
+                        <option value="shop_establishment">Shop & Establishment License</option>
+                        <option value="trade_license">Municipal Trade License</option>
+                        <option value="contractor_license">Contractor License</option>
+                        <option value="pan_business">Business PAN</option>
+                      </select>
+                      <input
+                        required
+                        type="text"
+                        value={verDocNum}
+                        onChange={(e) => setVerDocNum(e.target.value)}
+                        placeholder="Document Number (stored masked)"
+                        className="min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
+                      />
+                      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E5DFD1] bg-[#FAF7F0]/60 p-4 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]">
+                        <Upload className="h-4 w-4 text-[#138985]" />
+                        {verFile ? verFile.name : 'Choose PDF, JPEG, PNG or WebP (≤ 5MB)'}
+                        <input
+                          type="file"
+                          accept=".pdf,image/jpeg,image/png,image/webp"
+                          onChange={(e) => setVerFile(e.target.files?.[0] ?? null)}
+                          className="hidden"
+                        />
+                      </label>
+                      <PrimaryButton type="submit" className="w-full">
+                        Submit for Verification
+                      </PrimaryButton>
+                    </Card>
+                  </form>
+
+                  <div className="space-y-3 lg:col-span-7">
+                    <h2 className="font-heading text-lg font-extrabold text-[#0F2928]">
+                      Verification Submissions
+                    </h2>
+                    {verifications.length === 0 ? (
+                      <Card className="p-6 text-sm text-[#526A68]">
+                        No verification submissions yet.
+                      </Card>
+                    ) : (
+                      verifications.map((v) => (
+                        <Card key={v.id} className="flex items-center justify-between p-4">
+                          <div>
+                            <p className="text-sm font-bold text-[#0F2928]">
+                              {v.document_type.replace('_', ' ').toUpperCase()} (
+                              {v.document_number_masked})
+                            </p>
+                            <p className="text-xs text-[#526A68]">
+                              Submitted {new Date(v.submitted_at).toLocaleDateString('en-IN')}
+                            </p>
+                            {v.reviewer_notes && (
+                              <p className="mt-1 text-xs text-[#0F2928]">
+                                Note: {v.reviewer_notes}
+                              </p>
+                            )}
+                          </div>
+                          <Badge
+                            variant={
+                              v.status === 'approved'
+                                ? 'teal'
+                                : v.status === 'rejected'
+                                ? 'red'
+                                : 'saffron'
+                            }
+                          >
+                            {v.status.toUpperCase()}
+                          </Badge>
+                        </Card>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </>
+      )}
     </div>
   );
 }

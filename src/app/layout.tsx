@@ -7,6 +7,8 @@ import { NavbarServer } from '@/components/layout/NavbarServer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { FloatingAssistant } from '@/components/chatbot/FloatingAssistant';
+import { SplashLogoScreen } from '@/components/ui/LogoLoader';
+import { PageTransition } from '@/components/layout/PageTransition';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -60,7 +62,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#10243a',
+  themeColor: '#0D4946',
 };
 
 export default function RootLayout({
@@ -70,12 +72,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#172B3A]">
+      <body className="min-h-full flex flex-col bg-[#FAF7F0] text-[#0F2928]">
         <LanguageProvider>
+          <SplashLogoScreen />
           <Suspense fallback={<Navbar user={{ authenticated: false }} />}>
             <NavbarServer />
           </Suspense>
-          <main className="flex-1">{children}</main>
+          <main className="flex-1">
+            <PageTransition>{children}</PageTransition>
+          </main>
           <Footer />
           <FloatingAssistant />
         </LanguageProvider>

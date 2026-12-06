@@ -45,27 +45,31 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="flex items-center gap-3">
-        <SettingsIcon className="h-7 w-7 text-[#10243A]" />
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0D4946]/10 text-[#0D4946]">
+          <SettingsIcon className="h-6 w-6" />
+        </div>
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Account & Accessibility Settings</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+            Account &amp; Accessibility Settings
+          </h1>
+          <p className="text-sm text-[#526A68]">
             Manage your language, security, and account status.
           </p>
         </div>
       </div>
 
       {status && (
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-semibold text-[#10243A]">
+        <div className="mt-4 rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-sm font-semibold text-[#0D4946]">
           {status}
         </div>
       )}
 
       <div className="mt-6 space-y-5">
         <Card className="p-6">
-          <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <Globe className="h-5 w-5 text-[#10243A]" /> Language Preference
+          <div className="font-heading flex items-center gap-2 text-base font-bold text-[#0F2928]">
+            <Globe className="h-5 w-5 text-[#138985]" /> Language Preference
           </div>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#526A68]">
             Switch interface, voice search, and AI assistant between English, Kannada, and Hindi.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -80,10 +84,10 @@ export default function SettingsPage() {
                 key={opt.code}
                 type="button"
                 onClick={() => void handleLanguageSave(opt.code)}
-                className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-bold ${
+                className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-bold transition ${
                   language === opt.code
-                    ? 'border-[#10243A] bg-[#10243A] text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                    ? 'border-[#0D4946] bg-[#0D4946] text-white shadow-sm'
+                    : 'border-[#E5DFD1] bg-white text-[#0F2928] hover:border-[#138985] hover:bg-[#FAF7F0]'
                 }`}
               >
                 {opt.label}
@@ -93,32 +97,32 @@ export default function SettingsPage() {
         </Card>
 
         <Card className="p-6">
-          <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <KeyRound className="h-5 w-5 text-[#10243A]" /> Password & Security
+          <div className="font-heading flex items-center gap-2 text-base font-bold text-[#0F2928]">
+            <KeyRound className="h-5 w-5 text-[#E47B00]" /> Password &amp; Security
           </div>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#526A68]">
             Reset your password securely using Supabase Auth recovery.
           </p>
           <Link
             href="/forgot-password"
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-[#E5DFD1] bg-white px-4 py-2 text-sm font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]"
           >
             Reset Password
           </Link>
         </Card>
 
-        <Card className="border-rose-200 bg-rose-50/40 p-6">
-          <div className="flex items-center gap-2 text-base font-bold text-rose-900">
+        <Card className="border-[#D9383A]/30 bg-[#D9383A]/8 p-6">
+          <div className="font-heading flex items-center gap-2 text-base font-bold text-[#D9383A]">
             <AlertTriangle className="h-5 w-5" /> Delete Account
           </div>
-          <p className="mt-1 text-sm text-rose-800">
+          <p className="mt-1 text-sm text-[#0F2928]">
             Permanently deletes your UdyogaMitra profile, worker/employer details, and saved jobs.
           </p>
           {!confirmDelete ? (
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D9383A]/40 bg-white px-4 py-2 text-sm font-bold text-[#D9383A] transition hover:bg-[#D9383A]/10"
             >
               <Trash2 className="h-4 w-4" /> Request Account Deletion
             </button>
@@ -128,14 +132,14 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleDeleteAccount}
                 disabled={deleting}
-                className="bg-rose-700 hover:bg-rose-800"
+                className="bg-[#D9383A] hover:bg-[#B82C2E]"
               >
                 {deleting ? 'Deleting...' : 'Confirm Permanent Deletion'}
               </PrimaryButton>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="text-sm font-semibold text-slate-700 hover:underline"
+                className="text-sm font-semibold text-[#526A68] hover:underline"
               >
                 Cancel
               </button>

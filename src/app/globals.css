@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #172b3a;
+  --background: #faf7f0;
+  --foreground: #0f2928;
   --surface: #ffffff;
-  --primary: #10243a;
-  --primary-hover: #0b1b2c;
-  --emerald: #10b981;
-  --accent: #059669;
-  --accent-hover: #047857;
-  --secondary-text: #64748b;
-  --warning: #f59e0b;
-  --error: #ef4444;
-  --border: #e2e8f0;
+  --surface-warm: #f5efe2;
+  --primary: #0d4946;
+  --primary-hover: #093533;
+  --turquoise: #138985;
+  --turquoise-light: #14a39e;
+  --saffron: #e47b00;
+  --saffron-hover: #c96a00;
+  --secondary-text: #526a68;
+  --warning: #e47b00;
+  --error: #d9383a;
+  --border: #e5dfd1;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), "Plus Jakarta Sans", "Segoe UI", "Nirmala UI", "Noto Sans Kannada", "Tunga", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", "Segoe UI", "Nirmala UI", "Noto Sans Kannada", "Tunga", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), "Plus Jakarta Sans", var(--font-inter), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -40,18 +42,45 @@ h1, h2, h3, h4, .font-display {
   letter-spacing: -0.02em;
 }
 
-/* Accessible focus outlines for low-literacy & keyboard navigation */
+/* Accessible high-contrast focus outlines for low-literacy & keyboard navigation */
 *:focus-visible {
-  outline: 2.5px solid #10b981;
+  outline: 2.5px solid #138985;
   outline-offset: 2px;
 }
 
-/* Subtle architectural grid background for hero & section framing */
+/* Subtle warm architectural grid background for hero & section framing */
 .bg-saas-grid {
   background-image:
-    linear-gradient(to right, rgba(16, 36, 58, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 36, 58, 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(to right, rgba(13, 73, 70, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 73, 70, 0.045) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+/* Subtle shimmering skeleton surface matching Warm Cream palette */
+@keyframes udyogaShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f3ede0 0%,
+    #fcfaf4 45%,
+    #f3ede0 90%
+  );
+  background-size: 200% 100%;
+  animation: udyogaShimmer 1.6s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
 }
 
 /* Leaflet map container fix for Tailwind v4 */

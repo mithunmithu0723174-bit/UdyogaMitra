@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Building2, CheckCircle2 } from 'lucide-react';
 import { Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { ListRowsSkeleton } from '@/components/ui/Skeletons';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { SEED_CATEGORIES } from '@/lib/data/seed-taxonomy';
 
@@ -72,67 +73,75 @@ export default function EmployerProfileEditPage() {
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <Link
         href="/employer"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#10243A] hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[#0D4946] hover:text-[#138985] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Employer Dashboard
       </Link>
 
       <Card className="mt-4 p-6 sm:p-8">
         <div className="flex items-center gap-3">
-          <Building2 className="h-6 w-6 text-[#10243A]" />
-          <h1 className="text-2xl font-extrabold text-slate-900">Edit Employer Profile</h1>
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0D4946]/10 text-[#0D4946]">
+            <Building2 className="h-6 w-6" />
+          </div>
+          <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+            Edit Employer Profile
+          </h1>
         </div>
 
         {loading ? (
-          <p className="mt-4 text-sm text-slate-500">Loading profile...</p>
+          <div className="mt-6">
+            <ListRowsSkeleton count={3} />
+          </div>
         ) : (
           <form onSubmit={handleSave} className="mt-5 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-bold text-slate-700">Business Name</label>
+                <label className="block text-xs font-bold text-[#0F2928]">Business Name</label>
                 <input
                   required
                   type="text"
                   value={form.businessName}
                   onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700">Owner Name</label>
+                <label className="block text-xs font-bold text-[#0F2928]">Owner Name</label>
                 <input
                   required
                   type="text"
                   value={form.ownerName}
                   onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700">Mobile Number</label>
+                <label className="block text-xs font-bold text-[#0F2928]">Mobile Number</label>
                 <input
                   required
                   type="tel"
                   value={form.mobileNumber}
                   onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700">Email</label>
+                <label className="block text-xs font-bold text-[#0F2928]">Email</label>
                 <input
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700">Business Category</label>
+                <label className="block text-xs font-bold text-[#0F2928]">
+                  Business Category
+                </label>
                 <select
                   value={form.businessCategory}
                   onChange={(e) => setForm({ ...form, businessCategory: e.target.value })}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                 >
                   {SEED_CATEGORIES.map((c) => (
                     <option key={c.id} value={c.name_en}>
@@ -142,40 +151,40 @@ export default function EmployerProfileEditPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700">District</label>
+                <label className="block text-xs font-bold text-[#0F2928]">District</label>
                 <input
                   type="text"
                   value={form.district}
                   onChange={(e) => setForm({ ...form, district: e.target.value })}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">Business Location</label>
+              <label className="block text-xs font-bold text-[#0F2928]">Business Location</label>
               <input
                 required
                 type="text"
                 value={form.businessLocation}
                 onChange={(e) => setForm({ ...form, businessLocation: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">Business Address</label>
+              <label className="block text-xs font-bold text-[#0F2928]">Business Address</label>
               <input
                 required
                 type="text"
                 value={form.businessAddress}
                 onChange={(e) => setForm({ ...form, businessAddress: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
 
             {msg && (
-              <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-[#138985]">
                 <CheckCircle2 className="h-4 w-4" /> {msg}
               </p>
             )}

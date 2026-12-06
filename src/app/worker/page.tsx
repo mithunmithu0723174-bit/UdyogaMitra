@@ -5,6 +5,7 @@ import { listCategories, listSkills } from '@/lib/data/jobs-repository';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { SetupRequiredBanner } from '@/components/ui/Primitives';
 import { WorkerDashboardClient } from '@/components/dashboards/WorkerDashboardClient';
+import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import type { WorkerPrivateDetails } from '@/types/domain';
 
 async function WorkerDashboardContent() {
@@ -68,8 +69,8 @@ export default function WorkerDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 text-center text-sm font-semibold text-slate-500">
-          Loading Worker Dashboard...
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <DashboardSkeleton />
         </div>
       }
     >

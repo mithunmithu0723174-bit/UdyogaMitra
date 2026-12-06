@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bell, CheckCheck } from 'lucide-react';
 import { Badge, Card, SecondaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { ListRowsSkeleton } from '@/components/ui/Skeletons';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { NotificationItem } from '@/types/domain';
 
@@ -66,10 +67,14 @@ export default function NotificationsPage() {
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Bell className="h-7 w-7 text-[#10243A]" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0D4946]/10 text-[#0D4946]">
+            <Bell className="h-6 w-6" />
+          </div>
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">Notifications & Alerts</h1>
-            <p className="text-sm text-slate-600">
+            <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+              Notifications &amp; Alerts
+            </h1>
+            <p className="text-sm text-[#526A68]">
               Job alerts, application updates, messages, and platform announcements.
             </p>
           </div>
@@ -80,9 +85,11 @@ export default function NotificationsPage() {
       </div>
 
       {loading ? (
-        <p className="mt-6 text-sm text-slate-500">Loading alerts...</p>
+        <div className="mt-6">
+          <ListRowsSkeleton count={4} />
+        </div>
       ) : items.length === 0 ? (
-        <Card className="mt-6 p-8 text-center text-sm text-slate-600">
+        <Card className="mt-6 p-8 text-center text-sm text-[#526A68]">
           You have no notifications yet.
         </Card>
       ) : (
@@ -91,26 +98,28 @@ export default function NotificationsPage() {
             <Card
               key={n.id}
               className={`flex flex-wrap items-center justify-between gap-4 p-4 ${
-                n.is_read ? 'bg-white' : 'border-slate-200 bg-slate-50/50'
+                n.is_read ? 'bg-white' : 'border-[#138985]/35 bg-[#FAF7F0]'
               }`}
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={n.is_read ? 'neutral' : 'blue'}>
+                  <Badge variant={n.is_read ? 'neutral' : 'teal'}>
                     {n.is_read ? 'Read' : 'New'}
                   </Badge>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-[#526A68]">
                     {new Date(n.created_at).toLocaleString('en-IN')}
                   </span>
                 </div>
-                <h2 className="mt-1.5 text-base font-bold text-slate-900">{n.title}</h2>
-                <p className="text-sm text-slate-700">{n.message}</p>
+                <h2 className="mt-1.5 font-heading text-base font-bold text-[#0F2928]">
+                  {n.title}
+                </h2>
+                <p className="text-sm text-[#526A68]">{n.message}</p>
               </div>
               <div className="flex items-center gap-2">
                 {n.link_url && (
                   <Link
                     href={n.link_url}
-                    className="rounded-xl bg-[#10243A] px-3.5 py-2 text-xs font-bold text-white"
+                    className="rounded-xl bg-[#0D4946] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#093533]"
                   >
                     Open
                   </Link>

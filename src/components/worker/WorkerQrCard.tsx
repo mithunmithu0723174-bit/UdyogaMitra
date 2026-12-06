@@ -61,12 +61,12 @@ export function WorkerQrCard({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-2 text-[#10243A]">
-        <QrCode className="h-5 w-5 text-[#059669]" />
-        <h3 className="text-base font-bold">QR Worker Profile Card</h3>
+    <div className="rounded-2xl border border-[#E5DFD1] bg-white p-5 shadow-sm">
+      <div className="flex items-center gap-2 text-[#0D4946]">
+        <QrCode className="h-5 w-5 text-[#138985]" />
+        <h3 className="font-heading text-base font-bold text-[#0F2928]">QR Worker Profile Card</h3>
       </div>
-      <p className="mt-1 text-xs text-slate-600">
+      <p className="mt-1 text-xs text-[#526A68]">
         Employers can scan this QR code to view your verified skills & reliability without seeing private financial details.
       </p>
 
@@ -77,10 +77,10 @@ export function WorkerQrCard({
             alt={`QR code for ${fullName}`}
             width={144}
             height={144}
-            className="h-36 w-36 rounded-xl border border-slate-200 p-1"
+            className="h-36 w-36 rounded-xl border border-[#E5DFD1] p-1"
           />
         ) : (
-          <div className="flex h-36 w-36 items-center justify-center rounded-xl bg-slate-100 text-xs text-slate-500">
+          <div className="flex h-36 w-36 items-center justify-center rounded-xl bg-[#FAF7F0] text-xs text-[#526A68]">
             Generating QR...
           </div>
         )}
@@ -88,17 +88,17 @@ export function WorkerQrCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#10243A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1B2C]"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0D4946] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#093533]"
           >
-            <Share2 className="h-4 w-4" />
+            <Share2 className="h-4 w-4 text-[#E47B00]" />
             {copied ? 'Link Copied!' : 'Copy Shareable Profile Link'}
           </button>
           <button
             type="button"
             onClick={handleDownloadSummary}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#E5DFD1] bg-white px-4 py-2 text-xs font-semibold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4 text-[#138985]" />
             Download Profile Summary
           </button>
         </div>

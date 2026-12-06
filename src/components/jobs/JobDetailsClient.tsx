@@ -14,12 +14,13 @@ import {
   IndianRupee,
   MapPin,
   MessageSquare,
+  Navigation,
   Phone,
   Users,
   Utensils,
 } from 'lucide-react';
 import { AccentButton, Badge, Card, PrimaryButton, SecondaryButton } from '@/components/ui/Primitives';
-import { JobMap } from '@/components/maps/JobMap';
+import { buildGoogleMapsDirectionsUrl, JobMap } from '@/components/maps/JobMap';
 import { compareWageWithMarket } from '@/lib/utils/completion';
 import type { Job } from '@/types/domain';
 
@@ -139,7 +140,7 @@ export function JobDetailsClient({
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <Link
         href="/find-jobs"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#10243A] hover:text-[#059669] hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[#0D4946] hover:text-[#138985] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Find Jobs
       </Link>
@@ -149,10 +150,10 @@ export function JobDetailsClient({
         <div className="space-y-6 lg:col-span-8">
           <Card className="p-6">
             <div className="flex flex-wrap items-center gap-2">
-              {job.is_emergency && <Badge variant="red">Urgent / Today</Badge>}
+              {job.is_emergency && <Badge variant="saffron">Urgent / Today</Badge>}
               {job.employer?.verification_badge ? (
-                <Badge variant="green">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Verified Employer
+                <Badge variant="teal">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#138985]" /> Verified Employer
                 </Badge>
               ) : (
                 <Badge variant="neutral">Verification Pending</Badge>
@@ -160,28 +161,28 @@ export function JobDetailsClient({
               {job.is_demo && <Badge variant="amber">Sample Preview Listing</Badge>}
             </div>
 
-            <h1 className="mt-4 font-display text-2xl font-extrabold text-[#10243A] sm:text-3xl">
+            <h1 className="mt-4 font-display text-2xl font-extrabold text-[#0D4946] sm:text-3xl">
               {job.title}
             </h1>
-            <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-[#64748B]">
-              <Building2 className="h-4 w-4 text-[#059669]" />
+            <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-[#526A68]">
+              <Building2 className="h-4 w-4 text-[#138985]" />
               {job.employer?.business_name ?? 'Local Employer'} • {job.employer?.business_location}
             </p>
 
             {/* Wage Banner */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#138985]/25 bg-gradient-to-r from-[#FAF7F0] to-[#EEF8F7] p-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#059669]">Offered Daily Wage</p>
-                <p className="mt-0.5 flex items-center gap-1 text-2xl font-extrabold tabular-nums text-[#10243A]">
-                  <IndianRupee className="h-5 w-5 text-[#059669]" />
+                <p className="text-xs font-bold uppercase tracking-wider text-[#138985]">Offered Daily Wage</p>
+                <p className="mt-0.5 flex items-center gap-1 font-display text-2xl font-extrabold tabular-nums text-[#0D4946]">
+                  <IndianRupee className="h-5 w-5 text-[#E47B00]" />
                   ₹{job.daily_wage_min} – ₹{job.daily_wage_max} / day
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs font-semibold text-[#059669]">
+                <p className="text-xs font-semibold text-[#0D4946]">
                   Local Category Benchmark: ₹{wageBench.benchmark}/day
                 </p>
-                <Badge variant={wageBench.status === 'below_market' ? 'amber' : 'green'} className="mt-1">
+                <Badge variant={wageBench.status === 'below_market' ? 'amber' : 'teal'} className="mt-1">
                   {wageBench.status === 'above_market'
                     ? 'Above Average Pay'
                     : wageBench.status === 'fair'
@@ -192,31 +193,31 @@ export function JobDetailsClient({
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200/70 bg-[#F8FAFC] p-3.5 text-sm">
-                <p className="text-xs font-bold text-[#64748B]">Work Location</p>
-                <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#172B3A]">
-                  <MapPin className="h-4 w-4 text-[#059669]" />
+              <div className="rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-3.5 text-sm">
+                <p className="text-xs font-bold text-[#526A68]">Work Location</p>
+                <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#0F2928]">
+                  <MapPin className="h-4 w-4 text-[#138985]" />
                   {job.work_location} ({job.district}) {job.pin_code ? `• ${job.pin_code}` : ''}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200/70 bg-[#F8FAFC] p-3.5 text-sm">
-                <p className="text-xs font-bold text-[#64748B]">Timing &amp; Duration</p>
-                <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#172B3A]">
-                  <Clock className="h-4 w-4 text-[#10243A]" />
+              <div className="rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-3.5 text-sm">
+                <p className="text-xs font-bold text-[#526A68]">Timing &amp; Duration</p>
+                <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#0F2928]">
+                  <Clock className="h-4 w-4 text-[#0D4946]" />
                   {job.working_hours} • {job.duration_text}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200/70 bg-[#F8FAFC] p-3.5 text-sm">
-                <p className="text-xs font-bold text-[#64748B]">Openings</p>
-                <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#172B3A]">
-                  <Users className="h-4 w-4 text-[#10243A]" />
+              <div className="rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-3.5 text-sm">
+                <p className="text-xs font-bold text-[#526A68]">Openings</p>
+                <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#0F2928]">
+                  <Users className="h-4 w-4 text-[#0D4946]" />
                   {job.workers_needed - job.workers_filled} of {job.workers_needed} workers needed
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200/70 bg-[#F8FAFC] p-3.5 text-sm">
-                <p className="text-xs font-bold text-[#64748B]">Contact (Privacy Protected)</p>
-                <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#172B3A]">
-                  <Phone className="h-4 w-4 text-[#059669]" />
+              <div className="rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-3.5 text-sm">
+                <p className="text-xs font-bold text-[#526A68]">Contact (Privacy Protected)</p>
+                <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#0F2928]">
+                  <Phone className="h-4 w-4 text-[#138985]" />
                   {authenticated
                     ? job.contact_phone || job.contact_phone_masked || 'Use Secure Chat'
                     : `${job.contact_phone_masked ?? 'Sign in to view'}`}
@@ -225,8 +226,8 @@ export function JobDetailsClient({
             </div>
 
             <div className="mt-6">
-              <h2 className="text-base font-bold text-slate-900">Job Description</h2>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+              <h2 className="font-display text-base font-bold text-[#0D4946]">Job Description</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#526A68]">
                 {job.description}
               </p>
             </div>
@@ -241,7 +242,7 @@ export function JobDetailsClient({
                 </Badge>
               )}
               {job.accommodation_provided && (
-                <Badge variant="green">
+                <Badge variant="teal">
                   <Home className="h-3.5 w-3.5" /> Accommodation Provided
                 </Badge>
               )}
@@ -259,44 +260,44 @@ export function JobDetailsClient({
         {/* Apply & Actions Sidebar */}
         <div className="space-y-4 lg:col-span-4">
           <Card className="p-6">
-            <h2 className="text-lg font-extrabold text-slate-900">Apply for This Job</h2>
+            <h2 className="font-display text-lg font-extrabold text-[#0D4946]">Apply for This Job</h2>
             {!authenticated ? (
               <div className="mt-3 space-y-3">
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#526A68]">
                   Sign in or register as a Worker to submit your application and track status in real time.
                 </p>
                 <Link
                   href={`/login?next=/jobs/${job.id}`}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#10243A] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#0B1B2C]"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#0D4946] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#093533]"
                 >
                   Sign In to Apply
                 </Link>
                 <Link
                   href="/register/worker"
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#059669] px-4 py-2.5 text-sm font-bold text-[#059669] transition hover:bg-emerald-50"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#138985] px-4 py-2.5 text-sm font-bold text-[#0D4946] transition hover:bg-[#138985]/10"
                 >
                   New Worker? Register Free
                 </Link>
               </div>
             ) : userRole === 'employer' ? (
-              <p className="mt-3 text-sm text-slate-600">
+              <p className="mt-3 text-sm text-[#526A68]">
                 You are signed in with an Employer account. Switch to a Worker account to apply for jobs.
               </p>
             ) : (
               <form onSubmit={handleApply} className="mt-4 space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label className="block text-xs font-bold text-[#0F2928]">
                     Expected Daily Wage (₹)
                   </label>
                   <input
                     type="number"
                     value={proposedWage}
                     onChange={(e) => setProposedWage(e.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+                    className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label className="block text-xs font-bold text-[#0F2928]">
                     Short Note / Experience (Optional)
                   </label>
                   <textarea
@@ -304,7 +305,7 @@ export function JobDetailsClient({
                     value={coverNote}
                     onChange={(e) => setCoverNote(e.target.value)}
                     placeholder="e.g., 4 years experience in plastering and tile work..."
-                    className="mt-1 w-full rounded-xl border border-slate-300 p-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                   />
                 </div>
                 <AccentButton type="submit" disabled={submitting} className="w-full">
@@ -313,14 +314,24 @@ export function JobDetailsClient({
               </form>
             )}
 
-            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#E5DFD1] pt-4">
               <SecondaryButton type="button" onClick={handleSave}>
-                <Bookmark className="h-4 w-4" /> Save Job
+                <Bookmark className="h-4 w-4 text-[#E47B00]" /> Save Job
               </SecondaryButton>
               <SecondaryButton type="button" onClick={handleStartChat}>
-                <MessageSquare className="h-4 w-4" /> Message
+                <MessageSquare className="h-4 w-4 text-[#138985]" /> Message
               </SecondaryButton>
             </div>
+
+            <a
+              href={buildGoogleMapsDirectionsUrl(job.latitude, job.longitude, job.work_location)}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2.5 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#138985]/30 bg-[#FAF7F0] px-4 py-2 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#138985]/10"
+            >
+              <Navigation className="h-3.5 w-3.5 text-[#E47B00]" />
+              Get Directions on Google Maps
+            </a>
 
             <button
               type="button"
@@ -331,14 +342,14 @@ export function JobDetailsClient({
             </button>
 
             {feedback && (
-              <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs font-semibold text-[#10243A]">
+              <div className="mt-3 rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-xs font-semibold text-[#0D4946]">
                 {feedback}
               </div>
             )}
 
             {reportOpen && (
               <form onSubmit={handleReport} className="mt-3 space-y-2 rounded-xl border border-red-200 bg-red-50/70 p-3">
-                <p className="flex items-center gap-1.5 text-xs font-bold text-[#EF4444]">
+                <p className="flex items-center gap-1.5 text-xs font-bold text-[#D9383A]">
                   <AlertTriangle className="h-4 w-4" /> Report Listing
                 </p>
                 <select
@@ -359,14 +370,14 @@ export function JobDetailsClient({
                   placeholder="Describe why this looks suspicious..."
                   className="w-full rounded-lg border border-red-200 bg-white p-2 text-xs"
                 />
-                <PrimaryButton type="submit" className="w-full bg-[#EF4444] hover:bg-red-600">
+                <PrimaryButton type="submit" className="w-full bg-[#D9383A] hover:bg-red-700">
                   Submit Report
                 </PrimaryButton>
               </form>
             )}
           </Card>
 
-          <Card className="border-amber-200 bg-amber-50/60 p-4 text-xs leading-relaxed text-amber-950">
+          <Card className="border-[#E47B00]/30 bg-[#FFF6EA] p-4 text-xs leading-relaxed text-[#0D4946]">
             <strong>Safety Tip:</strong> Never pay registration fees or share OTP/bank PIN with any employer.
           </Card>
         </div>

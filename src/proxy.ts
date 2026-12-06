@@ -26,11 +26,11 @@ const OWN_VERCEL_ORIGIN_REGEX = /^https:\/\/udyogamitra(?:-[a-z0-9-]+)?\.vercel\
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://unpkg.com",
-  "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.supabase.co https://*.googleapis.com https://*.gstatic.com https://unpkg.com",
-  "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com",
+  "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com https://unpkg.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://maps.googleapis.com https://maps.gstatic.com",
   "frame-ancestors 'self'",
   "object-src 'none'",
   "base-uri 'self'",

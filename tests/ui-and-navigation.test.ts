@@ -6,6 +6,14 @@ import { SAMPLE_PREVIEW_JOBS, SEED_CATEGORIES } from '@/lib/data/seed-taxonomy';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { JobCard } from '@/components/jobs/JobCard';
 import { FindWorkersClient } from '@/components/workers/FindWorkersClient';
+import { LogoLoader } from '@/components/ui/LogoLoader';
+import { DashboardSkeleton, JobCardSkeleton } from '@/components/ui/Skeletons';
+import {
+  HorizontalBarChart,
+  RadialProgressRing,
+  VerticalColumnChart,
+} from '@/components/charts/AnalyticsCharts';
+import { buildGoogleMapsDirectionsUrl } from '@/components/maps/JobMap';
 
 describe('UdyogaMitra SaaS UI & Navigation', () => {
   it('includes required English copy and full EN/KN/HI dictionary keys', () => {
@@ -107,5 +115,57 @@ describe('UdyogaMitra SaaS UI & Navigation', () => {
     expect(html).toContain('Sample Preview');
     expect(html).toContain('Brick Masonry');
     expect(html).toContain('Yelahanka area');
+  });
+
+  it('renders LogoLoader, Skeletons, and AnalyticsCharts with accessible structure', () => {
+    const loaderHtml = renderToStaticMarkup(
+      React.createElement(LogoLoader, { variant: 'route', label: 'Connecting skills...' })
+    );
+    expect(loaderHtml).toContain('role="status"');
+    expect(loaderHtml).toContain('Connecting skills...');
+    expect(loaderHtml).toContain('/logo.png');
+
+    const skeletonHtml = renderToStaticMarkup(React.createElement(DashboardSkeleton));
+    expect(skeletonHtml).toContain('aria-busy="true"');
+
+    const jobSkeletonHtml = renderToStaticMarkup(React.createElement(JobCardSkeleton));
+    expect(jobSkeletonHtml).toContain('skeleton-shimmer');
+
+    const ringHtml = renderToStaticMarkup(
+      React.createElement(RadialProgressRing, {
+        percentage: 85,
+        label: 'Profile Completion',
+        sublabel: 'Ready for matches',
+      })
+    );
+    expect(ringHtml).toContain('85%');
+    expect(ringHtml).toContain('Profile Completion');
+
+    const hChartHtml = renderToStaticMarkup(
+      React.createElement(HorizontalBarChart, {
+        title: 'Popular Categories',
+        data: [{ label: 'Construction', value: 12 }],
+      })
+    );
+    expect(hChartHtml).toContain('Popular Categories');
+    expect(hChartHtml).toContain('Construction');
+
+    const vChartHtml = renderToStaticMarkup(
+      React.createElement(VerticalColumnChart, {
+        title: 'Weekly Activity',
+        bars: [{ label: 'Mon', value: 4 }],
+      })
+    );
+    expect(vChartHtml).toContain('Weekly Activity');
+    expect(vChartHtml).toContain('Mon');
+  });
+
+  it('builds Google Maps directions URLs for coordinates and query fallback', () => {
+    expect(buildGoogleMapsDirectionsUrl(12.9716, 77.5946)).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=12.9716,77.5946'
+    );
+    expect(buildGoogleMapsDirectionsUrl(null, null, 'Peenya Industrial Area, Bengaluru')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Peenya%20Industrial%20Area%2C%20Bengaluru'
+    );
   });
 });

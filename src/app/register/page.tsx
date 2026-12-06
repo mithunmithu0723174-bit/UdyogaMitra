@@ -2,72 +2,73 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Briefcase, HardHat, ShieldCheck } from 'lucide-react';
 import { BrandMark, Card } from '@/components/ui/Primitives';
+import { RevealSection } from '@/components/ui/MotionPrimitives';
 
 export default function RegisterRoleSelectPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-      <div className="text-center">
+      <RevealSection className="text-center">
         <div className="mb-4 flex justify-center">
           <BrandMark size="lg" />
         </div>
-        <h1 className="font-display text-3xl font-extrabold text-[#10243A] sm:text-4xl">
+        <h1 className="font-heading text-3xl font-extrabold text-[#0F2928] sm:text-4xl">
           Join UdyogaMitra Free
         </h1>
-        <p className="mt-2 text-base text-[#64748B]">
+        <p className="mt-2 text-base text-[#526A68]">
           Select how you want to use UdyogaMitra. Simple registration in under 2 minutes.
         </p>
-      </div>
+      </RevealSection>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
-        <Card className="flex flex-col justify-between border-2 border-emerald-200 p-7 hover:border-[#059669]">
+        <Card className="flex flex-col justify-between border-2 border-[#E47B00]/30 p-7 transition hover:border-[#E47B00]">
           <div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-[#059669]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E47B00]/12 text-[#E47B00]">
               <HardHat className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 font-display text-2xl font-extrabold text-[#10243A]">
+            <h2 className="mt-4 font-heading text-2xl font-extrabold text-[#0F2928]">
               I am Looking for Work
             </h2>
-            <p className="mt-1 text-sm font-semibold text-[#059669]">Worker Account</p>
-            <p className="mt-3 text-sm leading-relaxed text-[#64748B]">
+            <p className="mt-1 text-sm font-semibold text-[#E47B00]">Worker Account</p>
+            <p className="mt-3 text-sm leading-relaxed text-[#526A68]">
               Find nearby daily-wage work in construction, masonry, farming, factories, driving,
               shops, and more with transparent pay and AI skill matching.
             </p>
           </div>
           <Link
             href="/register/worker"
-            className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#047857]"
+            className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#E47B00] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#C96A00]"
           >
             Register as Worker <ArrowRight className="h-4 w-4" />
           </Link>
         </Card>
 
-        <Card className="flex flex-col justify-between border-2 border-slate-200 p-7 hover:border-[#10243A]">
+        <Card className="flex flex-col justify-between border-2 border-[#0D4946]/25 p-7 transition hover:border-[#0D4946]">
           <div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-[#10243A]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0D4946]/10 text-[#0D4946]">
               <Briefcase className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 font-display text-2xl font-extrabold text-[#10243A]">
+            <h2 className="mt-4 font-heading text-2xl font-extrabold text-[#0F2928]">
               I Want to Hire Workers
             </h2>
-            <p className="mt-1 text-sm font-semibold text-[#10243A]">Employer Account</p>
-            <p className="mt-3 text-sm leading-relaxed text-[#64748B]">
+            <p className="mt-1 text-sm font-semibold text-[#138985]">Employer Account</p>
+            <p className="mt-3 text-sm leading-relaxed text-[#526A68]">
               Post daily-wage or contract jobs, find verified local workers by skill and expected
               wage, shortlist applicants, and manage hiring cleanly.
             </p>
           </div>
           <Link
             href="/register/employer"
-            className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#10243A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0B1B2C]"
+            className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0D4946] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#093533]"
           >
-            Register as Employer <ArrowRight className="h-4 w-4 text-[#10B981]" />
+            Register as Employer <ArrowRight className="h-4 w-4 text-[#E47B00]" />
           </Link>
         </Card>
       </div>
 
-      <div className="mt-8 flex items-center justify-center gap-2 text-sm text-[#64748B]">
-        <ShieldCheck className="h-4 w-4 text-[#059669]" />
+      <div className="mt-8 flex items-center justify-center gap-2 text-sm text-[#526A68]">
+        <ShieldCheck className="h-4 w-4 text-[#138985]" />
         <span>Already have an account?</span>
-        <Link href="/login" className="font-bold text-[#10243A] hover:text-[#059669] hover:underline">
+        <Link href="/login" className="font-bold text-[#0D4946] hover:text-[#138985] hover:underline">
           Sign In Here
         </Link>
       </div>

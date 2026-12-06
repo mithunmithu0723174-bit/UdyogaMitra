@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { listCategories, searchJobs } from '@/lib/data/jobs-repository';
 import { FindJobsClient } from '@/components/jobs/FindJobsClient';
+import { JobCardSkeleton } from '@/components/ui/Skeletons';
 
 async function FindJobsContent({
   searchParams,
@@ -31,8 +32,12 @@ export default function FindJobsPage(props: {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 text-center text-sm font-semibold text-[#64748B]">
-          Loading local jobs...
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <JobCardSkeleton key={i} />
+            ))}
+          </div>
         </div>
       }
     >

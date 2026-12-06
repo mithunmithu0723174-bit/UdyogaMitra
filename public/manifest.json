@@ -4,8 +4,8 @@
   "description": "AI-powered local daily-wage job and skill matching portal for workers and employers in India.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#10243A",
+  "background_color": "#FAF7F0",
+  "theme_color": "#0D4946",
   "orientation": "portrait-primary",
   "icons": [
     {

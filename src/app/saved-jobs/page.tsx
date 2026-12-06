@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark } from 'lucide-react';
 import { Card, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { JobCardSkeleton } from '@/components/ui/Skeletons';
 import { JobCard } from '@/components/jobs/JobCard';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { Job } from '@/types/domain';
@@ -53,23 +54,31 @@ export default function SavedJobsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex items-center gap-3">
-        <Bookmark className="h-7 w-7 text-[#10243A]" />
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E47B00]/12 text-[#E47B00]">
+          <Bookmark className="h-6 w-6" />
+        </div>
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Saved Favourite Jobs</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+            Saved Favourite Jobs
+          </h1>
+          <p className="text-sm text-[#526A68]">
             Quickly revisit daily-wage opportunities you bookmarked.
           </p>
         </div>
       </div>
 
       {loading ? (
-        <p className="mt-6 text-sm text-slate-500">Loading saved jobs...</p>
+        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <JobCardSkeleton key={i} />
+          ))}
+        </div>
       ) : saved.length === 0 ? (
         <Card className="mt-6 p-8 text-center">
-          <p className="font-bold text-slate-800">No saved jobs yet.</p>
+          <p className="font-bold text-[#0F2928]">No saved jobs yet.</p>
           <Link
             href="/find-jobs"
-            className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#10243A] px-4 py-2 text-sm font-semibold text-white"
+            className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#0D4946] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#093533]"
           >
             Browse Jobs
           </Link>

@@ -4,6 +4,7 @@ import { CheckCircle2, Database, KeyRound, Map, MessageSquare, Sparkles, XCircle
 import { getSetupDiagnostics, isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { Badge, Card } from '@/components/ui/Primitives';
+import { LogoLoader } from '@/components/ui/LogoLoader';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,8 +65,8 @@ async function SetupDiagnosticsContent() {
       ok: true,
       detail:
         diag.mapsMode === 'google_maps'
-          ? 'Google Maps API key configured alongside OpenStreetMap Leaflet.'
-          : 'OpenStreetMap + Leaflet active out of the box (zero API key required).',
+          ? 'Google Maps JavaScript API configured alongside OpenStreetMap Leaflet fallback.'
+          : 'Google Maps directions & OpenStreetMap Leaflet active out of the box (set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY for live Google Maps tiles & interactive picker).',
       icon: Map,
     },
     {
@@ -82,19 +83,19 @@ async function SetupDiagnosticsContent() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Badge variant={diag.supabaseConfigured && schemaReady ? 'green' : 'amber'}>
-            System Configuration & Setup Diagnostics
+          <Badge variant={diag.supabaseConfigured && schemaReady ? 'teal' : 'saffron'}>
+            System Configuration &amp; Setup Diagnostics
           </Badge>
-          <h1 className="mt-3 text-3xl font-extrabold text-slate-900">
-            UdyogaMitra Environment & Database Setup
+          <h1 className="mt-3 font-heading text-3xl font-extrabold text-[#0F2928]">
+            UdyogaMitra Environment &amp; Database Setup
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#526A68]">
             Inspect active services, missing environment keys, and database migration steps. Secret values are never displayed.
           </p>
         </div>
         <Link
           href="/find-jobs"
-          className="inline-flex min-h-11 items-center rounded-xl bg-[#10243A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B1B2C]"
+          className="inline-flex min-h-11 items-center rounded-xl bg-[#0D4946] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#093533]"
         >
           Browse Jobs
         </Link>
@@ -105,32 +106,32 @@ async function SetupDiagnosticsContent() {
           <Card key={item.name} className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <item.icon className="h-5 w-5 text-[#10243A]" />
-                <h2 className="text-base font-bold text-slate-900">{item.name}</h2>
+                <item.icon className="h-5 w-5 text-[#0D4946]" />
+                <h2 className="font-heading text-base font-bold text-[#0F2928]">{item.name}</h2>
               </div>
               {item.ok ? (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#138985]" />
               ) : (
-                <XCircle className="h-5 w-5 shrink-0 text-amber-600" />
+                <XCircle className="h-5 w-5 shrink-0 text-[#E47B00]" />
               )}
             </div>
-            <p className="mt-2 text-sm text-slate-600">{item.detail}</p>
+            <p className="mt-2 text-sm text-[#526A68]">{item.detail}</p>
           </Card>
         ))}
       </div>
 
       <Card className="mt-8 p-6">
-        <h2 className="text-lg font-extrabold text-slate-900">
+        <h2 className="font-heading text-lg font-extrabold text-[#0F2928]">
           Quick Setup Checklist (Vercel + Supabase)
         </h2>
-        <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm text-slate-700">
+        <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm text-[#0F2928]">
           <li>
             Accept Supabase Marketplace terms on Vercel or create a free Supabase project, then run{' '}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">
+            <code className="rounded bg-[#FAF7F0] px-1.5 py-0.5 font-mono text-xs text-[#0D4946]">
               vercel install supabase --meta region=bom1
             </code>{' '}
             and{' '}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">
+            <code className="rounded bg-[#FAF7F0] px-1.5 py-0.5 font-mono text-xs text-[#0D4946]">
               vercel env pull .env.local --yes
             </code>.
           </li>
@@ -144,17 +145,17 @@ async function SetupDiagnosticsContent() {
             <code className="font-mono text-xs">supabase/seed.sql</code>.
           </li>
           <li>
-            Optional demo jobs & accounts for testing:{' '}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">
+            Optional demo jobs &amp; accounts for testing:{' '}
+            <code className="rounded bg-[#FAF7F0] px-1.5 py-0.5 font-mono text-xs text-[#0D4946]">
               npm run db:seed-demo
             </code>
           </li>
           <li>
             Missing env vars right now:{' '}
             {diag.missingEnvKeys.length === 0 ? (
-              <span className="font-bold text-[#059669]">None! All core keys are present.</span>
+              <span className="font-bold text-[#138985]">None! All core keys are present.</span>
             ) : (
-              <span className="font-mono text-xs font-bold text-rose-700">
+              <span className="font-mono text-xs font-bold text-[#D9383A]">
                 {diag.missingEnvKeys.join(', ')}
               </span>
             )}
@@ -169,8 +170,8 @@ export default function SetupPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-5xl px-4 py-12 text-center text-sm text-slate-500">
-          Checking setup diagnostics...
+        <div className="mx-auto flex max-w-5xl justify-center px-4 py-16">
+          <LogoLoader variant="route" label="Checking setup diagnostics..." />
         </div>
       }
     >

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getServerSessionContext } from '@/lib/auth/session';
 import { SetupRequiredBanner } from '@/components/ui/Primitives';
 import { AdminDashboardClient } from '@/components/dashboards/AdminDashboardClient';
+import { DashboardSkeleton } from '@/components/ui/Skeletons';
 
 async function AdminDashboardContent() {
   const session = await getServerSessionContext();
@@ -33,8 +34,8 @@ export default function AdminDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 text-center text-sm font-semibold text-slate-500">
-          Loading Admin Control Center...
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <DashboardSkeleton />
         </div>
       }
     >

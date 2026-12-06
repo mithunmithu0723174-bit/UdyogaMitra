@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { KeyRound, Smartphone } from 'lucide-react';
 import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { LogoLoader } from '@/components/ui/LogoLoader';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { normalizeIndianMobile } from '@/lib/utils/sanitize';
 
@@ -142,19 +143,21 @@ function LoginFormInner() {
         <div className="mb-4 flex items-center gap-3">
           <BrandMark size="lg" />
           <div>
-            <h1 className="font-display text-2xl font-extrabold text-[#10243A]">Sign In to UdyogaMitra</h1>
-            <p className="mt-0.5 text-sm text-[#64748B]">
+            <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+              Sign In to UdyogaMitra
+            </h1>
+            <p className="mt-0.5 text-sm text-[#526A68]">
               Workers, Employers, and Administrators
             </p>
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-1">
+        <div className="mt-5 grid grid-cols-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-1">
           <button
             type="button"
             onClick={() => setAuthTab('password')}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
-              authTab === 'password' ? 'bg-[#10243A] text-white shadow-2xs' : 'text-[#64748B]'
+              authTab === 'password' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
             }`}
           >
             <KeyRound className="h-3.5 w-3.5" /> Email / Mobile
@@ -163,7 +166,7 @@ function LoginFormInner() {
             type="button"
             onClick={() => setAuthTab('otp')}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
-              authTab === 'otp' ? 'bg-[#10243A] text-white shadow-2xs' : 'text-[#64748B]'
+              authTab === 'otp' ? 'bg-[#0D4946] text-white shadow-xs' : 'text-[#526A68]'
             }`}
           >
             <Smartphone className="h-3.5 w-3.5" /> Mobile OTP
@@ -173,7 +176,7 @@ function LoginFormInner() {
         {authTab === 'password' ? (
           <form onSubmit={handlePasswordLogin} className="mt-5 space-y-4">
             <div>
-              <label className="block text-sm font-bold text-[#172B3A]">
+              <label className="block text-sm font-bold text-[#0F2928]">
                 Mobile Number or Email
               </label>
               <input
@@ -182,15 +185,15 @@ function LoginFormInner() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="e.g. 9876543210 or name@example.com"
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
               <div className="flex items-center justify-between">
-                <label className="block text-sm font-bold text-[#172B3A]">Password</label>
+                <label className="block text-sm font-bold text-[#0F2928]">Password</label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-semibold text-[#059669] hover:underline"
+                  className="text-xs font-semibold text-[#138985] hover:underline"
                 >
                   Forgot Password?
                 </Link>
@@ -200,12 +203,12 @@ function LoginFormInner() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
 
             {error && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-[#EF4444]">
+              <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
                 {error}
               </div>
             )}
@@ -217,36 +220,36 @@ function LoginFormInner() {
         ) : (
           <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp} className="mt-5 space-y-4">
             <div>
-              <label className="block text-sm font-bold text-[#172B3A]">Mobile Number</label>
+              <label className="block text-sm font-bold text-[#0F2928]">Mobile Number</label>
               <input
                 required
                 type="tel"
                 value={otpPhone}
                 onChange={(e) => setOtpPhone(e.target.value)}
                 placeholder="10-digit Indian mobile number"
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
             {otpSent && (
               <div>
-                <label className="block text-sm font-bold text-[#172B3A]">6-Digit OTP</label>
+                <label className="block text-sm font-bold text-[#0F2928]">6-Digit OTP</label>
                 <input
                   required
                   type="text"
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
                   placeholder="Enter SMS OTP"
-                  className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-sm text-[#172B3A] focus:border-[#10B981] focus:bg-white focus:outline-none"
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
                 />
               </div>
             )}
             {message && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-[#059669]">
+              <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-xs font-semibold text-[#0D4946]">
                 {message}
               </div>
             )}
             {error && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-[#EF4444]">
+              <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
                 {error}
               </div>
             )}
@@ -256,9 +259,9 @@ function LoginFormInner() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-[#64748B]">
+        <p className="mt-6 text-center text-sm text-[#526A68]">
           New to UdyogaMitra?{' '}
-          <Link href="/register" className="font-bold text-[#059669] hover:underline">
+          <Link href="/register" className="font-bold text-[#E47B00] hover:underline">
             Create Free Account
           </Link>
         </p>
@@ -271,8 +274,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-md px-4 py-12 text-center text-sm text-slate-500">
-          Loading sign-in form...
+        <div className="mx-auto flex max-w-md justify-center px-4 py-16">
+          <LogoLoader variant="route" label="Loading sign-in..." />
         </div>
       }
     >

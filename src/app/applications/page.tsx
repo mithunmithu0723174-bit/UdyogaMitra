@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ClipboardList } from 'lucide-react';
 import { Badge, Card, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { ListRowsSkeleton } from '@/components/ui/Skeletons';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 interface AppRow {
@@ -44,30 +45,36 @@ export default function ApplicationsPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="flex items-center gap-3">
-        <ClipboardList className="h-7 w-7 text-[#10243A]" />
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0D4946]/10 text-[#0D4946]">
+          <ClipboardList className="h-6 w-6" />
+        </div>
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Application Tracking</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+            Application Tracking
+          </h1>
+          <p className="text-sm text-[#526A68]">
             Real-time progress across Applied, Viewed, Shortlisted, Accepted, and Completed stages.
           </p>
         </div>
       </div>
 
       {loading ? (
-        <p className="mt-6 text-sm text-slate-500">Loading applications...</p>
+        <div className="mt-6">
+          <ListRowsSkeleton count={4} />
+        </div>
       ) : error ? (
-        <Card className="mt-6 p-6 text-sm font-semibold text-slate-700">
+        <Card className="mt-6 p-6 text-sm font-semibold text-[#0F2928]">
           {error}{' '}
-          <Link href="/login?next=/applications" className="text-[#10243A] underline">
+          <Link href="/login?next=/applications" className="text-[#0D4946] underline">
             Sign In
           </Link>
         </Card>
       ) : applications.length === 0 ? (
         <Card className="mt-6 p-8 text-center">
-          <p className="font-bold text-slate-800">No applications found.</p>
+          <p className="font-bold text-[#0F2928]">No applications found.</p>
           <Link
             href="/find-jobs"
-            className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#10243A] px-4 py-2 text-sm font-semibold text-white"
+            className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#0D4946] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#093533]"
           >
             Find Jobs
           </Link>
@@ -80,10 +87,10 @@ export default function ApplicationsPage() {
               <Card key={app.id} className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900">
+                    <h2 className="font-heading text-lg font-bold text-[#0F2928]">
                       {app.jobs?.title ?? 'Job Application'}
                     </h2>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-[#526A68]">
                       {app.jobs?.work_location} • Applied{' '}
                       {new Date(app.applied_at).toLocaleDateString('en-IN')}
                     </p>
@@ -91,9 +98,11 @@ export default function ApplicationsPage() {
                   <Badge
                     variant={
                       app.status === 'accepted' || app.status === 'completed'
-                        ? 'green'
+                        ? 'teal'
                         : app.status === 'rejected' || app.status === 'withdrawn'
                         ? 'red'
+                        : app.status === 'shortlisted'
+                        ? 'saffron'
                         : 'blue'
                     }
                   >
@@ -107,10 +116,10 @@ export default function ApplicationsPage() {
                       <div key={step} className="text-center">
                         <div
                           className={`h-2 rounded-full ${
-                            idx <= currentIdx ? 'bg-[#059669]' : 'bg-slate-200'
+                            idx <= currentIdx ? 'bg-[#138985]' : 'bg-[#EFE9DA]'
                           }`}
                         />
-                        <span className="mt-1 block text-[11px] font-semibold capitalize text-slate-600">
+                        <span className="mt-1 block text-[11px] font-semibold capitalize text-[#526A68]">
                           {step}
                         </span>
                       </div>
