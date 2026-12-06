@@ -1,0 +1,180 @@
+'use client';
+
+import React, { Suspense, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowLeft, KeyRound, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { LogoLoader } from '@/components/ui/LogoLoader';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+
+function AdminLoginInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get('next');
+  const supabase = getSupabaseBrowserClient();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/admin/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        redirectTo?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? 'Unable to verify administrator credentials.');
+        return;
+      }
+
+      const safeDest =
+        nextPath && nextPath.startsWith('/admin') && !nextPath.startsWith('//')
+          ? nextPath
+          : data.redirectTo ?? '/admin';
+      router.push(safeDest);
+      router.refresh();
+    } catch {
+      setError('Network error while connecting to the Admin Portal.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
+      <Link
+        href="/"
+        className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#0D4946] hover:text-[#138985] hover:underline"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to UdyogaMitra Home
+      </Link>
+
+      {!supabase && (
+        <div className="mb-6">
+          <SetupRequiredBanner />
+        </div>
+      )}
+
+      <Card className="overflow-hidden border-[#E5DFD1] bg-white p-0 shadow-md">
+        <div className="border-b border-[#138985]/20 bg-gradient-to-br from-[#0D4946] via-[#0D4946] to-[#138985] px-6 py-6 text-white">
+          <div className="flex items-center gap-3">
+            <BrandMark size="lg" surface="dark" />
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#F6B25E]">
+                <Lock className="h-3 w-3" /> Restricted Governance Portal
+              </span>
+              <h1 className="mt-1 font-display text-2xl font-extrabold">
+                Administrator Sign In
+              </h1>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 sm:p-7">
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-3 text-xs text-[#173C3A]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#138985]" />
+            <span>
+              Access is enforced by Supabase Row Level Security and verified{' '}
+              <code className="font-mono font-bold text-[#0D4946]">admin_roles</code> entries.
+              Worker and Employer accounts cannot access this portal.
+            </span>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <div>
+              <label className="block text-sm font-bold text-[#173C3A]">
+                Administrator Email *
+              </label>
+              <input
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@udyogamitra.in"
+                autoComplete="username"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#173C3A] focus:border-[#138985] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <label className="block text-sm font-bold text-[#173C3A]">Password *</label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-semibold text-[#138985] hover:underline"
+                >
+                  Reset Password
+                </Link>
+              </div>
+              <input
+                required
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter administrator password"
+                autoComplete="current-password"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#173C3A] focus:border-[#138985] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            {error && (
+              <div className="flex items-start gap-2 rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <PrimaryButton type="submit" disabled={loading} className="w-full">
+              {loading ? (
+                <LogoLoader variant="inline" label="Verifying Admin Role..." />
+              ) : (
+                <>
+                  <KeyRound className="h-4 w-4" /> Sign In to Admin Console
+                </>
+              )}
+            </PrimaryButton>
+          </form>
+
+          <p className="mt-5 text-center text-xs text-[#526A68]">
+            Looking for Worker or Employer sign-in?{' '}
+            <Link href="/login" className="font-bold text-[#0D4946] hover:underline">
+              Standard Login
+            </Link>
+          </p>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto flex max-w-md justify-center px-4 py-16">
+          <LogoLoader variant="route" label="Loading Admin Portal..." />
+        </div>
+      }
+    >
+      <AdminLoginInner />
+    </Suspense>
+  );
+}

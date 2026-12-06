@@ -85,6 +85,13 @@ async function SetupDiagnosticsContent() {
           : 'Server-signed anti-spam challenge & sliding-window rate limits active (add NEXT_PUBLIC_TURNSTILE_SITE_KEY + TURNSTILE_SECRET for Cloudflare Turnstile).',
       icon: ShieldCheck,
     },
+    {
+      name: 'RBAC Admin Access & Security Audit',
+      ok: diag.supabaseConfigured && schemaReady,
+      detail:
+        'Protected /admin routes verify both profiles.role = admin and admin_roles table membership. Visit /admin/login after authorizing an admin user via SQL or npm run admin:grant.',
+      icon: ShieldCheck,
+    },
   ];
 
   return (
@@ -151,7 +158,18 @@ async function SetupDiagnosticsContent() {
             <code className="font-mono text-xs">004</code> →{' '}
             <code className="font-mono text-xs">005</code> →{' '}
             <code className="font-mono text-xs">006</code> →{' '}
+            <code className="font-mono text-xs">007</code> →{' '}
             <code className="font-mono text-xs">supabase/seed.sql</code>.
+          </li>
+          <li>
+            Authorize your first Admin account safely (create the user in Supabase Auth → Users first, then run in Supabase SQL Editor):{' '}
+            <code className="rounded bg-[#FAF7F0] px-1.5 py-0.5 font-mono text-xs text-[#0D4946]">
+              SELECT private.grant_admin_access_by_email(&apos;your-admin@example.com&apos;);
+            </code>{' '}
+            or run{' '}
+            <code className="rounded bg-[#FAF7F0] px-1.5 py-0.5 font-mono text-xs text-[#0D4946]">
+              npm run admin:grant -- --email=your-admin@example.com
+            </code>.
           </li>
           <li>
             Optional demo jobs &amp; accounts for testing:{' '}

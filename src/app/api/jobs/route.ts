@@ -94,6 +94,31 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
     }
 
+    const { data: platformConfigRow } = await supabase
+      .from('platform_settings')
+      .select('value')
+      .eq('key', 'platform_config')
+      .maybeSingle();
+
+    const platformConfig = (platformConfigRow?.value ?? {}) as {
+      requireJobApproval?: boolean;
+      requireEmployerVerificationToPost?: boolean;
+    };
+
+    if (
+      session.profile?.role !== 'admin' &&
+      platformConfig.requireEmployerVerificationToPost &&
+      !session.employerProfile.verification_badge
+    ) {
+      return NextResponse.json(
+        { error: 'Employer verification is currently required before posting jobs.' },
+        { status: 403 }
+      );
+    }
+
+    const initialStatus =
+      session.profile?.role !== 'admin' && platformConfig.requireJobApproval ? 'pending_review' : 'open';
+
     const { data: inserted, error } = await supabase
       .from('jobs')
       .insert({
@@ -121,7 +146,7 @@ export async function POST(request: Request) {
         experience_required: d.experienceRequired,
         contact_phone: phone,
         is_emergency: d.isEmergency,
-        status: 'open',
+        status: initialStatus,
         is_demo: false,
       })
       .select('*')

@@ -388,3 +388,40 @@ export async function getJobById(
 
   return mapRawJob(data as unknown as RawJobRow, Boolean(options.exposeContact));
 }
+
+export interface HomepageReviewItem {
+  id: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
+
+export async function listHomepageReviews(): Promise<{
+  reviews: HomepageReviewItem[];
+  source: 'supabase' | 'sample_preview';
+}> {
+  if (!isSupabaseConfigured()) {
+    return { reviews: [], source: 'sample_preview' };
+  }
+  try {
+    const supabase = await createSupabaseServerClient();
+    if (!supabase) return { reviews: [], source: 'sample_preview' };
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('id, rating, comment, created_at')
+      .eq('is_verified_completion', true)
+      .not('comment', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(3);
+
+    if (error || !data || data.length === 0) {
+      return { reviews: [], source: 'sample_preview' };
+    }
+    return {
+      reviews: data.filter((r): r is HomepageReviewItem => Boolean(r.comment?.trim())),
+      source: 'supabase',
+    };
+  } catch {
+    return { reviews: [], source: 'sample_preview' };
+  }
+}

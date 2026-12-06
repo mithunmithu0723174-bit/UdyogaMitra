@@ -1,5 +1,6 @@
 import 'server-only';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { hasTwilioConfig } from '@/lib/env';
 
 export async function createNotification(params: {
@@ -22,10 +23,11 @@ export async function createNotification(params: {
   smsPhone?: string | null;
 }) {
   const admin = getSupabaseAdminClient();
-  if (!admin) return;
+  const writer = admin ?? (await createSupabaseServerClient());
+  if (!writer) return;
 
   try {
-    await admin.from('notifications').insert({
+    await writer.from('notifications').insert({
       user_id: params.userId,
       type: params.type,
       title: params.title,

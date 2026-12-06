@@ -76,6 +76,31 @@ export async function POST(request: Request) {
     const admin = getSupabaseAdminClient();
     const supabase = await createSupabaseServerClient();
 
+    const policyReader = admin ?? supabase;
+    if (policyReader) {
+      const { data: cfgRow } = await policyReader
+        .from('platform_settings')
+        .select('value')
+        .eq('key', 'platform_config')
+        .maybeSingle();
+      const cfg = (cfgRow?.value ?? {}) as {
+        allowWorkerRegistration?: boolean;
+        allowEmployerRegistration?: boolean;
+      };
+      if (data.role === 'worker' && cfg.allowWorkerRegistration === false) {
+        return NextResponse.json(
+          { error: 'New worker registrations are temporarily paused by platform administrators.' },
+          { status: 403 }
+        );
+      }
+      if (data.role === 'employer' && cfg.allowEmployerRegistration === false) {
+        return NextResponse.json(
+          { error: 'New employer registrations are temporarily paused by platform administrators.' },
+          { status: 403 }
+        );
+      }
+    }
+
     let userId: string | null = null;
     let requiresEmailConfirmation = Boolean(data.email);
     let profileWriter = admin;

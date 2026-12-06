@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
     const { session } = auth;
-    const admin = getSupabaseAdminClient();
+    const admin = getSupabaseAdminClient() ?? (await createSupabaseServerClient());
     if (!admin) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
 
     const body = (await request.json()) as {

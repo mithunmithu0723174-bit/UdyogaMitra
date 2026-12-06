@@ -59,6 +59,7 @@ export function Footer() {
               <li><Link href="/terms" className="transition hover:text-white">Terms &amp; Conditions</Link></li>
               <li><Link href="/contact" className="transition hover:text-white">Contact &amp; Grievance Support</Link></li>
               <li><Link href="/login" className="transition hover:text-white">Sign In</Link></li>
+              <li><Link href="/admin/login" className="transition hover:text-white">Admin Portal</Link></li>
             </ul>
           </div>
         </div>

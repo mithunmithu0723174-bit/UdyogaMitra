@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuthenticatedRole, logAuditEvent } from '@/lib/auth/session';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { createNotification } from '@/lib/notifications/dispatch';
 import { sanitizeText } from '@/lib/utils/sanitize';
 import { uuidParamSchema } from '@/lib/security/validation';
@@ -20,7 +21,7 @@ export async function PATCH(
     if (!uuidParamSchema.safeParse(id).success) {
       return NextResponse.json({ error: 'Invalid user identifier.' }, { status: 400 });
     }
-    const admin = getSupabaseAdminClient();
+    const admin = getSupabaseAdminClient() ?? (await createSupabaseServerClient());
     if (!admin) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
 
     if (id === session.userId) {

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuthenticatedRole, logAuditEvent } from '@/lib/auth/session';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { listCategories, listSkills } from '@/lib/data/jobs-repository';
 import { sanitizeText } from '@/lib/utils/sanitize';
 import { getClientIdentifier } from '@/lib/utils/rate-limit';
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
     const { session } = auth;
-    const admin = getSupabaseAdminClient();
+    const admin = getSupabaseAdminClient() ?? (await createSupabaseServerClient());
     if (!admin) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
 
     const body = (await request.json()) as {

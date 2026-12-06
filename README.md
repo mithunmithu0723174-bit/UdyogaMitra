@@ -44,7 +44,27 @@ Run the SQL files in order inside the **Supabase SQL Editor** (see [`supabase/RE
 1. `supabase/migrations/001_initial_schema.sql`
 2. `supabase/migrations/002_rls_and_storage.sql`
 3. `supabase/migrations/003_functions_and_analytics.sql`
-4. `supabase/seed.sql`
+4. `supabase/migrations/004_security_hardening.sql`
+5. `supabase/migrations/005_advisor_hardening.sql`
+6. `supabase/migrations/006_phone_otp_auth.sql`
+7. `supabase/migrations/007_admin_access_system.sql`
+8. `supabase/seed.sql`
+
+### 4. Authorize an Initial Admin Account (Secure RBAC)
+
+No admin passwords or backdoors are ever hardcoded. After creating a user inside **Supabase Dashboard -> Authentication -> Users**, elevate that account via the Supabase SQL Editor:
+
+```sql
+SELECT private.grant_admin_access_by_email('your-admin@example.com');
+```
+
+Or run the CLI helper when `SUPABASE_SERVICE_ROLE_KEY` is configured:
+
+```bash
+npm run admin:grant -- --email=your-admin@example.com
+```
+
+Then sign in via [`/admin/login`](/admin/login).
 
 Optional development demo data (clearly marked `is_demo = true`):
 
@@ -52,7 +72,7 @@ Optional development demo data (clearly marked `is_demo = true`):
 npm run db:seed-demo
 ```
 
-### 4. Run Locally
+### 5. Run Locally
 
 ```bash
 npm run dev

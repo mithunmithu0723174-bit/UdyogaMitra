@@ -165,12 +165,15 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isProtected = PROTECTED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
+  const isProtected =
+    pathname !== '/admin/login' &&
+    PROTECTED_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
 
   if (isProtected && !user) {
-    const loginUrl = new URL('/login', request.url);
+    const loginPath = pathname === '/admin' || pathname.startsWith('/admin/') ? '/admin/login' : '/login';
+    const loginUrl = new URL(loginPath, request.url);
     loginUrl.searchParams.set('next', pathname);
     return applySecurityHeaders(NextResponse.redirect(loginUrl));
   }

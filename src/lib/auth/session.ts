@@ -126,9 +126,10 @@ export async function logAuditEvent(params: {
   ipAddress?: string | null;
 }): Promise<void> {
   const admin = getSupabaseAdminClient();
-  if (!admin) return;
+  const writer = admin ?? (await createSupabaseServerClient());
+  if (!writer) return;
   try {
-    await admin.from('audit_logs').insert({
+    await writer.from('audit_logs').insert({
       actor_id: params.actorId,
       actor_role: params.actorRole,
       action: params.action,

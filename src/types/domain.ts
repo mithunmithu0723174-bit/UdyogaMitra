@@ -24,7 +24,14 @@ export type ExperienceRequirement =
   | '3_plus_years'
   | '5_plus_years';
 
-export type JobStatus = 'open' | 'filled' | 'paused' | 'closed' | 'removed';
+export type JobStatus =
+  | 'open'
+  | 'pending_review'
+  | 'rejected'
+  | 'filled'
+  | 'paused'
+  | 'closed'
+  | 'removed';
 
 export type VerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
 
@@ -88,6 +95,9 @@ export interface WorkerProfile {
   profile_completion_pct: number;
   reliability_score: number;
   verified_completions_count: number;
+  is_verified?: boolean;
+  verification_notes?: string | null;
+  verified_at?: string | null;
   share_token: string;
   created_at: string;
   updated_at: string;
@@ -153,6 +163,8 @@ export interface Job {
   contact_phone?: string | null;
   is_emergency: boolean;
   status: JobStatus;
+  moderation_notes?: string | null;
+  moderated_at?: string | null;
   is_demo: boolean;
   views_count: number;
   created_at: string;
@@ -222,6 +234,9 @@ export interface WorkerPublicSummary {
   profile_completion_pct: number;
   reliability_score: number;
   verified_completions_count: number;
+  is_verified?: boolean;
+  verification_notes?: string | null;
+  verified_at?: string | null;
   share_token: string;
   skills: string[];
   contact_phone_if_consented?: string | null;

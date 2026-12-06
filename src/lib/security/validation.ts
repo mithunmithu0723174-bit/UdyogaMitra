@@ -201,3 +201,69 @@ export const otpCompleteSchema = z.object({
   businessLocation: z.string().trim().max(180).optional(),
   businessAddress: z.string().trim().max(300).optional(),
 });
+
+export const adminLoginSchema = z.object({
+  email: z.string().trim().email().max(160),
+  password: z.string().min(6).max(128),
+});
+
+export const adminWorkerPatchSchema = z.object({
+  fullName: z.string().trim().min(2).max(120).optional(),
+  mobileNumber: z.string().trim().max(20).nullable().optional(),
+  district: z.string().trim().max(80).optional(),
+  cityOrVillage: z.string().trim().max(100).optional(),
+  expectedDailyWage: z.coerce.number().int().min(0).max(25000).nullable().optional(),
+  isAvailable: z.boolean().optional(),
+  isVerified: z.boolean().optional(),
+  verificationNotes: z.string().trim().max(400).nullable().optional(),
+  isSuspended: z.boolean().optional(),
+  suspensionReason: z.string().trim().max(400).optional(),
+});
+
+export const adminEmployerPatchSchema = z.object({
+  businessName: z.string().trim().min(2).max(160).optional(),
+  ownerName: z.string().trim().min(2).max(120).optional(),
+  businessCategory: z.string().trim().max(80).optional(),
+  businessLocation: z.string().trim().max(180).optional(),
+  businessAddress: z.string().trim().max(300).optional(),
+  district: z.string().trim().max(80).optional(),
+  verificationBadge: z.boolean().optional(),
+  verificationStatus: z.enum(['unverified', 'pending', 'verified', 'rejected']).optional(),
+  isSuspended: z.boolean().optional(),
+  suspensionReason: z.string().trim().max(400).optional(),
+});
+
+export const adminJobPatchSchema = z
+  .object({
+    title: z.string().trim().min(3).max(160).optional(),
+    description: z.string().trim().min(10).max(3000).optional(),
+    dailyWageMin: z.coerce.number().int().min(100).max(25000).optional(),
+    dailyWageMax: z.coerce.number().int().min(100).max(30000).optional(),
+    workLocation: z.string().trim().min(2).max(200).optional(),
+    district: z.string().trim().min(2).max(80).optional(),
+    status: z
+      .enum(['open', 'pending_review', 'rejected', 'filled', 'paused', 'closed', 'removed'])
+      .optional(),
+    moderationNotes: z.string().trim().max(500).nullable().optional(),
+    isEmergency: z.boolean().optional(),
+  })
+  .refine(
+    (data) =>
+      data.dailyWageMin == null ||
+      data.dailyWageMax == null ||
+      data.dailyWageMax >= data.dailyWageMin,
+    {
+      message: 'Maximum daily wage must be greater than or equal to minimum daily wage.',
+      path: ['dailyWageMax'],
+    }
+  );
+
+export const adminSettingsSchema = z.object({
+  requireJobApproval: z.boolean(),
+  requireEmployerVerificationToPost: z.boolean(),
+  allowWorkerRegistration: z.boolean(),
+  allowEmployerRegistration: z.boolean(),
+  maintenanceBannerEnabled: z.boolean(),
+  supportEmail: z.string().trim().email().max(120),
+  supportPhone: z.string().trim().min(6).max(32),
+});
