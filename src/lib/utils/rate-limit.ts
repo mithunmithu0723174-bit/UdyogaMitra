@@ -91,6 +91,75 @@ export async function checkRateLimit({
   };
 }
 
+export async function peekRateLimit({
+  key,
+  limit,
+  windowSeconds,
+}: RateLimitOptions): Promise<RateLimitResult> {
+  const now = Date.now();
+  const windowMs = windowSeconds * 1000;
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+
+  if (upstashUrl && upstashToken) {
+    try {
+      const redisKey = `rl:${key}`;
+      const res = await fetch(`${upstashUrl}/get/${encodeURIComponent(redisKey)}`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${upstashToken}` },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { result?: string | number | null };
+        const count = Number(data?.result ?? 0);
+        return {
+          allowed: count < limit,
+          remaining: Math.max(0, limit - count),
+          resetAtMs: now + windowMs,
+        };
+      }
+    } catch {
+      // Fall back safely to local sliding window
+    }
+  }
+
+  const existing = MEMORY_BUCKETS.get(key) ?? [];
+  const active = existing.filter((ts) => now - ts < windowMs);
+  if (active.length >= limit) {
+    const oldest = active[0] ?? now;
+    return {
+      allowed: false,
+      remaining: 0,
+      resetAtMs: oldest + windowMs,
+    };
+  }
+
+  return {
+    allowed: true,
+    remaining: Math.max(0, limit - active.length),
+    resetAtMs: now + windowMs,
+  };
+}
+
+export async function clearRateLimit(key: string): Promise<void> {
+  MEMORY_BUCKETS.delete(key);
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+
+  if (upstashUrl && upstashToken) {
+    try {
+      const redisKey = `rl:${key}`;
+      await fetch(`${upstashUrl}/del/${encodeURIComponent(redisKey)}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${upstashToken}` },
+        cache: 'no-store',
+      });
+    } catch {
+      // Best-effort clear
+    }
+  }
+}
+
 export function getClientIdentifier(request: Request): string {
   // Prioritize trusted edge-injected headers to prevent X-Forwarded-For spoofing
   const vercelIp = request.headers.get('x-vercel-forwarded-for');

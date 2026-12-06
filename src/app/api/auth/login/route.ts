@@ -4,7 +4,12 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { isSupabaseConfigured } from '@/lib/env';
 import { logAuditEvent } from '@/lib/auth/session';
 import { loginSchema } from '@/lib/security/validation';
-import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
+import {
+  checkRateLimit,
+  clearRateLimit,
+  getClientIdentifier,
+  peekRateLimit,
+} from '@/lib/utils/rate-limit';
 import { normalizeIndianMobile } from '@/lib/utils/sanitize';
 
 export async function POST(request: Request) {
@@ -54,8 +59,9 @@ export async function POST(request: Request) {
       loginEmail = `${normalized.replace('+', '')}@mobile.udyogamitra.in`;
     }
 
-    const accountLock = await checkRateLimit({
-      key: `login-acct:${loginEmail}`,
+    const accountLockKey = `login-acct:${loginEmail}`;
+    const accountLock = await peekRateLimit({
+      key: accountLockKey,
       limit: maxAttempts,
       windowSeconds: lockoutMinutes * 60,
     });
@@ -87,6 +93,11 @@ export async function POST(request: Request) {
     });
 
     if (signInErr || !data.user) {
+      await checkRateLimit({
+        key: accountLockKey,
+        limit: maxAttempts,
+        windowSeconds: lockoutMinutes * 60,
+      });
       await logAuditEvent({
         actorId: null,
         actorRole: 'visitor',
@@ -116,6 +127,8 @@ export async function POST(request: Request) {
         { status: 403 }
       );
     }
+
+    await clearRateLimit(accountLockKey);
 
     const role = profile?.role ?? 'worker';
     const redirectTo =

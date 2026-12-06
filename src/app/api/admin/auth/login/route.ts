@@ -4,7 +4,12 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { isSupabaseConfigured } from '@/lib/env';
 import { logAuditEvent } from '@/lib/auth/session';
 import { adminLoginSchema } from '@/lib/security/validation';
-import { checkRateLimit, getClientIdentifier } from '@/lib/utils/rate-limit';
+import {
+  checkRateLimit,
+  clearRateLimit,
+  getClientIdentifier,
+  peekRateLimit,
+} from '@/lib/utils/rate-limit';
 
 export async function POST(request: Request) {
   try {
@@ -15,12 +20,13 @@ export async function POST(request: Request) {
     const clientIp = getClientIdentifier(request);
     const ipRate = await checkRateLimit({
       key: `admin-login-ip:${clientIp}`,
-      limit: 12,
+      limit: 20,
       windowSeconds: 300,
     });
     if (!ipRate.allowed) {
+      const retrySec = Math.max(1, Math.ceil((ipRate.resetAtMs - Date.now()) / 1000));
       return NextResponse.json(
-        { error: 'Too many admin sign-in attempts from this network. Please wait before retrying.' },
+        { error: `Too many sign-in attempts from this network. Please retry in ${retrySec}s.` },
         { status: 429 }
       );
     }
@@ -29,20 +35,24 @@ export async function POST(request: Request) {
     const parsed = adminLoginSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Please enter a valid administrator email address and password.' },
+        { error: 'Please enter a valid administrator email address (e.g. admin@udyogamitra.in) and password.' },
         { status: 400 }
       );
     }
 
     const email = parsed.data.email.trim().toLowerCase();
-    const accountRate = await checkRateLimit({
-      key: `admin-login-acct:${email}`,
+    const accountRateKey = `admin-login-acct:${email}`;
+    const accountRate = await peekRateLimit({
+      key: accountRateKey,
       limit: 5,
-      windowSeconds: 900,
+      windowSeconds: 300,
     });
     if (!accountRate.allowed) {
+      const retrySec = Math.max(1, Math.ceil((accountRate.resetAtMs - Date.now()) / 1000));
       return NextResponse.json(
-        { error: 'Administrator sign-in temporarily locked for 15 minutes due to repeated failures.' },
+        {
+          error: `Administrator sign-in temporarily paused after 5 failed attempts. Wait ${retrySec}s or verify the user exists in Supabase Authentication.`,
+        },
         { status: 429 }
       );
     }
@@ -58,6 +68,11 @@ export async function POST(request: Request) {
     });
 
     if (authErr || !data.user) {
+      await checkRateLimit({
+        key: accountRateKey,
+        limit: 5,
+        windowSeconds: 300,
+      });
       await logAuditEvent({
         actorId: null,
         actorRole: 'visitor',
@@ -66,8 +81,22 @@ export async function POST(request: Request) {
         details: { emailSuffix: email.slice(-14) },
         ipAddress: clientIp,
       });
+
+      if (authErr?.message.toLowerCase().includes('email not confirmed')) {
+        return NextResponse.json(
+          {
+            error:
+              'Account exists in Supabase Auth, but its email is unconfirmed. Turn ON "Auto Confirm User" in Supabase Dashboard -> Authentication -> Users.',
+          },
+          { status: 403 }
+        );
+      }
+
       return NextResponse.json(
-        { error: 'Invalid administrator credentials.' },
+        {
+          error:
+            'Invalid administrator credentials. Ensure this email exists in Supabase Authentication -> Users and has been granted Admin RBAC.',
+        },
         { status: 401 }
       );
     }
@@ -101,6 +130,11 @@ export async function POST(request: Request) {
     if (!isAuthorizedAdmin) {
       // Immediately clear unauthorized session so non-admin accounts never stay authenticated via admin portal
       await supabase.auth.signOut();
+      await checkRateLimit({
+        key: accountRateKey,
+        limit: 5,
+        windowSeconds: 300,
+      });
       await logAuditEvent({
         actorId: data.user.id,
         actorRole: profile?.role ?? 'unknown',
@@ -118,6 +152,8 @@ export async function POST(request: Request) {
         { status: 403 }
       );
     }
+
+    await clearRateLimit(accountRateKey);
 
     await logAuditEvent({
       actorId: data.user.id,

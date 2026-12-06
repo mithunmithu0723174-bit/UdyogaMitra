@@ -159,6 +159,22 @@ function AdminLoginInner() {
               Standard Login
             </Link>
           </p>
+
+          <details className="mt-4 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] p-3 text-xs text-[#173C3A]">
+            <summary className="cursor-pointer font-bold text-[#0D4946]">
+              First-Time Admin Setup Guide
+            </summary>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[11px] leading-relaxed text-[#526A68]">
+              <li>
+                Open <strong>Supabase Dashboard → Authentication → Users → Add user</strong> using
+                a valid email (e.g. <code className="font-mono text-[#0D4946]">sanika@udyogamitra.in</code>)
+                with <strong>Auto Confirm User</strong> checked.
+              </li>
+              <li>
+                Run <code className="font-mono text-[#0D4946]">SELECT private.grant_admin_access_by_email(&apos;sanika@udyogamitra.in&apos;);</code> in the SQL Editor.
+              </li>
+            </ol>
+          </details>
         </div>
       </Card>
     </div>
