@@ -8,6 +8,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { FloatingAssistant } from '@/components/chatbot/FloatingAssistant';
 import { SplashLogoScreen } from '@/components/ui/LogoLoader';
+import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import { PageTransition } from '@/components/layout/PageTransition';
 
 const inter = Inter({
@@ -74,6 +75,9 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[#FAF7F0] text-[#0F2928]">
         <LanguageProvider>
+          <Suspense fallback={null}>
+            <RouteProgressBar />
+          </Suspense>
           <SplashLogoScreen />
           <Suspense fallback={<Navbar user={{ authenticated: false }} />}>
             <NavbarServer />

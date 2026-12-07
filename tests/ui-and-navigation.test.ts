@@ -7,7 +7,11 @@ import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { JobCard } from '@/components/jobs/JobCard';
 import { FindWorkersClient } from '@/components/workers/FindWorkersClient';
 import { LogoLoader } from '@/components/ui/LogoLoader';
-import { DashboardSkeleton, JobCardSkeleton } from '@/components/ui/Skeletons';
+import { DashboardSkeleton, JobCardSkeleton, ListRowsSkeleton } from '@/components/ui/Skeletons';
+import AppLoading from '@/app/loading';
+import AdminLoading from '@/app/admin/loading';
+import WorkerLoading from '@/app/worker/loading';
+import EmployerLoading from '@/app/employer/loading';
 import {
   HorizontalBarChart,
   RadialProgressRing,
@@ -167,5 +171,51 @@ describe('UdyogaMitra SaaS UI & Navigation', () => {
     expect(buildGoogleMapsDirectionsUrl(null, null, 'Peenya Industrial Area, Bengaluru')).toBe(
       'https://www.google.com/maps/search/?api=1&query=Peenya%20Industrial%20Area%2C%20Bengaluru'
     );
+  });
+
+  it('renders staged LogoLoader telemetry, custom progress, and role route loading skeletons', () => {
+    const stagedHtml = renderToStaticMarkup(
+      React.createElement(LogoLoader, {
+        variant: 'route',
+        label: 'Synchronizing Feed',
+        progressOverride: 72,
+        stages: ['Stage 1 Boot', 'Stage 2 Sync', 'Stage 3 Finalizing', 'Stage 4 Ready'],
+      })
+    );
+    expect(stagedHtml).toContain('role="progressbar"');
+    expect(stagedHtml).toContain('72%');
+    expect(stagedHtml).toContain('Stage 3 Finalizing');
+    expect(stagedHtml).toContain('Live Sync');
+
+    const completeHtml = renderToStaticMarkup(
+      React.createElement(LogoLoader, {
+        variant: 'fullscreen',
+        label: 'Booting App',
+        progressOverride: 100,
+      })
+    );
+    expect(completeHtml).toContain('100%');
+    expect(completeHtml).toContain('Complete');
+
+    const inlineHtml = renderToStaticMarkup(
+      React.createElement(LogoLoader, { variant: 'inline', label: 'Saving profile...' })
+    );
+    expect(inlineHtml).toContain('Saving profile...');
+
+    const appLoadingHtml = renderToStaticMarkup(React.createElement(AppLoading));
+    expect(appLoadingHtml).toContain('Loading UdyogaMitra...');
+
+    const adminLoadingHtml = renderToStaticMarkup(React.createElement(AdminLoading));
+    expect(adminLoadingHtml).toContain('Loading Stream');
+    expect(adminLoadingHtml).toContain('Verifying administrator RBAC');
+
+    const workerLoadingHtml = renderToStaticMarkup(React.createElement(WorkerLoading));
+    expect(workerLoadingHtml).toContain('nearby job matches');
+
+    const employerLoadingHtml = renderToStaticMarkup(React.createElement(EmployerLoading));
+    expect(employerLoadingHtml).toContain('worker directory');
+
+    const rowsHtml = renderToStaticMarkup(React.createElement(ListRowsSkeleton, { count: 2 }));
+    expect(rowsHtml).toContain('aria-busy="true"');
   });
 });

@@ -66,19 +66,41 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
+@keyframes udyogaProgressFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #f3ede0 0%,
-    #fcfaf4 45%,
-    #f3ede0 90%
+    #f1eadc 0%,
+    #fdfaf3 45%,
+    #f1eadc 90%
   );
   background-size: 200% 100%;
-  animation: udyogaShimmer 1.6s infinite linear;
+  animation: udyogaShimmer 1.45s infinite linear;
+}
+
+.loading-progress-bar {
+  background: linear-gradient(
+    90deg,
+    #0d4946 0%,
+    #138985 40%,
+    #e47b00 72%,
+    #14a39e 100%
+  );
+  background-size: 200% 100%;
+  animation: udyogaProgressFlow 1.4s infinite linear;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .loading-progress-bar {
     animation: none;
   }
 }
