@@ -131,10 +131,18 @@ export async function POST(request: Request) {
         );
       }
 
+      const requestOrigin = new URL(request.url).origin;
+      const appUrl =
+        process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+        (requestOrigin.startsWith('https://') ? requestOrigin : 'http://localhost:3000');
+
       const { data: signedUp, error: signUpErr } = await supabase.auth.signUp({
         email: cleanEmail,
         password: data.password,
-        options: { data: metadata },
+        options: {
+          data: metadata,
+          emailRedirectTo: `${appUrl.replace(/\/$/, '')}/auth/callback?next=/login`,
+        },
       });
 
       if (signUpErr || !signedUp.user) {

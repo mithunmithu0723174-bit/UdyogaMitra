@@ -186,6 +186,20 @@ describe('UdyogaMitra SaaS UI & Navigation', () => {
     expect(stagedHtml).toContain('72%');
     expect(stagedHtml).toContain('Stage 3 Finalizing');
     expect(stagedHtml).toContain('Live Sync');
+    expect(stagedHtml).toContain('bg-aurora-grid');
+    expect(stagedHtml).toContain('Skills');
+    expect(stagedHtml).toContain('Jobs');
+
+    const creamHtml = renderToStaticMarkup(
+      React.createElement(LogoLoader, {
+        variant: 'route',
+        surface: 'cream',
+        label: 'Cream Theme Check',
+        progressOverride: 55,
+      })
+    );
+    expect(creamHtml).toContain('bg-saas-grid');
+    expect(creamHtml).toContain('55%');
 
     const completeHtml = renderToStaticMarkup(
       React.createElement(LogoLoader, {

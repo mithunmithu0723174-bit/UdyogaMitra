@@ -2,30 +2,31 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { HardHat, Info, KeyRound, Smartphone } from 'lucide-react';
+import { Eye, EyeOff, HardHat, Info, KeyRound, Smartphone } from 'lucide-react';
 import { AccentButton, Card, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { navigateHard } from '@/lib/utils/navigation';
 
 export default function WorkerRegisterPage() {
   const { language } = useLanguage();
-  const router = useRouter();
   const supabase = getSupabaseBrowserClient();
 
   const [regMethod, setRegMethod] = useState<'otp' | 'password'>('password');
   const [phoneOtpAvailable, setPhoneOtpAvailable] = useState(false);
+  const [smsProvider, setSmsProvider] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     let active = true;
     fetch('/api/auth/otp/status', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { phoneProviderEnabled?: boolean } | null) => {
+      .then((data: { phoneProviderEnabled?: boolean; smsProvider?: string | null } | null) => {
         if (!active || !data) return;
         const enabled = Boolean(data.phoneProviderEnabled);
         setPhoneOtpAvailable(enabled);
-        if (enabled) setRegMethod('otp');
+        setSmsProvider(data.smsProvider ?? null);
       })
       .catch(() => undefined);
     return () => {
@@ -81,8 +82,7 @@ export default function WorkerRegisterPage() {
           email: data.loginEmail,
           password: form.password,
         });
-        router.push('/worker');
-        router.refresh();
+        navigateHard('/worker', '/worker');
         return;
       }
 
@@ -121,11 +121,14 @@ export default function WorkerRegisterPage() {
           </div>
         </div>
 
-        {!phoneOtpAvailable && (
+        {(!phoneOtpAvailable || smsProvider === 'twilio') && (
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#138985]/30 bg-[#EEF8F7] px-3.5 py-2.5 text-xs text-[#0D4946]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#138985]" />
             <span>
-              <strong>Email &amp; Password registration is active now.</strong> Mobile SMS OTP unlocks automatically once Phone Auth + Twilio is enabled in Supabase Dashboard.
+              <strong>Email &amp; Password registration works immediately.</strong>{' '}
+              {phoneOtpAvailable
+                ? 'Mobile OTP uses Twilio — switch Supabase SMS Provider to Twilio Verify if your Twilio account is on Trial (Error 572006).'
+                : 'Mobile SMS OTP unlocks once Phone Auth + Twilio Verify is enabled in Supabase Dashboard.'}
             </span>
           </div>
         )}
@@ -285,15 +288,25 @@ export default function WorkerRegisterPage() {
               </div>
               <div>
                 <label className="block text-sm font-bold text-[#0F2928]">Password *</label>
-                <input
-                  required
-                  minLength={8}
-                  type="password"
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="Minimum 8 characters"
-                  className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
-                />
+                <div className="relative mt-1">
+                  <input
+                    required
+                    minLength={8}
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    placeholder="Minimum 8 characters"
+                    className="min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 pr-10 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center text-[#526A68] hover:text-[#0D4946]"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
             </div>
 

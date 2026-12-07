@@ -6,9 +6,11 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Clock,
   ExternalLink,
+  KeyRound,
   RefreshCw,
   ShieldCheck,
   Smartphone,
@@ -480,6 +482,46 @@ export function PhoneOtpAuthCard({
   const providerDisabled =
     authStatus.checked && authStatus.supabaseConfigured && !authStatus.phoneProviderEnabled;
 
+  const renderErrorBanner = () => {
+    if (!error) return null;
+    const showPasswordFallback = Boolean(
+      onSwitchToPassword &&
+        (error.includes('572006') ||
+          error.toLowerCase().includes('sms') ||
+          error.toLowerCase().includes('twilio') ||
+          error.toLowerCase().includes('provider') ||
+          error.toLowerCase().includes('rate limit'))
+    );
+    return (
+      <div className="space-y-2.5 rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3.5 text-xs font-semibold text-[#D9383A]">
+        <div className="flex items-start gap-2">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+        {error.includes('572006') && (
+          <p className="rounded-lg bg-white/85 px-2.5 py-2 text-[11px] font-medium leading-relaxed text-[#0F2928]">
+            <strong>Fix SMS permanently:</strong> In Twilio Console create a{' '}
+            <strong>Verify Service</strong> (SID starting with{' '}
+            <code className="font-mono font-bold">VA...</code>), then switch Supabase Dashboard →
+            Authentication → Providers → Phone from <em>Twilio</em> to{' '}
+            <strong>Twilio Verify</strong>.
+          </p>
+        )}
+        {showPasswordFallback && onSwitchToPassword && (
+          <button
+            type="button"
+            onClick={onSwitchToPassword}
+            className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#0D4946] px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#093533]"
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            Continue with Email &amp; Password Instead
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-4">
       {/* Live Supabase Phone Auth Verification Banner (disappears automatically once enabled) */}
@@ -559,10 +601,12 @@ export function PhoneOtpAuthCard({
       )}
 
       {authStatus.checked && authStatus.phoneProviderEnabled && !otpSent && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#138985]/30 bg-[#EEF8F7] px-3 py-2 text-[11px] font-semibold text-[#0D4946]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#138985]/30 bg-[#EEF8F7] px-3 py-2 text-[11px] font-semibold text-[#0D4946]">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#138985]" />
-            Supabase Phone Auth enabled ({authStatus.smsProvider ?? 'SMS provider'} ready)
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#138985]" />
+            {authStatus.smsProvider === 'twilio'
+              ? 'Supabase Phone Auth enabled (Twilio SMS — use Twilio Verify if on Trial)'
+              : `Supabase Phone Auth enabled (${authStatus.smsProvider ?? 'SMS provider'} ready)`}
           </span>
         </div>
       )}
@@ -653,12 +697,7 @@ export function PhoneOtpAuthCard({
             onStateChange={handleCaptchaStateChange}
           />
 
-          {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+          {renderErrorBanner()}
 
           <PrimaryButton
             type="submit"
@@ -745,12 +784,7 @@ export function PhoneOtpAuthCard({
             />
           )}
 
-          {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+          {renderErrorBanner()}
 
           {successMessage && (
             <div className="flex items-start gap-2 rounded-xl border border-[#138985]/35 bg-[#EEF8F7] p-3 text-xs font-bold text-[#0D4946]">

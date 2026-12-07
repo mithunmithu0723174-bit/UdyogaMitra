@@ -46,23 +46,23 @@ export function DashboardSkeleton({
       aria-busy="true"
       aria-label="Loading dashboard"
     >
-      {/* Live workspace loading status strip */}
-      <div className="mb-6 overflow-hidden rounded-2xl border border-[#E5DFD1] bg-white shadow-2xs">
+      {/* Live dark emerald workspace loading status strip */}
+      <div className="mb-6 overflow-hidden rounded-2xl border border-[#138985]/35 bg-gradient-to-r from-[#062624] via-[#0D4946] to-[#138985] text-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full bg-[#138985] animate-pulse"
+              className="h-2.5 w-2.5 rounded-full bg-[#2AD1CA] animate-pulse"
             />
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0D4946]">
+            <span className="text-xs font-bold uppercase tracking-wider text-white">
               {statusLabel}
             </span>
           </div>
-          <span className="rounded-full bg-[#EEF8F7] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#138985]">
+          <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#99F6F0]">
             Loading Stream
           </span>
         </div>
-        <div className="h-1 w-full bg-[#F3EDE0]">
+        <div className="h-1 w-full bg-white/15">
           <div className="loading-progress-bar h-full w-2/3 rounded-r-full" />
         </div>
       </div>
