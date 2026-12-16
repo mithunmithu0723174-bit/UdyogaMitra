@@ -133,7 +133,7 @@ export default function HowItWorks3DSection() {
       ref={sectionRef}
       id="how-it-works-3d"
       aria-labelledby="how-it-works-heading"
-      className="relative border-t border-white/10 bg-[#0D1430] py-16 text-white sm:py-24"
+      className="relative border-t border-white/10 bg-[#070C1D] py-16 text-white sm:py-24"
     >
       <div
         className="pointer-events-none absolute inset-0 bg-indigo-grid opacity-45"
@@ -193,7 +193,7 @@ export default function HowItWorks3DSection() {
 
               <LazyWebGLView
                 ariaLabel="Interactive 3D camera journey through how UdyogaMitra works"
-                className="relative h-72 w-full bg-[#090E23] sm:h-96 lg:h-[430px]"
+                className="relative h-72 w-full bg-[#060916] sm:h-96 lg:h-[430px]"
                 fallback={
                   <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0B1026] via-[#131F49] to-[#0D1A3A] p-6 text-center">
                     <Compass className="mb-3 h-10 w-10 text-[#2AD1CA]" />
@@ -215,7 +215,7 @@ export default function HowItWorks3DSection() {
               </LazyWebGLView>
 
               {/* Progress Track Pill Bar */}
-              <div className="grid grid-cols-4 gap-1.5 border-t border-white/10 bg-[#0A1026]/85 p-3">
+              <div className="grid grid-cols-4 gap-1.5 border-t border-white/10 bg-[#060916]/90 p-3">
                 {JOURNEY_STEPS.map((st, idx) => {
                   const isCurrent = idx === activeStep;
                   return (

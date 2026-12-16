@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { Environment, Lightformer, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface ContactBackdropCanvasProps {
@@ -9,73 +10,99 @@ interface ContactBackdropCanvasProps {
   prefersReduced: boolean;
 }
 
-function CalmMeshScene({ isMobile, prefersReduced }: ContactBackdropCanvasProps) {
-  const ribbonRef = useRef<THREE.Mesh>(null);
-  const orbGroupRef = useRef<THREE.Group>(null);
+const WAVE_VERT = /* glsl */ `
+  varying float vElev;
+  varying vec2 vUv;
+  uniform float uTime;
+  uniform float uReduced;
 
-  const ringPoints = useMemo(() => {
-    const count = isMobile ? 6 : 12;
-    return Array.from({ length: count }, (_, i) => {
-      const a = (i / count) * Math.PI * 2;
-      return [
-        Math.cos(a) * 3.2,
-        Math.sin(a * 2) * 0.55,
-        Math.sin(a) * 2.1 - 1.5,
-        i % 2 === 0 ? '#2AD1CA' : '#F59E0B',
-      ] as const;
-    });
-  }, [isMobile]);
+  void main() {
+    vUv = uv;
+    vec3 p = position;
+    float t = (uReduced > 0.5) ? 0.0 : uTime * 0.45;
+    float wave = sin(p.x * 0.55 + t) * 0.22 + cos(p.y * 0.65 - t * 0.8) * 0.18;
+    p.z += wave;
+    vElev = wave;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }
+`;
 
-  useFrame(({ clock }, delta) => {
-    if (prefersReduced) return;
-    const t = clock.getElapsedTime();
-    const dt = Math.min(delta, 0.05);
+const WAVE_FRAG = /* glsl */ `
+  varying float vElev;
+  varying vec2 vUv;
 
-    if (ribbonRef.current) {
-      ribbonRef.current.rotation.z = Math.sin(t * 0.16) * 0.08;
-      ribbonRef.current.position.y = -0.35 + Math.sin(t * 0.45) * 0.1;
-    }
+  void main() {
+    vec3 baseCol = vec3(0.025, 0.04, 0.11);
+    vec3 tealHighlight = vec3(0.11, 0.62, 0.60);
+    vec3 amberHighlight = vec3(0.85, 0.48, 0.08);
 
-    if (orbGroupRef.current) {
-      orbGroupRef.current.rotation.y += dt * 0.08;
+    float ridge = smoothstep(0.08, 0.36, vElev);
+    float fade = smoothstep(0.0, 0.3, vUv.y) * (1.0 - smoothstep(0.75, 1.0, vUv.y));
+    vec3 rim = mix(tealHighlight, amberHighlight, smoothstep(0.3, 0.8, vUv.x));
+    vec3 col = mix(baseCol, rim * 0.35, ridge * fade);
+
+    // Soft executive hairlines mimicking architectural glass reflections
+    float line = smoothstep(0.96, 1.0, sin(vUv.y * 52.0 + vElev * 8.0));
+    col += rim * line * 0.09 * fade;
+
+    gl_FragColor = vec4(col, 0.88);
+  }
+`;
+
+function CalmStudioWaveScene({ isMobile, prefersReduced }: ContactBackdropCanvasProps) {
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+
+  useFrame(({ clock }) => {
+    if (matRef.current && !prefersReduced) {
+      matRef.current.uniforms.uTime.value = clock.getElapsedTime();
     }
   });
 
   return (
     <>
-      <ambientLight intensity={0.45} color="#a5b4fc" />
-      <pointLight position={[-3, 2, 2]} intensity={1.3} distance={10} color="#2AD1CA" />
-      <pointLight position={[3, -1, 2]} intensity={1.1} distance={10} color="#E47B00" />
+      <Environment resolution={64}>
+        <Lightformer
+          form="rect"
+          intensity={1.5}
+          color="#2AD1CA"
+          scale={[6, 2, 1]}
+          position={[-3, 2, 2]}
+          target={[0, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.4}
+          color="#F59E0B"
+          scale={[6, 2, 1]}
+          position={[3, -1, 2]}
+          target={[0, 0, 0]}
+        />
+      </Environment>
 
-      <mesh
-        ref={ribbonRef}
-        position={[0, -0.35, -1.2]}
-        rotation={[-Math.PI / 2.6, 0, 0]}
-      >
-        <planeGeometry args={[14, 10, isMobile ? 12 : 20, isMobile ? 10 : 16]} />
-        <meshStandardMaterial
-          color="#138985"
-          emissive="#0f2f5c"
-          wireframe
+      <mesh position={[0, -0.35, -1.6]} rotation={[-Math.PI / 2.6, 0, 0]}>
+        <planeGeometry args={[16, 11, isMobile ? 28 : 48, isMobile ? 20 : 36]} />
+        <shaderMaterial
+          ref={matRef}
+          vertexShader={WAVE_VERT}
+          fragmentShader={WAVE_FRAG}
           transparent
-          opacity={0.28}
+          uniforms={{
+            uTime: { value: 0 },
+            uReduced: { value: prefersReduced ? 1 : 0 },
+          }}
         />
       </mesh>
 
-      <group ref={orbGroupRef}>
-        {ringPoints.map(([x, y, z, color], i) => (
-          <mesh key={i} position={[x, y, z]}>
-            <octahedronGeometry args={[0.075, 0]} />
-            <meshStandardMaterial
-              color={color}
-              emissive={color}
-              emissiveIntensity={1.25}
-              transparent
-              opacity={0.75}
-            />
-          </mesh>
-        ))}
-      </group>
+      {!prefersReduced && (
+        <Sparkles
+          count={isMobile ? 12 : 24}
+          scale={[8, 4, 3]}
+          size={1.4}
+          speed={0.14}
+          opacity={0.3}
+          color="#5EEAD4"
+        />
+      )}
     </>
   );
 }
@@ -84,15 +111,16 @@ export default function ContactBackdropCanvas(props: ContactBackdropCanvasProps)
   return (
     <Canvas
       dpr={props.isMobile ? [1, 1.15] : [1, 1.4]}
-      camera={{ position: [0, 0.4, 5.2], fov: 46 }}
+      camera={{ position: [0, 0.4, 5.2], fov: 44 }}
       gl={{
         antialias: false,
         alpha: true,
         powerPreference: 'low-power',
+        toneMapping: THREE.ACESFilmicToneMapping,
       }}
       className="h-full w-full pointer-events-none"
     >
-      <CalmMeshScene {...props} />
+      <CalmStudioWaveScene {...props} />
     </Canvas>
   );
 }

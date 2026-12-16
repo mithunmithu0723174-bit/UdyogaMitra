@@ -79,7 +79,7 @@ export default function Contact3DSection() {
     <section
       id="contact-3d"
       aria-labelledby="contact-3d-heading"
-      className="relative overflow-hidden border-t border-white/10 bg-[#0A1026] py-16 text-white sm:py-24"
+      className="relative overflow-hidden border-t border-white/10 bg-[#060916] py-16 text-white sm:py-24"
     >
       {/* Calm 3D Animated Indigo Wave Backdrop */}
       <div className="pointer-events-none absolute inset-0 opacity-85" aria-hidden="true">

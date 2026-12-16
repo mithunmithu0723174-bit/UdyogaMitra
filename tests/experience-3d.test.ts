@@ -43,6 +43,7 @@ describe('3D Experience SSR & Accessibility Safety', () => {
     expect(html).toContain('Find Work');
     expect(html).toContain('Hire Workers');
     expect(html).toContain('City of Opportunity 3D');
+    expect(html).toContain('/renders/hero-city-cinema.jpg');
     expect(html).toContain('Connecting Skills With Opportunities.');
   });
 
@@ -51,6 +52,10 @@ describe('3D Experience SSR & Accessibility Safety', () => {
       React.createElement(LanguageProvider, null, React.createElement(Services3DSection))
     );
     expect(servicesHtml).toContain('Verified Local Jobs');
+    expect(servicesHtml).toContain('/renders/service-jobs.jpg');
+    expect(servicesHtml).toContain('/renders/service-training.jpg');
+    expect(servicesHtml).toContain('/renders/service-schemes.jpg');
+    expect(servicesHtml).toContain('/renders/service-business.jpg');
     expect(servicesHtml).toContain('Skill Training');
     expect(servicesHtml).toContain('Government Schemes Desk');
     expect(servicesHtml).toContain('Start &amp; Grow a Business');

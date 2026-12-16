@@ -117,7 +117,7 @@ export default function Impact3DSection({ stats }: { stats: PlatformStats }) {
       ref={sectionRef}
       id="impact"
       aria-labelledby="impact-section-heading"
-      className="relative border-t border-white/10 bg-[#0A1026] py-16 text-white sm:py-22"
+      className="relative border-t border-white/10 bg-[#060916] py-16 text-white sm:py-22"
     >
       <div
         className="pointer-events-none absolute inset-0 bg-indigo-grid opacity-45"
@@ -193,7 +193,7 @@ export default function Impact3DSection({ stats }: { stats: PlatformStats }) {
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs">
                 <span className="inline-flex items-center gap-2 font-bold text-white">
                   <Sparkles className="h-4 w-4 text-[#2AD1CA]" />
-                  3D Growth Bar Towers (Sample / Placeholder Scale)
+                  Architectural Quartz Telemetry Towers (Sample / Placeholder Scale)
                 </span>
                 <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#FCD34D]">
                   Scroll Animated
@@ -202,7 +202,7 @@ export default function Impact3DSection({ stats }: { stats: PlatformStats }) {
 
               <LazyWebGLView
                 ariaLabel="Interactive 3D impact bar towers showing regional milestones"
-                className="h-72 w-full bg-[#090F26] sm:h-80"
+                className="h-72 w-full bg-[#050814] sm:h-80"
                 fallback={
                   <div className="flex h-full items-end justify-around gap-4 p-8">
                     {PLACEHOLDER_IMPACT_METRICS.map((bar) => (

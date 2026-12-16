@@ -108,14 +108,14 @@ export function LandingClient({
   const topCategories = categories.slice(0, 12);
 
   return (
-    <div className="bg-[#0B1026] text-white">
+    <div className="bg-[#060916] text-white">
       {/* 1. HERO: 3D Floating City of Opportunity */}
       <HeroSlider stats={stats} />
 
       {/* QUICK VOICE & TRADE SEARCH BAR */}
       <section
         aria-label="Search local jobs, trades, and districts"
-        className="relative z-10 border-b border-white/10 bg-[#0D1533] py-6"
+        className="relative z-10 border-b border-white/10 bg-[#070C1D] py-6"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <form
@@ -187,7 +187,7 @@ export function LandingClient({
       {/* POPULAR SKILL CATEGORIES */}
       <section
         aria-labelledby="categories-heading"
-        className="border-t border-white/10 bg-[#0B1026] py-16 sm:py-20"
+        className="border-t border-white/10 bg-[#060916] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -251,7 +251,7 @@ export function LandingClient({
       {/* FEATURED & RECENTLY POSTED JOBS (Preserved JobCard Integration) */}
       <section
         aria-labelledby="featured-jobs-heading"
-        className="border-t border-white/10 bg-[#0D1430] py-16 sm:py-20"
+        className="border-t border-white/10 bg-[#070C1D] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -288,7 +288,7 @@ export function LandingClient({
       {/* RECOMMENDED SKILLED TRADESPEOPLE */}
       <section
         aria-labelledby="workers-heading"
-        className="border-t border-white/10 bg-[#0B1026] py-16 sm:py-20"
+        className="border-t border-white/10 bg-[#060916] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -370,7 +370,7 @@ export function LandingClient({
       </section>
 
       {/* WHY CHOOSE UDYOGAMITRA: WORKERS & ENTREPRENEURS PILLARS */}
-      <section className="border-t border-white/10 bg-[#0A1026] py-16">
+      <section className="border-t border-white/10 bg-[#060916] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2">
             <div className="glass-indigo rounded-3xl p-7">
@@ -431,7 +431,7 @@ export function LandingClient({
       <section
         id="faq"
         aria-labelledby="faq-heading"
-        className="border-t border-white/10 bg-[#0B1026] py-16 sm:py-20"
+        className="border-t border-white/10 bg-[#060916] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">

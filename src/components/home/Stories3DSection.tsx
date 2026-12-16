@@ -157,7 +157,7 @@ export default function Stories3DSection({
       aria-labelledby="stories-3d-heading"
       onMouseEnter={() => !isMobile && setPaused(true)}
       onMouseLeave={() => !isMobile && setPaused(false)}
-      className="relative overflow-hidden border-t border-white/10 bg-[#0D1430] py-16 text-white sm:py-24"
+      className="relative overflow-hidden border-t border-white/10 bg-[#070C1D] py-16 text-white sm:py-24"
     >
       <div
         className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-[#E47B00]/14 blur-3xl"
