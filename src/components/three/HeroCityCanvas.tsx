@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer, Sparkles } from '@react-three/drei';
+import { Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface HeroCityCanvasProps {
@@ -218,36 +218,10 @@ function CinemaCityScene({
 
   return (
     <>
-      <Environment resolution={128}>
-        <Lightformer
-          form="rect"
-          intensity={2.2}
-          color="#2AD1CA"
-          scale={[6, 1.2, 1]}
-          position={[-3, 2.5, 2]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          color="#F59E0B"
-          scale={[5, 1.2, 1]}
-          position={[3.5, 1.8, 2.2]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.5}
-          color="#E2E8F0"
-          scale={[8, 2, 1]}
-          position={[0, 4, 1]}
-          rotation={[Math.PI / 2, 0, 0]}
-        />
-      </Environment>
-
-      <ambientLight intensity={0.45} color="#cbd5e1" />
-      <directionalLight position={[4, 5, 4]} intensity={1.2} color="#fef3c7" />
-      <pointLight position={[-3, 1.5, 2.5]} intensity={1.4} color="#2AD1CA" />
+      <ambientLight intensity={0.65} color="#cbd5e1" />
+      <directionalLight position={[4, 5, 4]} intensity={1.4} color="#fef3c7" />
+      <pointLight position={[-3, 1.5, 2.5]} intensity={1.6} color="#2AD1CA" />
+      <pointLight position={[3, 1.8, 2.5]} intensity={1.4} color="#F59E0B" />
 
       <group ref={stageRef}>
         {/* Primary Curved Photorealistic 3D Spatial Backdrop */}
@@ -264,41 +238,32 @@ function CinemaCityScene({
         {/* Architectural Smoked-Glass Foreground Portal Fins (True PBR Specular Rim) */}
         <mesh position={[-2.95, 0.06, 0.42]} rotation={[0, 0.34, 0]}>
           <boxGeometry args={[0.045, 2.85, 0.35]} />
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#0f172a"
-            metalness={0.2}
-            roughness={0.08}
-            transmission={0.72}
-            thickness={0.3}
-            ior={1.5}
-            clearcoat={1}
-            envMapIntensity={1.6}
+            metalness={0.55}
+            roughness={0.14}
+            transparent
+            opacity={0.42}
           />
         </mesh>
         <mesh position={[2.95, 0.06, 0.42]} rotation={[0, -0.34, 0]}>
           <boxGeometry args={[0.045, 2.85, 0.35]} />
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#0f172a"
-            metalness={0.2}
-            roughness={0.08}
-            transmission={0.72}
-            thickness={0.3}
-            ior={1.5}
-            clearcoat={1}
-            envMapIntensity={1.6}
+            metalness={0.55}
+            roughness={0.14}
+            transparent
+            opacity={0.42}
           />
         </mesh>
 
         {/* Brushed Titanium Horizon Plinth Floor */}
         <mesh position={[0, -1.55, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[9, 3.6]} />
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#060916"
-            metalness={0.85}
-            roughness={0.18}
-            clearcoat={0.95}
-            clearcoatRoughness={0.12}
-            envMapIntensity={1.5}
+            metalness={0.82}
+            roughness={0.22}
           />
         </mesh>
       </group>
@@ -320,7 +285,7 @@ function CinemaCityScene({
 export default function HeroCityCanvas(props: HeroCityCanvasProps) {
   return (
     <Canvas
-      dpr={props.isMobile ? [1, 1.25] : [1, 1.75]}
+      dpr={props.isMobile ? 1 : [1, 1.5]}
       camera={{ position: [0, 0.1, 4.65], fov: props.isMobile ? 45 : 39 }}
       gl={{
         antialias: !props.isMobile,

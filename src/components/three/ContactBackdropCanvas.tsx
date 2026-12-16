@@ -2,7 +2,7 @@
 
 import React, { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer, Sparkles } from '@react-three/drei';
+import { Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface ContactBackdropCanvasProps {
@@ -60,25 +60,6 @@ function CalmStudioWaveScene({ isMobile, prefersReduced }: ContactBackdropCanvas
 
   return (
     <>
-      <Environment resolution={64}>
-        <Lightformer
-          form="rect"
-          intensity={1.5}
-          color="#2AD1CA"
-          scale={[6, 2, 1]}
-          position={[-3, 2, 2]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.4}
-          color="#F59E0B"
-          scale={[6, 2, 1]}
-          position={[3, -1, 2]}
-          target={[0, 0, 0]}
-        />
-      </Environment>
-
       <mesh position={[0, -0.35, -1.6]} rotation={[-Math.PI / 2.6, 0, 0]}>
         <planeGeometry args={[16, 11, isMobile ? 28 : 48, isMobile ? 20 : 36]} />
         <shaderMaterial

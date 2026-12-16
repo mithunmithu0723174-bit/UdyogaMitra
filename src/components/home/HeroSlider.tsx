@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
-  UserCheck,
 } from 'lucide-react';
 import LazyWebGLView from '@/components/three/LazyWebGLView';
 import { useViewportCapability } from '@/components/three/useViewportCapability';
@@ -141,15 +140,13 @@ export function HeroSlider({ stats }: { stats: PlatformStats }) {
       aria-label="UdyogaMitra 3D City of Opportunity"
       className="bg-indigo-canvas relative overflow-hidden border-b border-white/10 text-white"
     >
-      {/* Subtle Photographic Atmospheric Ambient Plate */}
+      {/* Subtle Photographic Atmospheric Ambient Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20 mix-blend-screen"
+        className="pointer-events-none absolute inset-0 opacity-20"
         style={{
-          backgroundImage: 'url(/renders/hero-city-cinema.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          filter: 'blur(42px) saturate(1.1)',
+          background:
+            'radial-gradient(ellipse 60% 50% at 72% 45%, rgba(42, 209, 202, 0.22), transparent 70%), radial-gradient(ellipse 50% 45% at 25% 30%, rgba(245, 158, 11, 0.16), transparent 68%)',
         }}
       />
       <div
@@ -339,11 +336,7 @@ export function HeroSlider({ stats }: { stats: PlatformStats }) {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300 sm:inline-flex">
-              <UserCheck className="h-3.5 w-3.5 text-[#2AD1CA]" />
-              Interactive Camera Focus
-            </span>
+          <div className="flex items-center gap-2 sm:pr-40 lg:pr-44">
             <button
               type="button"
               onClick={() => goToSlide(activeIndex - 1)}

@@ -2,7 +2,6 @@
 
 import React, { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 
 export interface TowerBarSpec {
@@ -87,46 +86,19 @@ function GlassTowersScene({
 
   return (
     <>
-      <Environment resolution={128}>
-        <Lightformer
-          form="rect"
-          intensity={2.6}
-          color="#2AD1CA"
-          scale={[6, 2, 1]}
-          position={[-4, 3, 2]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          color="#F59E0B"
-          scale={[6, 2, 1]}
-          position={[4, 2.5, 2]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.7}
-          color="#ffffff"
-          scale={[8, 2, 1]}
-          position={[0, 5, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-        />
-      </Environment>
-
-      <ambientLight intensity={0.35} color="#cbd5e1" />
-      <directionalLight position={[4, 7, 5]} intensity={1.3} color="#fff7ed" />
+      <ambientLight intensity={0.62} color="#cbd5e1" />
+      <directionalLight position={[4, 7, 5]} intensity={1.5} color="#fff7ed" />
+      <pointLight position={[-3, 3, 2]} intensity={1.8} distance={9} color="#2AD1CA" />
+      <pointLight position={[3, 3.5, 2]} intensity={1.8} distance={9} color="#F59E0B" />
 
       <group ref={groupRef} position={[0, -0.05, 0]} scale={isMobile ? 0.85 : 0.96}>
-        {/* Obsidian Granite Reflective Architectural Plinth */}
+        {/* Obsidian Granite Architectural Plinth */}
         <mesh position={[0, -1.08, 0]}>
           <boxGeometry args={[5.8, 0.28, 2.45]} />
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#070B1A"
-            metalness={0.85}
-            roughness={0.16}
-            clearcoat={0.95}
-            envMapIntensity={1.6}
+            metalness={0.8}
+            roughness={0.22}
           />
         </mesh>
         {/* Brushed Brass Trim Line */}
@@ -165,15 +137,12 @@ function GlassTowersScene({
                 position={[0, -0.4, 0]}
               >
                 <boxGeometry args={[0.64, 1, 0.64]} />
-                <meshPhysicalMaterial
-                  color="#0F1C3A"
-                  roughness={0.08}
-                  metalness={0.15}
-                  transmission={0.78}
-                  thickness={0.5}
-                  ior={1.52}
-                  clearcoat={1}
-                  envMapIntensity={1.9}
+                <meshStandardMaterial
+                  color="#13254D"
+                  roughness={0.14}
+                  metalness={0.45}
+                  transparent
+                  opacity={0.44}
                 />
               </mesh>
 

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer, Sparkles } from '@react-three/drei';
+import { Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface HowItWorksPathCanvasProps {
@@ -117,47 +117,19 @@ function ArchitecturalCorridorScene({
 
   return (
     <>
-      <Environment resolution={128}>
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          color="#2AD1CA"
-          scale={[8, 1.5, 1]}
-          position={[-4, 3.5, 2]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.5}
-          color="#F59E0B"
-          scale={[6, 1.5, 1]}
-          position={[4, 3, -1]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.6}
-          color="#E2E8F0"
-          scale={[12, 3, 1]}
-          position={[0, 6, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-        />
-      </Environment>
-
       <fog attach="fog" args={['#060916', 5.5, 15]} />
-      <ambientLight intensity={0.35} color="#cbd5e1" />
-      <directionalLight position={[5, 8, 4]} intensity={1.35} color="#fffbeb" />
+      <ambientLight intensity={0.55} color="#cbd5e1" />
+      <directionalLight position={[5, 8, 4]} intensity={1.5} color="#fffbeb" />
+      <pointLight position={[-3, 3, 2]} intensity={1.8} distance={10} color="#2AD1CA" />
+      <pointLight position={[3, 3, -1]} intensity={1.8} distance={10} color="#F59E0B" />
 
-      {/* Honed Obsidian Plaza Floor with Satin Architectural Specular Reflection */}
+      {/* Honed Obsidian Plaza Floor */}
       <mesh position={[0, -0.18, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[18, 14]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color="#070B1A"
-          roughness={0.18}
-          metalness={0.82}
-          clearcoat={0.9}
-          clearcoatRoughness={0.15}
-          envMapIntensity={1.4}
+          roughness={0.22}
+          metalness={0.78}
         />
       </mesh>
 
@@ -199,15 +171,12 @@ function ArchitecturalCorridorScene({
             {/* Translucent Smoked Architectural Glass Slab */}
             <mesh position={[0, st.height / 2 + 0.1, 0]}>
               <boxGeometry args={[0.62, st.height, 0.14]} />
-              <meshPhysicalMaterial
-                color="#0F1D3A"
-                roughness={0.1}
-                metalness={0.15}
-                transmission={0.78}
-                thickness={0.45}
-                ior={1.52}
-                clearcoat={1}
-                envMapIntensity={1.8}
+              <meshStandardMaterial
+                color="#13264E"
+                roughness={0.14}
+                metalness={0.42}
+                transparent
+                opacity={0.46}
               />
             </mesh>
 

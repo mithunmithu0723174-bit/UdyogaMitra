@@ -27,7 +27,7 @@ export default function LazyWebGLView({
   children,
   fallback,
   className = '',
-  rootMargin = '280px 0px',
+  rootMargin = '100px 0px',
   allowWhenReducedMotion = true,
   ariaLabel,
 }: LazyWebGLViewProps) {
