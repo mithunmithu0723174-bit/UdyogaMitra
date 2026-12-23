@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Bot, Mic, Send, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { LogoLoader } from '@/components/ui/LogoLoader';
@@ -23,6 +24,8 @@ interface ChatMessage {
 
 export function FloatingAssistant() {
   const { language, setLanguage, t } = useLanguage();
+  const pathname = usePathname();
+  const isHome = pathname === '/';
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -115,7 +118,11 @@ export function FloatingAssistant() {
           whileHover={prefersReduced ? undefined : { scale: 1.04 }}
           whileTap={prefersReduced ? undefined : { scale: 0.97 }}
           aria-label={t.chatbot.buttonLabel}
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-full bg-[#0D4946] px-5 py-3.5 text-sm font-bold text-white shadow-xl ring-4 ring-[#FAF7F0] transition hover:bg-[#093533]"
+          className={`fixed z-50 flex items-center gap-2 rounded-full bg-[#0D4946] font-bold text-white shadow-xl transition hover:bg-[#093533] ${
+            isHome
+              ? 'bottom-20 right-3.5 px-3.5 py-2.5 text-xs ring-2 ring-[#138985]/45 lg:bottom-5 lg:right-5 lg:px-5 lg:py-3.5 lg:text-sm lg:ring-4 lg:ring-[#FAF7F0]'
+              : 'bottom-5 right-5 px-5 py-3.5 text-sm ring-4 ring-[#FAF7F0]'
+          }`}
         >
           <Sparkles className="h-4 w-4 text-[#E47B00]" />
           <span>{t.chatbot.buttonLabel}</span>
@@ -130,7 +137,9 @@ export function FloatingAssistant() {
             exit={prefersReduced ? undefined : { opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.2 }}
             aria-label="UdyogaMitra Assistant"
-            className="fixed bottom-4 right-4 z-50 flex h-[540px] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-[#E5DFD1] bg-white shadow-2xl"
+            className={`fixed right-4 z-50 flex h-[540px] max-h-[calc(100vh-7rem)] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-[#E5DFD1] bg-white shadow-2xl ${
+              isHome ? 'bottom-20 lg:bottom-4' : 'bottom-4'
+            }`}
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-[#0D4946] px-4 py-3 text-white">

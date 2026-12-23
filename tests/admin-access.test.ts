@@ -35,7 +35,9 @@ import { mapSupabaseOtpError } from '@/components/auth/PhoneOtpAuthCard';
 import { AdminDashboardClient } from '@/components/dashboards/AdminDashboardClient';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { HeroSlider } from '@/components/home/HeroSlider';
+import { DoorwayHero } from '@/components/home/DoorwayHero';
 import { LandingClient } from '@/components/home/LandingClient';
+import { Navbar } from '@/components/layout/Navbar';
 import {
   SAMPLE_PREVIEW_JOBS,
   SAMPLE_PREVIEW_WORKERS,
@@ -319,12 +321,35 @@ describe('Admin Access RBAC Security & Enterprise Frontend', () => {
         })
       )
     );
+    expect(landingHtml).toContain('FAIR WORK');
+    expect(landingHtml).toContain('Daily work nearby. Direct wages, zero fees.');
+    expect(landingHtml).toContain('Explore Work Openings');
+    expect(landingHtml).toContain('/images/workshop-door.jpg');
+    expect(landingHtml).toContain('/images/worksite-courtyard.jpg');
     expect(landingHtml).toContain('Platform Activity Across Districts');
     expect(landingHtml).toContain('How UdyogaMitra Works');
     expect(landingHtml).toContain('Featured &amp; Recently Posted Jobs');
     expect(landingHtml).toContain('Recommended Skilled Tradespeople');
     expect(landingHtml).toContain('Frequently Asked Questions');
     expect(landingHtml).toContain('120');
+
+    const doorwayHtml = renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        null,
+        React.createElement(DoorwayHero, { stats })
+      )
+    );
+    expect(doorwayHtml).toContain('Interactive workshop doorway');
+
+    const homeNavHtml = renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        null,
+        React.createElement(Navbar, { user: { authenticated: false } })
+      )
+    );
+    expect(homeNavHtml).toContain('Mobile Bottom Navigation');
   });
 
   it('renders admin switch control, recovery pages, auth callback guard, and Twilio 572006 mapping', async () => {

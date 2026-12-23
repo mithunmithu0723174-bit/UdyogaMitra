@@ -1,25 +1,31 @@
 'use client';
 
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import gsap from 'gsap';
+import { useReducedMotion } from 'framer-motion';
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReduced || !containerRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        containerRef.current,
+        { opacity: 0.92, y: 10 },
+        { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [pathname, prefersReduced]);
 
   if (prefersReduced) {
     return <>{children}</>;
   }
 
-  return (
-    <motion.div
-      key={pathname}
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div ref={containerRef}>{children}</div>;
 }

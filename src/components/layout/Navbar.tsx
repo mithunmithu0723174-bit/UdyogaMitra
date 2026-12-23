@@ -8,12 +8,15 @@ import {
   ArrowRight,
   Bell,
   Bookmark,
+  Briefcase,
   Globe,
+  Home,
   LogOut,
   Menu,
   Settings,
   Shield,
   UserCheck,
+  Users,
   X,
 } from 'lucide-react';
 import { BrandMark } from '@/components/ui/Primitives';
@@ -34,6 +37,7 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
+  const isHome = pathname === '/';
 
   const dashboardHref =
     user.role === 'admin'
@@ -60,63 +64,118 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
     { href: '/contact', label: t.nav.contact },
   ];
 
-  return (
-    <header className="sticky top-0 z-40 border-b border-[#E5DFD1]/90 bg-[#FAF7F0]/92 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <BrandMark size="md" />
-          <div className="leading-tight">
-            <span className="block font-display text-lg font-extrabold tracking-tight text-[#0D4946] transition group-hover:text-[#138985]">
-              {t.brandName}
-            </span>
-            <span className="hidden text-[11px] font-medium text-[#526A68] xl:block">
-              {t.tagline}
-            </span>
-          </div>
-        </Link>
+  const visibleNavItems = isHome ? navItems.slice(1, 4) : navItems;
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
-          {navItems.map((item) => {
-            const active =
-              item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`relative whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-colors xl:px-3 xl:text-sm ${
-                  active
-                    ? 'bg-white text-[#0D4946] shadow-2xs ring-1 ring-[#138985]/30'
-                    : 'text-[#526A68] hover:bg-white/75 hover:text-[#0D4946]'
+  return (
+    <>
+      <header
+        className={
+          isHome
+            ? 'fixed inset-x-0 top-0 z-40 border-b border-[#138985]/25 bg-[#051918]/80 text-[#FAF7F0] backdrop-blur-md'
+            : 'sticky top-0 z-40 border-b border-[#E5DFD1]/90 bg-[#FAF7F0]/92 backdrop-blur-md'
+        }
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+            <BrandMark size={isHome ? 'sm' : 'md'} surface={isHome ? 'dark' : 'light'} />
+            <div className="leading-tight">
+              <span
+                className={`block font-display text-base font-extrabold tracking-tight transition sm:text-lg ${
+                  isHome
+                    ? 'text-[#FAF7F0] group-hover:text-[#B6EDE8]'
+                    : 'text-[#0D4946] group-hover:text-[#138985]'
                 }`}
               >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+                {t.brandName}
+              </span>
+              <span
+                className={`hidden text-[11px] font-medium xl:block ${
+                  isHome ? 'text-[#B6EDE8]/75' : 'text-[#526A68]'
+                }`}
+              >
+                {t.tagline}
+              </span>
+            </div>
+          </Link>
 
-        {/* Right Controls */}
-        <div className="flex shrink-0 items-center gap-2">
-          {/* Language Selector */}
-          <div className="flex items-center gap-1 rounded-xl border border-[#E5DFD1] bg-white px-2.5 py-1.5 shadow-2xs">
-            <Globe className="h-3.5 w-3.5 text-[#138985]" aria-hidden="true" />
-            <label htmlFor="global-lang-select" className="sr-only">
-              Select Language
-            </label>
-            <select
-              id="global-lang-select"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-              className="bg-transparent text-xs font-bold text-[#0F2928] focus:outline-none"
+          {/* Desktop Nav */}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+            {visibleNavItems.map((item) => {
+              const active =
+                item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={
+                    isHome
+                      ? 'whitespace-nowrap rounded-xl px-3.5 py-2 text-[13px] font-semibold text-[#E2ECE9] transition-colors hover:bg-white/10 hover:text-[#FFB77F] xl:text-sm'
+                      : `relative whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-colors xl:px-3 xl:text-sm ${
+                          active
+                            ? 'bg-white text-[#0D4946] shadow-2xs ring-1 ring-[#138985]/30'
+                            : 'text-[#526A68] hover:bg-white/75 hover:text-[#0D4946]'
+                        }`
+                  }
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right Controls */}
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Language Selector */}
+            <div
+              className={
+                isHome
+                  ? 'flex items-center gap-1 rounded-xl border border-[#138985]/40 bg-[#0B2927]/90 px-2.5 py-1.5'
+                  : 'flex items-center gap-1 rounded-xl border border-[#E5DFD1] bg-white px-2.5 py-1.5 shadow-2xs'
+              }
             >
-              <option value="en">EN</option>
-              <option value="kn">ಕನ್ನಡ</option>
-              <option value="hi">हिन्दी</option>
-            </select>
-          </div>
+              <Globe
+                className={`h-3.5 w-3.5 ${isHome ? 'text-[#B6EDE8]' : 'text-[#138985]'}`}
+                aria-hidden="true"
+              />
+              <label htmlFor="global-lang-select" className="sr-only">
+                Select Language
+              </label>
+              <select
+                id="global-lang-select"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
+                className={`bg-transparent text-xs font-bold focus:outline-none ${
+                  isHome ? 'text-[#FAF7F0] [&>option]:bg-[#051918] [&>option]:text-[#FAF7F0]' : 'text-[#0F2928]'
+                }`}
+              >
+                <option value="en">EN</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+              </select>
+            </div>
 
-          {user.authenticated ? (
+            {isHome ? (
+              user.authenticated ? (
+                <Link
+                  href={dashboardHref}
+                  className="hidden min-h-10 items-center gap-1.5 rounded-xl bg-[#0D4946] px-4 py-2 text-xs font-semibold text-white ring-1 ring-[#138985]/45 transition hover:bg-[#138985] lg:inline-flex xl:text-sm"
+                >
+                  {user.role === 'admin' ? (
+                    <Shield className="h-4 w-4 text-[#E47B00]" />
+                  ) : (
+                    <UserCheck className="h-4 w-4 text-[#E47B00]" />
+                  )}
+                  {t.nav.dashboard}
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  className="hidden min-h-10 items-center justify-center rounded-xl bg-[#0D4946] px-4 py-2 text-[13px] font-semibold text-white ring-1 ring-[#138985]/45 transition hover:bg-[#138985] lg:inline-flex"
+                >
+                  {t.nav.login}
+                </Link>
+              )
+            ) : user.authenticated ? (
             <div className="hidden items-center gap-1.5 md:flex">
               <Link
                 href="/saved-jobs"
@@ -188,20 +247,22 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5DFD1] bg-white text-[#0D4946] transition hover:bg-white/90 lg:hidden"
-            aria-label="Toggle Menu"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            {!isHome && (
+              <button
+                type="button"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5DFD1] bg-white text-[#0D4946] transition hover:bg-white/90 lg:hidden"
+                aria-label="Toggle Menu"
+              >
+                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Animated Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
+        {/* Animated Mobile Drawer (Working Screens) */}
+        <AnimatePresence>
+          {!isHome && mobileOpen && (
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
@@ -318,5 +379,42 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
         )}
       </AnimatePresence>
     </header>
+
+      {/* Thumb-Friendly Bottom Navigation Bar on Phones for Home Page */}
+      {isHome && (
+        <nav
+          aria-label="Mobile Bottom Navigation"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[#138985]/30 bg-[#051918]/94 px-2 py-1.5 backdrop-blur-md lg:hidden"
+        >
+          {[
+            { href: '/', label: t.nav.home, icon: Home, active: pathname === '/' },
+            { href: '/find-jobs', label: t.nav.findJobs, icon: Briefcase, active: false },
+            { href: '/find-workers', label: t.nav.findWorkers, icon: Users, active: false },
+            {
+              href: user.authenticated ? dashboardHref : '/login',
+              label: user.authenticated ? t.nav.dashboard : t.nav.login,
+              icon: user.authenticated ? UserCheck : Shield,
+              active: false,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href + item.label}
+                href={item.href}
+                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                  item.active
+                    ? 'bg-[#0D4946] text-[#FAF7F0] ring-1 ring-[#138985]/50'
+                    : 'text-[#B6EDE8] hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon className={`h-4 w-4 ${item.active ? 'text-[#E47B00]' : ''}`} />
+                <span className="max-w-full truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+    </>
   );
 }

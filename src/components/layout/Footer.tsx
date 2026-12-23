@@ -2,16 +2,19 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
 import { BrandMark } from '@/components/ui/Primitives';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 
 export function Footer() {
   const { t } = useLanguage();
+  const pathname = usePathname();
+  const extraMobilePad = pathname === '/' ? 'pb-24 lg:pb-12' : 'py-12';
 
   return (
     <footer className="border-t border-[#138985]/25 bg-[#0D4946] text-slate-200">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <div className={`mx-auto max-w-7xl px-4 sm:px-6 ${pathname === '/' ? `pt-12 ${extraMobilePad}` : extraMobilePad}`}>
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-1">
             <div className="flex items-center gap-2.5">

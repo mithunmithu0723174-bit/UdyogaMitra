@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Award,
   Briefcase,
@@ -32,9 +34,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { AccentButton, Badge, Card, PrimaryButton, SecondaryButton } from '@/components/ui/Primitives';
-import { AnimatedCounter, RevealSection, StaggerGrid, StaggerItem } from '@/components/ui/MotionPrimitives';
+import { AnimatedCounter, StaggerGrid, StaggerItem } from '@/components/ui/MotionPrimitives';
 import { JobCard } from '@/components/jobs/JobCard';
-import { HeroSlider } from '@/components/home/HeroSlider';
+import { DoorwayHero } from '@/components/home/DoorwayHero';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getCategoryLabel } from '@/lib/data/seed-taxonomy';
 import type { HomepageReviewItem } from '@/lib/data/jobs-repository';
@@ -135,6 +137,7 @@ export function LandingClient({
   const { language, t } = useLanguage();
   const router = useRouter();
   const prefersReduced = useReducedMotion();
+  const landingRootRef = useRef<HTMLDivElement>(null);
 
   const [query, setQuery] = useState('');
   const [location, setLocation] = useState('');
@@ -142,6 +145,56 @@ export function LandingClient({
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  useEffect(() => {
+    if (prefersReduced || typeof window === 'undefined' || !landingRootRef.current) {
+      return undefined;
+    }
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      gsap.from('[data-story-search]', {
+        y: 26,
+        duration: 0.65,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: '#find-work-band',
+          start: 'top 92%',
+          once: true,
+        },
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-story-band]').forEach((section) => {
+        gsap.from(section, {
+          y: 24,
+          duration: 0.65,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-parallax-step]').forEach((card, idx) => {
+        gsap.to(card, {
+          y: idx % 2 === 0 ? -10 : 8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        });
+      });
+    }, landingRootRef);
+
+    return () => ctx.revert();
+  }, [prefersReduced]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -196,13 +249,21 @@ export function LandingClient({
   const recentJobs = jobs.length > 3 ? jobs.slice(3, 6) : jobs.slice(0, 3);
 
   return (
-    <div className="bg-[#FAF7F0] text-[#173C3A]">
-      {/* 1. 4-Slide Full-Width Cinematic Hero Carousel */}
-      <HeroSlider stats={stats} />
+    <div ref={landingRootRef} className="bg-[#FAF7F0] text-[#173C3A]">
+      {/* 1. Full-Screen Sunlit-Threshold Interactive Doorway Hero */}
+      <DoorwayHero stats={stats} />
 
-      {/* 2. Advanced Search Bar */}
-      <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
+      {/* 2. Scroll-Story Chapter 1: Quick Search Bar & Trade Chips */}
+      <section id="find-work-band" data-story-search className="relative z-20 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
         <Card className="border-[#0D4946]/15 bg-white p-4 shadow-xl sm:p-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-bold text-[#173C3A] sm:text-lg">
+              Find Nearby Daily-Wage Work
+            </h2>
+            <span className="text-xs font-medium text-[#526A68]">
+              Search verified worksites in EN / ಕನ್ನಡ / हिन्दी
+            </span>
+          </div>
           <form onSubmit={handleSearch} className="grid gap-3 lg:grid-cols-12">
             <div className="relative lg:col-span-4">
               <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#526A68]" />
@@ -261,6 +322,24 @@ export function LandingClient({
               </PrimaryButton>
             </div>
           </form>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-[#526A68]">Quick trades:</span>
+            {['Mason', 'Electrician', 'Plumber', 'Painter', 'Carpenter'].map((trade) => (
+              <button
+                key={trade}
+                type="button"
+                onClick={() => {
+                  setQuery(trade);
+                  router.push(`/find-jobs?q=${encodeURIComponent(trade)}`);
+                }}
+                className="min-h-8 rounded-full border border-[#E5DFD1] bg-[#FAF7F0] px-3 py-1 text-xs font-semibold text-[#0D4946] transition hover:border-[#138985] hover:bg-white active:scale-[0.97]"
+              >
+                {trade}
+              </button>
+            ))}
+          </div>
+
           {voiceNote && (
             <p className="mt-2.5 text-xs font-medium text-[#526A68]">{voiceNote}</p>
           )}
@@ -268,7 +347,7 @@ export function LandingClient({
       </section>
 
       {/* 3. Real Database Platform Statistics */}
-      <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section data-story-band className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <Badge variant="teal">
@@ -333,10 +412,10 @@ export function LandingClient({
             );
           })}
         </StaggerGrid>
-      </RevealSection>
+      </section>
 
       {/* 4. 3-Step How UdyogaMitra Works */}
-      <RevealSection className="border-y border-[#E5DFD1] bg-white py-14">
+      <section data-story-band className="border-y border-[#E5DFD1] bg-white py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -373,26 +452,28 @@ export function LandingClient({
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <Card key={item.step} className="relative overflow-hidden bg-[#FAF7F0] p-6">
-                  <span className="font-display text-4xl font-extrabold text-[#0D4946]/12">
-                    {item.step}
-                  </span>
-                  <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0D4946] text-white">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 font-display text-lg font-bold text-[#173C3A]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#526A68]">{item.desc}</p>
-                </Card>
+                <div key={item.step} data-parallax-step>
+                  <Card className="relative h-full overflow-hidden bg-[#FAF7F0] p-6 transition hover:-translate-y-1 active:scale-[0.99]">
+                    <span className="font-display text-4xl font-extrabold text-[#0D4946]/12">
+                      {item.step}
+                    </span>
+                    <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0D4946] text-white">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="mt-4 font-display text-lg font-bold text-[#173C3A]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#526A68]">{item.desc}</p>
+                  </Card>
+                </div>
               );
             })}
           </div>
         </div>
-      </RevealSection>
+      </section>
 
       {/* 5. Popular Job Categories */}
-      <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section data-story-band className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <Badge variant="teal">{t.sections.popularCategories}</Badge>
@@ -427,10 +508,10 @@ export function LandingClient({
             );
           })}
         </StaggerGrid>
-      </RevealSection>
+      </section>
 
       {/* 6. Featured & Recently Posted Jobs */}
-      <RevealSection className="border-y border-[#E5DFD1] bg-white py-14">
+      <section data-story-band className="border-y border-[#E5DFD1] bg-white py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -465,10 +546,10 @@ export function LandingClient({
             </div>
           )}
         </div>
-      </RevealSection>
+      </section>
 
       {/* 7. Recommended Skilled Workers Showcase */}
-      <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section data-story-band className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <Badge variant={workersSource === 'supabase' ? 'green' : 'amber'}>
@@ -532,10 +613,10 @@ export function LandingClient({
             </Card>
           ))}
         </div>
-      </RevealSection>
+      </section>
 
       {/* 8. Benefits & Platform Trust Pillars */}
-      <RevealSection className="border-y border-[#E5DFD1] bg-white py-14">
+      <section data-story-band className="border-y border-[#E5DFD1] bg-white py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-2">
             <Card className="border-[#0D4946]/15 bg-[#FAF7F0] p-6 sm:p-8">
@@ -603,10 +684,10 @@ export function LandingClient({
             })}
           </div>
         </div>
-      </RevealSection>
+      </section>
 
       {/* 9. Community Reviews / Sample Experience Previews */}
-      <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section data-story-band className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <Badge variant={reviewsSource === 'supabase' && reviews.length > 0 ? 'green' : 'amber'}>
@@ -650,10 +731,10 @@ export function LandingClient({
                 </Card>
               ))}
         </div>
-      </RevealSection>
+      </section>
 
       {/* 10. FAQ Accordion */}
-      <RevealSection className="border-t border-[#E5DFD1] bg-white py-14">
+      <section data-story-band className="border-t border-[#E5DFD1] bg-white py-14">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <div className="mb-8 text-center">
             <Badge variant="teal">
@@ -701,10 +782,10 @@ export function LandingClient({
             })}
           </div>
         </div>
-      </RevealSection>
+      </section>
 
       {/* 11. Final Conversion CTA Section */}
-      <section className="bg-gradient-to-br from-[#0D4946] via-[#0B3C3A] to-[#082E2C] py-16 text-white">
+      <section data-story-band className="bg-gradient-to-br from-[#0D4946] via-[#0B3C3A] to-[#082E2C] py-16 text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 px-4 text-center sm:px-6 lg:flex-row lg:text-left">
           <div className="max-w-2xl">
             <Badge variant="saffron" className="bg-[#E47B00] text-white">
