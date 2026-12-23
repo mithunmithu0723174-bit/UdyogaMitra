@@ -73,8 +73,8 @@ const HERO_COPY: Record<
   },
 };
 
-const REST_ANGLE = 18;
-const OPEN_ANGLE = 78;
+const REST_ANGLE = 14;
+const OPEN_ANGLE = 84;
 
 export function DoorwayHero({ stats }: { stats: PlatformStats }) {
   const { language } = useLanguage();
@@ -173,7 +173,7 @@ export function DoorwayHero({ stats }: { stats: PlatformStats }) {
   return (
     <section
       ref={heroRef}
-      className="hero-doorway-atmosphere relative flex min-h-[calc(100svh)] flex-col justify-between overflow-hidden px-4 pb-24 pt-20 text-[#FAF7F0] sm:px-6 sm:pb-12 sm:pt-24"
+      className="hero-doorway-atmosphere relative flex min-h-[calc(100svh)] flex-col justify-between overflow-hidden px-4 pb-24 pt-20 text-[#FAF7F0] sm:px-6 sm:pb-16 sm:pt-24"
     >
       {/* Dynamic sunlight radial bloom reacting to door opening */}
       <div
@@ -262,20 +262,20 @@ export function DoorwayHero({ stats }: { stats: PlatformStats }) {
                   }}
                 />
 
-                {/* Revealed Interactive Live Opportunity HUD (unclipped once swung open) */}
+                {/* Revealed Interactive Live Opportunity HUD (padded cleanly clear of the open left door stile) */}
                 <div
-                  className="absolute inset-0 flex flex-col justify-between p-3.5 transition-opacity duration-300 sm:p-4"
+                  className="absolute inset-0 flex flex-col justify-between p-2.5 pb-4 pl-9 transition-opacity duration-300 sm:p-3.5 sm:pb-4 sm:pl-11"
                   style={{
                     opacity: openProgress >= 0.45 ? Math.min(1, (openProgress - 0.45) * 2) : 0,
                     pointerEvents: isWideOpen ? 'auto' : 'none',
                   }}
                 >
-                  <div className="flex items-center justify-between gap-1 rounded-xl border border-white/15 bg-[#051918]/80 p-1 backdrop-blur-md">
+                  <div className="flex items-center justify-between gap-1 rounded-xl border border-white/15 bg-[#051918]/85 p-1 backdrop-blur-md">
                     <button
                       type="button"
                       data-door-inner="true"
                       onClick={() => setDoorMode('worker')}
-                      className={`flex-1 rounded-lg px-2 py-1.5 text-[10px] font-bold transition sm:text-[11px] ${
+                      className={`flex-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[10px] font-bold transition sm:px-2 sm:text-[11px] ${
                         doorMode === 'worker'
                           ? 'bg-[#E47B00] text-[#1C1C18]'
                           : 'text-[#B6EDE8] hover:text-white'
@@ -287,7 +287,7 @@ export function DoorwayHero({ stats }: { stats: PlatformStats }) {
                       type="button"
                       data-door-inner="true"
                       onClick={() => setDoorMode('employer')}
-                      className={`flex-1 rounded-lg px-2 py-1.5 text-[10px] font-bold transition sm:text-[11px] ${
+                      className={`flex-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[10px] font-bold transition sm:px-2 sm:text-[11px] ${
                         doorMode === 'employer'
                           ? 'bg-[#138985] text-white'
                           : 'text-[#B6EDE8] hover:text-white'
@@ -297,49 +297,48 @@ export function DoorwayHero({ stats }: { stats: PlatformStats }) {
                     </button>
                   </div>
 
-                  <div className="rounded-2xl border border-white/15 bg-[#051918]/88 p-3.5 shadow-xl backdrop-blur-md">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#B6EDE8]">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#E47B00]" />
-                      Direct Pay Verified
+                  <div className="rounded-2xl border border-white/15 bg-[#051918]/90 p-3 shadow-xl backdrop-blur-md sm:p-3.5">
+                    <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-[#B6EDE8] sm:text-[10px]">
+                      <ShieldCheck className="h-3 w-3 shrink-0 text-[#E47B00] sm:h-3.5 sm:w-3.5" />
+                      <span>Direct Pay Verified</span>
                     </div>
-                    <p className="mt-1.5 flex items-baseline gap-2 font-display text-2xl font-extrabold text-white tabular-nums">
+                    <p className="mt-1 flex items-baseline gap-1.5 font-display text-xl font-extrabold text-white tabular-nums sm:text-2xl">
                       {doorMode === 'worker' ? stats.active_jobs : stats.total_workers}
-                      <span className="text-xs font-semibold text-[#B6EDE8]">
+                      <span className="text-[11px] font-semibold text-[#B6EDE8] sm:text-xs">
                         {doorMode === 'worker' ? 'Open Shifts' : 'Registered Trades'}
                       </span>
                     </p>
-                    <p className="mt-1 text-[11px] leading-snug text-[#E2ECE9]">
+                    <p className="mt-1 text-[10px] leading-snug text-[#E2ECE9] sm:text-[11px]">
                       {doorMode === 'worker' ? copy.workerInsight : copy.employerInsight}
                     </p>
                     <Link
                       href={doorMode === 'worker' ? '/find-jobs' : '/find-workers'}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#E47B00] px-3 py-2 text-xs font-bold text-[#1C1C18] transition hover:bg-[#FFB77F]"
+                      className="mt-2.5 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-[#E47B00] px-2.5 py-2 text-[11px] font-bold text-[#1C1C18] transition hover:bg-[#FFB77F] sm:mt-3 sm:px-3 sm:text-xs"
                     >
                       {doorMode === 'worker' ? (
                         <>
-                          <Briefcase className="h-3.5 w-3.5" />
-                          {copy.openAction}
+                          <Briefcase className="h-3.5 w-3.5 shrink-0" />
+                          <span>{copy.openAction}</span>
                         </>
                       ) : (
                         <>
-                          <Users className="h-3.5 w-3.5" />
-                          {copy.hireAction}
+                          <Users className="h-3.5 w-3.5 shrink-0" />
+                          <span>{copy.hireAction}</span>
                         </>
                       )}
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
                     </Link>
                   </div>
                 </div>
 
-                {/* Hinged Realistic Teak & Emerald Workshop Door Leaf */}
+                {/* Hinged Realistic Teak & Emerald Workshop Door Leaf (swings cleanly inward along left jamb) */}
                 <div
                   className="pointer-events-none absolute inset-0 origin-left overflow-hidden rounded-t-[8px]"
                   style={{
-                    transform: `rotateY(${-doorAngle}deg)`,
+                    transform: `rotateY(${doorAngle}deg)`,
                     transition: dragging || prefersReduced
                       ? 'none'
                       : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
-                    transformStyle: 'preserve-3d',
                     willChange: 'transform',
                     boxShadow: '12px 0 32px rgba(0,0,0,0.78)',
                   }}
