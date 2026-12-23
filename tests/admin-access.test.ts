@@ -214,6 +214,8 @@ describe('Admin Access RBAC Security & Enterprise Frontend', () => {
     expect(loginHtml).toContain('Show password');
     expect(loginHtml).toContain('Reset Password');
     expect(loginHtml).toContain('First-Time Admin Setup Guide');
+    expect(loginHtml).toContain('admin-stitch-shell');
+    expect(loginHtml).toContain('data-admin-theme="obsidian-emerald"');
 
     const dashHtml = renderToStaticMarkup(
       React.createElement(AdminDashboardClient, {
@@ -221,9 +223,14 @@ describe('Admin Access RBAC Security & Enterprise Frontend', () => {
         adminName: 'Lead Platform Admin',
       })
     );
+    expect(dashHtml).toContain('admin-stitch-shell');
+    expect(dashHtml).toContain('Admin Command');
     expect(dashHtml).toContain('Verified RBAC Admin Console');
     expect(dashHtml).toContain('UdyogaMitra Platform Governance');
     expect(dashHtml).toContain('gov-admin@udyogamitra.in');
+    expect(dashHtml).toContain('Emerald');
+    expect(dashHtml).toContain('Indigo');
+    expect(dashHtml).toContain('Charcoal');
     expect(dashHtml).toContain('aria-busy="true"');
 
     const populatedDashHtml = renderToStaticMarkup(
@@ -266,6 +273,7 @@ describe('Admin Access RBAC Security & Enterprise Frontend', () => {
     expect(populatedDashHtml).toContain('Workers');
     expect(populatedDashHtml).toContain('Employers');
     expect(populatedDashHtml).toContain('Applications');
+    expect(populatedDashHtml).toContain('Pending Verifications &amp; Moderation');
     expect(populatedDashHtml).toContain('Settings &amp; Audit Log');
   });
 

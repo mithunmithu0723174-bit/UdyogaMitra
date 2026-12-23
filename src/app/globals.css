@@ -117,3 +117,102 @@ h1, h2, h3, h4, .font-display {
   font-family: var(--font-sans);
   z-index: 1;
 }
+
+/* Stitch Executive Admin Console Theme Tokens (scoped to /admin & /admin/login) */
+.admin-stitch-shell {
+  --ad-bg: #09100e;
+  --ad-rail: #09100e;
+  --ad-surface: #0e1513;
+  --ad-card: #16211d;
+  --ad-card-alt: #121b18;
+  --ad-card-high: #1e2b26;
+  --ad-border: #263b32;
+  --ad-primary: #68dba9;
+  --ad-on-primary: #003825;
+  --ad-secondary: #ffb95f;
+  --ad-on-secondary: #472a00;
+  --ad-text: #ebf2ee;
+  --ad-muted: #a5ada9;
+  background-color: var(--ad-bg);
+  color: var(--ad-text);
+  color-scheme: dark;
+}
+
+.admin-stitch-shell[data-admin-theme='midnight-indigo'] {
+  --ad-bg: #0b0e1e;
+  --ad-rail: #0a0d20;
+  --ad-surface: #0f1225;
+  --ad-card: #191e3b;
+  --ad-card-alt: #151932;
+  --ad-card-high: #22284a;
+  --ad-border: #2c3357;
+  --ad-primary: #57f1db;
+  --ad-on-primary: #003731;
+  --ad-secondary: #ffc640;
+  --ad-on-secondary: #402d00;
+  --ad-text: #eceeff;
+  --ad-muted: #a8a9c3;
+}
+
+.admin-stitch-shell[data-admin-theme='warm-charcoal'] {
+  --ad-bg: #111113;
+  --ad-rail: #111113;
+  --ad-surface: #161618;
+  --ad-card: #202024;
+  --ad-card-alt: #1b1b1e;
+  --ad-card-high: #28282d;
+  --ad-border: #2e2e33;
+  --ad-primary: #4fdbc8;
+  --ad-on-primary: #003731;
+  --ad-secondary: #ffc174;
+  --ad-on-secondary: #3d2400;
+  --ad-text: #f2f0ec;
+  --ad-muted: #a8a6a1;
+}
+
+.admin-card {
+  background-color: var(--ad-card);
+  border: 1px solid var(--ad-border);
+  border-radius: 1rem;
+  color: var(--ad-text);
+}
+
+.admin-subcard {
+  background-color: var(--ad-card-alt);
+  border: 1px solid var(--ad-border);
+  border-radius: 0.75rem;
+}
+
+.admin-input {
+  background-color: var(--ad-card-alt);
+  border: 1px solid var(--ad-border);
+  color: var(--ad-text);
+  border-radius: 0.65rem;
+  outline: none;
+}
+
+.admin-input:focus {
+  border-color: var(--ad-primary);
+}
+
+.admin-input option {
+  background-color: var(--ad-card);
+  color: var(--ad-text);
+}
+
+.admin-stitch-shell .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--ad-card-alt) 0%,
+    var(--ad-card-high) 45%,
+    var(--ad-card-alt) 90%
+  );
+  background-size: 200% 100%;
+}
+
+.admin-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+}

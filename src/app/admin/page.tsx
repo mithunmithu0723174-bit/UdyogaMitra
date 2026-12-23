@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ShieldAlert } from 'lucide-react';
 import { getServerSessionContext, logAuditEvent } from '@/lib/auth/session';
-import { Card, SetupRequiredBanner } from '@/components/ui/Primitives';
+import { SetupRequiredBanner } from '@/components/ui/Primitives';
 import { AdminDashboardClient } from '@/components/dashboards/AdminDashboardClient';
 import { AdminSwitchAccountButton } from '@/components/auth/AdminSwitchAccountButton';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
@@ -13,11 +13,13 @@ async function AdminDashboardContent() {
 
   if (!session.configured) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <SetupRequiredBanner
-          title="Administrator Dashboard — Connect Supabase First"
-          message="Configure Supabase and run supabase/migrations/001 through 007 to enable verified administrator access and audit logging."
-        />
+      <div className="admin-stitch-shell min-h-[calc(100vh-4.5rem)] w-full px-4 py-12 sm:px-6">
+        <div className="mx-auto max-w-4xl">
+          <SetupRequiredBanner
+            title="Administrator Dashboard — Connect Supabase First"
+            message="Configure Supabase and run supabase/migrations/001 through 007 to enable verified administrator access and audit logging."
+          />
+        </div>
       </div>
     );
   }
@@ -39,30 +41,30 @@ async function AdminDashboardContent() {
     const userDashboard = session.profile.role === 'employer' ? '/employer' : '/worker';
 
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
-        <Card className="border-[#D9383A]/30 bg-white p-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D9383A]/10 text-[#D9383A]">
+      <div className="admin-stitch-shell min-h-[calc(100vh-4.5rem)] w-full px-4 py-16 sm:px-6">
+        <div className="admin-card mx-auto max-w-xl p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/30 bg-red-500/10 text-red-400">
             <ShieldAlert className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#173C3A]">
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-[var(--ad-text)]">
             403 — Administrator Authorization Required
           </h1>
-          <p className="mt-2 text-sm text-[#526A68]">
-            You are signed in with a <strong>{session.profile.role}</strong> account. Only
+          <p className="mt-2 text-sm text-[var(--ad-muted)]">
+            You are signed in with a <strong className="text-[var(--ad-text)]">{session.profile.role}</strong> account. Only
             verified UdyogaMitra administrators registered in{' '}
-            <code className="font-mono text-xs text-[#0D4946]">admin_roles</code> may access this
+            <code className="font-mono text-xs text-[var(--ad-primary)]">admin_roles</code> may access this
             route.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href={userDashboard}
-              className="inline-flex min-h-11 items-center rounded-xl bg-[#0D4946] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#093533]"
+              className="inline-flex min-h-11 items-center rounded-xl bg-[var(--ad-primary)] px-5 py-2.5 text-sm font-bold text-[var(--ad-on-primary)] transition hover:opacity-90"
             >
               Return to My Dashboard
             </Link>
-            <AdminSwitchAccountButton />
+            <AdminSwitchAccountButton variant="dark" />
           </div>
-        </Card>
+        </div>
       </div>
     );
   }
@@ -74,8 +76,10 @@ export default function AdminDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <DashboardSkeleton />
+        <div className="admin-stitch-shell min-h-[calc(100vh-4.5rem)] w-full px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1440px]">
+            <DashboardSkeleton variant="dark" />
+          </div>
         </div>
       }
     >
