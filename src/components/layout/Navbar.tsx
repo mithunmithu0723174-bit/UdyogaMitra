@@ -62,14 +62,14 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5DFD1]/90 bg-[#FAF7F0]/92 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           <BrandMark size="md" />
           <div className="leading-tight">
             <span className="block font-display text-lg font-extrabold tracking-tight text-[#0D4946] transition group-hover:text-[#138985]">
               {t.brandName}
             </span>
-            <span className="hidden text-[11px] font-medium text-[#526A68] 2xl:block">
+            <span className="hidden text-[11px] font-medium text-[#526A68] xl:block">
               {t.tagline}
             </span>
           </div>
@@ -84,7 +84,7 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition-colors xl:px-2.5 xl:text-[13px] ${
+                className={`relative whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-colors xl:px-3 xl:text-sm ${
                   active
                     ? 'bg-white text-[#0D4946] shadow-2xs ring-1 ring-[#138985]/30'
                     : 'text-[#526A68] hover:bg-white/75 hover:text-[#0D4946]'
@@ -146,7 +146,7 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
               </Link>
               <Link
                 href={dashboardHref}
-                className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0D4946] px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#093533] xl:text-[13px]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#0D4946] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#093533] xl:text-sm"
               >
                 {user.role === 'admin' ? (
                   <Shield className="h-4 w-4 text-[#E47B00]" />

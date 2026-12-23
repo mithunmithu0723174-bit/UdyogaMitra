@@ -3,76 +3,113 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  ArrowRight,
   Award,
   Briefcase,
   Building2,
+  Car,
   CheckCircle2,
   ChevronDown,
+  Database,
+  Hammer,
   HardHat,
   HelpCircle,
-  IndianRupee,
+  Languages,
+  Lock,
   MapPin,
+  Mic,
+  PackageCheck,
+  Paintbrush,
   Search,
   ShieldCheck,
   Sparkles,
-  Store,
-  TrendingUp,
+  Sprout,
+  Star,
   UserCheck,
   Users,
   Wrench,
+  Zap,
 } from 'lucide-react';
-import HeroSlider from '@/components/home/HeroSlider';
-import Services3DSection from '@/components/home/Services3DSection';
-import HowItWorks3DSection from '@/components/home/HowItWorks3DSection';
-import Impact3DSection from '@/components/home/Impact3DSection';
-import Stories3DSection from '@/components/home/Stories3DSection';
-import Contact3DSection from '@/components/home/Contact3DSection';
+import { AccentButton, Badge, Card, PrimaryButton, SecondaryButton } from '@/components/ui/Primitives';
+import { AnimatedCounter, RevealSection, StaggerGrid, StaggerItem } from '@/components/ui/MotionPrimitives';
 import { JobCard } from '@/components/jobs/JobCard';
-import { VoiceSearchButton } from '@/components/jobs/VoiceSearchButton';
+import { HeroSlider } from '@/components/home/HeroSlider';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { RevealSection } from '@/components/ui/MotionPrimitives';
-import type { Job, JobCategory, PlatformStats } from '@/types/domain';
-import type { PublicWorkerCardItem } from '@/lib/data/workers-repository';
+import { getCategoryLabel } from '@/lib/data/seed-taxonomy';
 import type { HomepageReviewItem } from '@/lib/data/jobs-repository';
+import type { PublicWorkerCardItem } from '@/components/workers/FindWorkersClient';
+import type { Job, JobCategory, PlatformStats } from '@/types/domain';
 
-interface LandingClientProps {
-  stats: PlatformStats;
-  categories: JobCategory[];
-  jobs: Job[];
-  jobsSource: 'supabase' | 'sample_preview';
-  workers: PublicWorkerCardItem[];
-  workersSource: 'supabase' | 'sample_preview';
-  reviews: HomepageReviewItem[];
-  reviewsSource: 'supabase' | 'sample_preview';
+function resolveCategoryIcon(slug: string) {
+  switch (slug) {
+    case 'construction':
+      return HardHat;
+    case 'plumbing':
+      return Wrench;
+    case 'electrical-work':
+      return Zap;
+    case 'painting':
+      return Paintbrush;
+    case 'driving':
+      return Car;
+    case 'agriculture':
+      return Sprout;
+    case 'masonry':
+      return Hammer;
+    case 'delivery':
+      return PackageCheck;
+    case 'cleaning':
+      return Sparkles;
+    default:
+      return Briefcase;
+  }
 }
 
-const TRENDING_SEARCHES = [
-  'Electrician',
-  'Masonry',
-  'Plumber',
-  'Welding',
-  'Warehouse',
-  'Solar Technician',
+const SAMPLE_PREVIEW_STORIES = [
+  {
+    id: 'sample-story-1',
+    rating: 5,
+    quote:
+      'Sample preview scenario: Finding masonry and helper work within 5 km saved daily bus fare and connected directly with local builders.',
+    label: 'Daily-Wage Worker Experience (Sample Preview)',
+  },
+  {
+    id: 'sample-story-2',
+    rating: 5,
+    quote:
+      'Sample preview scenario: Hiring verified electricians and painters in Mysuru became simple with skill matching and transparent wage listings.',
+    label: 'Local Contractor Experience (Sample Preview)',
+  },
+  {
+    id: 'sample-story-3',
+    rating: 5,
+    quote:
+      'Sample preview scenario: Switching between Kannada, Hindi, and English made posting site jobs effortless across teams.',
+    label: 'Multilingual Portal Preview (Sample Preview)',
+  },
 ];
 
 const FAQ_ITEMS = [
   {
-    q: 'Is UdyogaMitra free for job seekers and small entrepreneurs?',
-    a: 'Yes. Searching for jobs, creating a verified skill profile, exploring government scheme checklists, and contacting verified employers carry zero registration or placement fees.',
+    q: 'Is UdyogaMitra completely free for daily-wage workers?',
+    a: 'Yes. Workers can register using their mobile OTP or email, build a verified skill profile, receive AI job match scores, and apply to nearby jobs without any commission or hidden platform fees.',
   },
   {
-    q: 'How are employers and jobs verified on UdyogaMitra?',
-    a: 'Employers verify via mobile OTP and business identity details. Verified badges indicate completed checks by the UdyogaMitra administration portal before listings go live.',
+    q: 'How do I sign in using my Indian mobile number (+91)?',
+    a: 'Select Login or Register, switch to the Mobile OTP tab, enter your 10-digit +91 mobile number, complete the verification check, and enter the 6-digit SMS code sent via Supabase Auth.',
   },
   {
-    q: 'Can I use UdyogaMitra in Kannada or voice search?',
-    a: 'Yes! Switch between English (EN), ಕನ್ನಡ (KN), and हिन्दी (HI) from the top bar anytime, and tap the microphone button to speak your trade or district.',
+    q: 'How are employers and worker profiles verified?',
+    a: 'Employers submit GST/Shop License or identity documents through the Verification tab, and UdyogaMitra administrators review submissions alongside worker profiles before granting verified badges.',
   },
   {
-    q: 'How do training & government schemes connect with starting a business?',
-    a: 'Our Services and Journey sections highlight Kaushalya Karnataka training paths, PM Vishwakarma toolkit support, Mudra Yojana checklists, and MSME hiring onboarding.',
+    q: 'Are worker contact numbers protected from public scraping?',
+    a: 'Yes. Phone numbers stay masked for unauthenticated visitors and are protected by PostgreSQL Row Level Security (RLS). Direct contact is revealed only within authorized application & hiring workflows.',
+  },
+  {
+    q: 'Can I browse jobs in Kannada, Hindi, or English?',
+    a: 'Yes. Use the language switcher in the top navigation bar at any time to switch interface copy and job category names across English, Kannada (ಕನ್ನಡ), and Hindi (हिन्दी).',
   },
 ];
 
@@ -81,432 +118,613 @@ export function LandingClient({
   categories,
   jobs,
   jobsSource,
-  workers,
-  workersSource,
-  reviews,
-  reviewsSource,
-}: LandingClientProps) {
+  workers = [],
+  workersSource = 'sample_preview',
+  reviews = [],
+  reviewsSource = 'sample_preview',
+}: {
+  stats: PlatformStats;
+  categories: JobCategory[];
+  jobs: Job[];
+  jobsSource: 'supabase' | 'sample_preview';
+  workers?: PublicWorkerCardItem[];
+  workersSource?: 'supabase' | 'sample_preview';
+  reviews?: HomepageReviewItem[];
+  reviewsSource?: 'supabase' | 'sample_preview';
+}) {
+  const { language, t } = useLanguage();
   const router = useRouter();
-  const { language } = useLanguage();
-  const isKn = language === 'kn';
+  const prefersReduced = useReducedMotion();
 
   const [query, setQuery] = useState('');
-  const [districtFilter, setDistrictFilter] = useState('');
+  const [location, setLocation] = useState('');
+  const [category, setCategory] = useState('');
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const handleQuickSearch = (e: React.FormEvent) => {
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim());
-    if (districtFilter.trim()) params.set('district', districtFilter.trim());
-    const qs = params.toString();
-    router.push(qs ? `/find-jobs?${qs}` : '/find-jobs');
+    if (location.trim()) params.set('location', location.trim());
+    if (category) params.set('category', category);
+    router.push(`/find-jobs${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
-  const featuredJobs = jobs.slice(0, 6);
-  const featuredWorkers = workers.slice(0, 6);
-  const topCategories = categories.slice(0, 12);
+  const handleVoiceSearch = () => {
+    if (typeof window === 'undefined') return;
+    type SpeechCtor = new () => {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      onerror: (() => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+    };
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechCtor;
+      webkitSpeechRecognition?: SpeechCtor;
+    };
+    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Ctor) {
+      setVoiceNote('Voice typing is unavailable in this browser. Type your skill or location instead.');
+      return;
+    }
+    setVoiceNote(null);
+    setListening(true);
+    const recognition = new Ctor();
+    recognition.lang = language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const spoken = event.results?.[0]?.[0]?.transcript?.trim();
+      if (spoken) {
+        setQuery(spoken);
+        setVoiceNote(`Heard: "${spoken}"`);
+      }
+    };
+    recognition.onerror = () => {
+      setVoiceNote('Could not capture audio. Please type your job skill directly.');
+    };
+    recognition.onend = () => setListening(false);
+    recognition.start();
+  };
+
+  const featuredJobs = jobs.slice(0, 3);
+  const recentJobs = jobs.length > 3 ? jobs.slice(3, 6) : jobs.slice(0, 3);
 
   return (
-    <div className="bg-[#060916] text-white">
-      {/* 1. HERO: 3D Floating City of Opportunity */}
+    <div className="bg-[#FAF7F0] text-[#173C3A]">
+      {/* 1. 4-Slide Full-Width Cinematic Hero Carousel */}
       <HeroSlider stats={stats} />
 
-      {/* QUICK VOICE & TRADE SEARCH BAR */}
-      <section
-        aria-label="Search local jobs, trades, and districts"
-        className="relative z-10 border-b border-white/10 bg-[#070C1D] py-6"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <form
-            onSubmit={handleQuickSearch}
-            className="glass-indigo flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-center sm:p-4"
-          >
-            <div className="relative flex flex-1 items-center gap-2 rounded-xl border border-white/15 bg-[#090E23]/85 px-3.5 py-1.5">
-              <Search className="h-4.5 w-4.5 shrink-0 text-[#2AD1CA]" />
+      {/* 2. Advanced Search Bar */}
+      <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
+        <Card className="border-[#0D4946]/15 bg-white p-4 shadow-xl sm:p-6">
+          <form onSubmit={handleSearch} className="grid gap-3 lg:grid-cols-12">
+            <div className="relative lg:col-span-4">
+              <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#526A68]" />
               <input
-                type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={
-                  isKn
-                    ? 'ಕೌಶಲ್ಯ ಅಥವಾ ಕೆಲಸ ಹುಡುಕಿ (ಉದಾ: ಎಲೆಕ್ಟ್ರಿಷಿಯನ್, ಪ್ಲಂಬರ್)...'
-                    : 'Search job title, skill, or trade (e.g., Electrician, Welder)...'
-                }
-                className="min-h-10 w-full bg-transparent text-sm text-white placeholder:text-slate-400 focus:outline-none"
+                placeholder="Skill or trade (e.g. electrician, masonry)"
+                aria-label="Job keyword or skill search"
+                className="h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] pl-10 pr-10 text-sm text-[#173C3A] outline-none transition focus:border-[#138985] focus:bg-white"
               />
-              <VoiceSearchButton
-                onTranscript={(text) => setQuery(text)}
-                className="shrink-0"
-              />
-            </div>
-
-            <div className="relative flex items-center gap-2 rounded-xl border border-white/15 bg-[#090E23]/85 px-3.5 py-1.5 sm:w-64">
-              <MapPin className="h-4.5 w-4.5 shrink-0 text-[#F59E0B]" />
-              <input
-                type="text"
-                value={districtFilter}
-                onChange={(e) => setDistrictFilter(e.target.value)}
-                placeholder={isKn ? 'ಜಿಲ್ಲೆ (ಉದಾ: ಬೆಂಗಳೂರು)' : 'District / Town'}
-                className="min-h-10 w-full bg-transparent text-sm text-white placeholder:text-slate-400 focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#138985] to-[#2AD1CA] px-6 py-2.5 text-sm font-extrabold text-[#081224] transition hover:brightness-105"
-            >
-              <span>
-                {isKn ? 'ಉದ್ಯೋಗ ಹುಡುಕಿ' : language === 'hi' ? 'नौकरी खोजें' : 'Search Jobs'}
-              </span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-slate-400">Popular searches:</span>
-            {TRENDING_SEARCHES.map((item) => (
-              <Link
-                key={item}
-                href={`/find-jobs?q=${encodeURIComponent(item)}`}
-                className="rounded-full border border-white/12 bg-white/6 px-3 py-1 text-slate-200 transition hover:border-[#2AD1CA]/60 hover:bg-[#138985]/25 hover:text-white"
+              <button
+                type="button"
+                onClick={handleVoiceSearch}
+                aria-label="Voice skill search"
+                title="Speak skill keyword"
+                className={`absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-lg transition ${
+                  listening
+                    ? 'bg-[#E47B00] text-white'
+                    : 'text-[#526A68] hover:bg-[#138985]/15 hover:text-[#0D4946]'
+                }`}
               >
-                {item}
-              </Link>
-            ))}
-          </div>
-        </div>
+                <Mic className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="relative lg:col-span-3">
+              <MapPin className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#E47B00]" />
+              <input
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="City, town, district, or PIN"
+                aria-label="Location search"
+                className="h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] pl-10 pr-3 text-sm text-[#173C3A] outline-none transition focus:border-[#138985] focus:bg-white"
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                aria-label="Job category search"
+                className="h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3.5 text-sm font-medium text-[#173C3A] outline-none transition focus:border-[#138985] focus:bg-white"
+              >
+                <option value="">All Job Categories</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.slug}>
+                    {getCategoryLabel(cat, language)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="lg:col-span-2">
+              <PrimaryButton type="submit" className="h-11 w-full">
+                {t.hero.searchBtn}
+              </PrimaryButton>
+            </div>
+          </form>
+          {voiceNote && (
+            <p className="mt-2.5 text-xs font-medium text-[#526A68]">{voiceNote}</p>
+          )}
+        </Card>
       </section>
 
-      {/* 2. SERVICES: Interactive 3D Hover / Tap Glass Cards */}
-      <Services3DSection />
+      {/* 3. Real Database Platform Statistics */}
+      <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <Badge variant="teal">
+              <Database className="h-3.5 w-3.5 text-[#138985]" />
+              {stats.isLiveDatabase
+                ? 'Live Supabase Database Statistics'
+                : 'Database Metrics Ready'}
+            </Badge>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
+              Platform Activity Across Districts
+            </h2>
+          </div>
+          <Link href="/find-jobs" className="text-sm font-semibold text-[#0D4946] hover:text-[#138985]">
+            Explore active openings →
+          </Link>
+        </div>
 
-      {/* 3. HOW IT WORKS: GSAP ScrollTrigger Camera Journey */}
-      <HowItWorks3DSection />
+        <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              label: 'Registered Workers',
+              value: stats.total_workers,
+              icon: Users,
+              accent: 'bg-[#0D4946]/10 text-[#0D4946]',
+            },
+            {
+              label: 'Available Jobs',
+              value: stats.active_jobs,
+              icon: Briefcase,
+              accent: 'bg-[#138985]/12 text-[#138985]',
+            },
+            {
+              label: 'Successful Connections',
+              value: stats.successful_matches,
+              icon: CheckCircle2,
+              accent: 'bg-[#FFF5E8] text-[#E47B00]',
+            },
+            {
+              label: 'Registered Employers',
+              value: stats.total_employers,
+              icon: Building2,
+              accent: 'bg-[#0D4946]/10 text-[#0D4946]',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <StaggerItem key={item.label}>
+                <Card className="flex items-center justify-between p-5">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#526A68]">
+                      {item.label}
+                    </p>
+                    <p className="mt-1.5 font-display text-3xl font-extrabold text-[#173C3A]">
+                      <AnimatedCounter value={item.value} />
+                    </p>
+                  </div>
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.accent}`}>
+                    <Icon className="h-6 w-6" />
+                  </span>
+                </Card>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+      </RevealSection>
 
-      {/* POPULAR SKILL CATEGORIES */}
-      <section
-        aria-labelledby="categories-heading"
-        className="border-t border-white/10 bg-[#060916] py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* 4. 3-Step How UdyogaMitra Works */}
+      <RevealSection className="border-y border-[#E5DFD1] bg-white py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#2AD1CA]/35 bg-[#138985]/20 px-3 py-1 text-xs font-bold text-[#5EEAD4]">
-                <Wrench className="h-3.5 w-3.5" />
-                {isKn ? 'ವಿಭಾಗಗಳು' : '20+ Trade Verticals'}
-              </span>
-              <h2
-                id="categories-heading"
-                className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl"
-              >
-                {isKn ? 'ಜನಪ್ರಿಯ ಉದ್ಯೋಗ ವಿಭಾಗಗಳು' : 'Explore High-Demand Skill Categories'}
+              <Badge variant="saffron">Simple 3-Step Hiring &amp; Job Workflow</Badge>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
+                How UdyogaMitra Works
               </h2>
             </div>
-            <Link
-              href="/find-jobs"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5EEAD4] hover:text-white"
-            >
-              <span>Browse all openings</span>
-              <ArrowRight className="h-4 w-4" />
+            <Link href="/how-it-works">
+              <SecondaryButton>View Detailed Walkthrough</SecondaryButton>
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
-            {topCategories.map((cat) => {
-              const title =
-                language === 'kn'
-                  ? cat.name_kn
-                  : language === 'hi'
-                    ? cat.name_hi
-                    : cat.name_en;
+          <div className="grid gap-6 md:grid-cols-3">
+            {[
+              {
+                step: '01',
+                title: 'Register via Mobile OTP or Email',
+                desc: 'Verify your +91 mobile number or email, choose Worker or Employer role, and build your trade profile in under 3 minutes.',
+                icon: UserCheck,
+              },
+              {
+                step: '02',
+                title: 'Discover & Match Nearby Opportunities',
+                desc: 'Filter openings by daily wage, skill, or Google Maps travel radius, with instant AI compatibility percentages.',
+                icon: Sparkles,
+              },
+              {
+                step: '03',
+                title: 'Connect Safely & Confirm Completion',
+                desc: 'Apply or invite workers directly inside UdyogaMitra, track site schedules, and log verified work completions.',
+                icon: ShieldCheck,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
               return (
-                <Link
-                  key={cat.id}
-                  href={`/find-jobs?category=${encodeURIComponent(cat.slug)}`}
-                  className="glass-indigo group rounded-2xl p-4 transition duration-200 hover:-translate-y-1 hover:border-[#2AD1CA]/60 hover:bg-[#152252]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#138985]/25 text-[#5EEAD4]">
-                      <HardHat className="h-4.5 w-4.5" />
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#F59E0B]" />
+                <Card key={item.step} className="relative overflow-hidden bg-[#FAF7F0] p-6">
+                  <span className="font-display text-4xl font-extrabold text-[#0D4946]/12">
+                    {item.step}
+                  </span>
+                  <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0D4946] text-white">
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <p className="mt-3 font-display text-sm font-bold text-white">
-                    {title}
-                  </p>
-                  {language !== 'kn' && (
-                    <p className="mt-0.5 text-[11px] text-slate-400">{cat.name_kn}</p>
-                  )}
-                </Link>
+                  <h3 className="mt-4 font-display text-lg font-bold text-[#173C3A]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#526A68]">{item.desc}</p>
+                </Card>
               );
             })}
           </div>
         </div>
-      </section>
+      </RevealSection>
 
-      {/* 4. IMPACT: Rising 3D Bar Towers + Count-Up Placeholder & Live Telemetry */}
-      <Impact3DSection stats={stats} />
+      {/* 5. Popular Job Categories */}
+      <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Badge variant="teal">{t.sections.popularCategories}</Badge>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
+              Explore Skilled &amp; Daily-Wage Trades
+            </h2>
+          </div>
+          <Link href="/find-jobs" className="text-sm font-semibold text-[#0D4946] hover:text-[#138985]">
+            Browse all {categories.length} categories →
+          </Link>
+        </div>
 
-      {/* FEATURED & RECENTLY POSTED JOBS (Preserved JobCard Integration) */}
-      <section
-        aria-labelledby="featured-jobs-heading"
-        className="border-t border-white/10 bg-[#070C1D] py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+        <StaggerGrid className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          {categories.slice(0, 10).map((cat) => {
+            const Icon = resolveCategoryIcon(cat.slug);
+            return (
+              <StaggerItem key={cat.id}>
+                <Link href={`/find-jobs?category=${encodeURIComponent(cat.slug)}`} className="block">
+                  <Card className="group flex h-full flex-col justify-between p-4 hover:-translate-y-0.5 hover:border-[#138985]">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF8F7] text-[#0D4946] transition group-hover:bg-[#0D4946] group-hover:text-white">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div className="mt-4">
+                      <p className="font-display text-sm font-bold text-[#173C3A]">
+                        {getCategoryLabel(cat, language)}
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-[#526A68]">{cat.description}</p>
+                    </div>
+                  </Card>
+                </Link>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+      </RevealSection>
+
+      {/* 6. Featured & Recently Posted Jobs */}
+      <RevealSection className="border-y border-[#E5DFD1] bg-white py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/35 bg-[#E47B00]/15 px-3 py-1 text-xs font-bold text-[#FCD34D]">
-                <Briefcase className="h-3.5 w-3.5" />
-                {jobsSource === 'supabase' ? 'Live Job Feed' : 'Sample Preview Feed'}
-              </span>
-              <h2
-                id="featured-jobs-heading"
-                className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl"
-              >
+              <Badge variant={jobsSource === 'supabase' ? 'green' : 'amber'}>
+                {jobsSource === 'supabase' ? 'Live Database Listings' : 'Sample Preview Listings'}
+              </Badge>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
                 Featured &amp; Recently Posted Jobs
               </h2>
             </div>
-
-            <Link
-              href="/find-jobs"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/8 px-4 py-2 text-xs font-bold text-white transition hover:border-[#2AD1CA] hover:bg-[#138985]/35"
-            >
-              <span>View All Open Jobs</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+            <Link href="/find-jobs">
+              <PrimaryButton>View All Open Jobs</PrimaryButton>
             </Link>
           </div>
 
-          <RevealSection className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {featuredJobs.map((job) => (
               <JobCard key={job.id} job={job} />
             ))}
-          </RevealSection>
-        </div>
-      </section>
-
-      {/* RECOMMENDED SKILLED TRADESPEOPLE */}
-      <section
-        aria-labelledby="workers-heading"
-        className="border-t border-white/10 bg-[#060916] py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#2AD1CA]/35 bg-[#138985]/20 px-3 py-1 text-xs font-bold text-[#5EEAD4]">
-                <Users className="h-3.5 w-3.5" />
-                {workersSource === 'supabase' ? 'Verified Directory' : 'Sample Worker Cards'}
-              </span>
-              <h2
-                id="workers-heading"
-                className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl"
-              >
-                Recommended Skilled Tradespeople
-              </h2>
-            </div>
-
-            <Link
-              href="/find-workers"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/8 px-4 py-2 text-xs font-bold text-white transition hover:border-[#F59E0B] hover:bg-[#E47B00]"
-            >
-              <span>Explore Worker Directory</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredWorkers.map((worker) => (
-              <article
-                key={worker.id}
-                className="glass-indigo flex flex-col justify-between rounded-3xl p-5 transition hover:-translate-y-1 hover:border-[#2AD1CA]/55"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-display text-lg font-bold text-white">
-                        {worker.full_name}
-                      </h3>
-                      <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-300">
-                        <MapPin className="h-3.5 w-3.5 text-[#F59E0B]" />
-                        {worker.district}, {worker.city_or_village}
-                      </p>
-                    </div>
-                    <span className="rounded-full border border-[#2AD1CA]/35 bg-[#138985]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#5EEAD4]">
-                      {worker.experience_years} yrs exp
-                    </span>
-                  </div>
+          {recentJobs.length > 0 && jobs.length > 3 && (
+            <div className="mt-8">
+              <h3 className="mb-4 font-display text-lg font-bold text-[#173C3A]">
+                Recently Posted Opportunities
+              </h3>
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {recentJobs.map((job) => (
+                  <JobCard key={`recent-${job.id}`} job={job} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </RevealSection>
 
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {worker.skills.slice(0, 3).map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-full border border-white/12 bg-white/8 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200"
-                      >
-                        {skill}
-                      </span>
+      {/* 7. Recommended Skilled Workers Showcase */}
+      <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Badge variant={workersSource === 'supabase' ? 'green' : 'amber'}>
+              {workersSource === 'supabase' ? 'Verified Local Talent' : 'Sample Skilled Worker Previews'}
+            </Badge>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
+              Recommended Skilled Tradespeople
+            </h2>
+            <p className="mt-1 text-sm text-[#526A68]">
+              Electricians, plumbers, masons, painters, and carpenters ready for verified hiring.
+            </p>
+          </div>
+          <Link href="/find-workers">
+            <AccentButton>Browse All Workers</AccentButton>
+          </Link>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {workers.slice(0, 6).map((w) => (
+            <Card key={w.id} className="flex flex-col justify-between p-5">
+              <div>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant={w.isDemo ? 'amber' : 'teal'}>
+                    {w.isDemo ? 'Sample Preview' : 'Registered Worker'}
+                  </Badge>
+                  <Badge variant={w.is_available ? 'green' : 'neutral'}>
+                    {w.is_available ? 'Available Today' : 'Currently Busy'}
+                  </Badge>
+                </div>
+
+                <h3 className="font-display text-lg font-bold text-[#173C3A]">{w.full_name}</h3>
+                <p className="mt-1 flex items-center gap-1 text-xs font-medium text-[#526A68]">
+                  <MapPin className="h-3.5 w-3.5 text-[#E47B00]" />
+                  {w.current_location_approx || `${w.city_or_village}, ${w.district}`}
+                </p>
+
+                <p className="mt-3 text-sm leading-relaxed text-[#526A68]">
+                  {w.bio_ai_enhanced || w.previous_experience}
+                </p>
+
+                <div className="mt-3.5 flex flex-wrap gap-1.5">
+                  {w.skills.slice(0, 4).map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-[#138985]/30 bg-[#FAF7F0] px-2.5 py-0.5 text-xs font-semibold text-[#0D4946]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-[#E5DFD1] pt-3 text-xs font-semibold">
+                <span className="text-[#0D4946]">
+                  {w.expected_daily_wage ? `₹${w.expected_daily_wage}/day` : 'Negotiable'} • {w.experience_years} yrs exp
+                </span>
+                <Link href="/find-workers" className="text-[#138985] hover:text-[#0D4946]">
+                  Hire / Inspect →
+                </Link>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </RevealSection>
+
+      {/* 8. Benefits & Platform Trust Pillars */}
+      <RevealSection className="border-y border-[#E5DFD1] bg-white py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card className="border-[#0D4946]/15 bg-[#FAF7F0] p-6 sm:p-8">
+              <Badge variant="teal">For Workers</Badge>
+              <h3 className="mt-3 font-display text-2xl font-extrabold text-[#173C3A]">
+                Dignified Daily Work With Transparent Pay
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#526A68]">
+                {[
+                  'One-tap apply using your saved trade skills and expected wage.',
+                  'Food, stay, and emergency shift badges displayed upfront.',
+                  'Shareable QR work resume showing verified completions.',
+                  'Zero middleman deductions — direct agreement with employers.',
+                ].map((pt) => (
+                  <li key={pt} className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#138985]" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+
+            <Card className="border-[#E47B00]/20 bg-[#FFFBF4] p-6 sm:p-8">
+              <Badge variant="saffron">For Employers</Badge>
+              <h3 className="mt-3 font-display text-2xl font-extrabold text-[#173C3A]">
+                Hire Dependable Local Trades Faster
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#526A68]">
+                {[
+                  'Post site, factory, or household requirements with exact GPS pin.',
+                  'Ranked applicant lists ordered by AI skill compatibility percentage.',
+                  'Submit GST or ID documents once to earn an admin Verified Employer badge.',
+                  'Track attendance confirmations and completed hires cleanly.',
+                ].map((pt) => (
+                  <li key={pt} className="flex items-start gap-2.5">
+                    <Award className="mt-0.5 h-4 w-4 shrink-0 text-[#E47B00]" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { title: 'RLS Database Security', desc: 'Strict Supabase Row Level Security guards user privacy.', icon: Lock },
+              { title: 'Admin Moderation', desc: 'Dedicated RBAC review queue filters fraudulent job posts.', icon: ShieldCheck },
+              { title: 'Multilingual UI', desc: 'Built cleanly in English, Kannada, and Hindi.', icon: Languages },
+              { title: 'Google Maps Ready', desc: 'Pinpoint exact worksites and route directions quickly.', icon: MapPin },
+            ].map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <Card key={pillar.title} className="p-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D4946]/10 text-[#0D4946]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="font-display text-sm font-bold text-[#173C3A]">{pillar.title}</p>
+                      <p className="text-xs text-[#526A68]">{pillar.desc}</p>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </RevealSection>
+
+      {/* 9. Community Reviews / Sample Experience Previews */}
+      <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Badge variant={reviewsSource === 'supabase' && reviews.length > 0 ? 'green' : 'amber'}>
+              {reviewsSource === 'supabase' && reviews.length > 0
+                ? 'Verified Work Completion Reviews'
+                : 'Sample Experience Previews'}
+            </Badge>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
+              Trusted Across Local Communities
+            </h2>
+          </div>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {reviewsSource === 'supabase' && reviews.length > 0
+            ? reviews.map((rev) => (
+                <Card key={rev.id} className="p-6">
+                  <div className="mb-3 flex items-center gap-1 text-[#E47B00]">
+                    {Array.from({ length: Math.max(1, Math.min(5, rev.rating)) }).map((_, i) => (
+                      <Star key={i} className="h-4 w-4 fill-current" />
                     ))}
                   </div>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                  <span className="inline-flex items-center gap-1 font-bold text-[#FCD34D]">
-                    <IndianRupee className="h-3.5 w-3.5" />
-                    {worker.expected_daily_wage
-                      ? `${worker.expected_daily_wage}/day`
-                      : 'Negotiable'}
-                  </span>
-                  <Link
-                    href={`/profile/worker/${encodeURIComponent(worker.share_token)}`}
-                    className="inline-flex items-center gap-1 font-bold text-[#5EEAD4] hover:text-white"
-                  >
-                    <span>View Profile</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <p className="text-sm leading-relaxed text-[#173C3A]">{rev.comment}</p>
+                  <p className="mt-4 text-xs font-semibold text-[#526A68]">
+                    Verified Completion Review • {new Date(rev.created_at).toLocaleDateString()}
+                  </p>
+                </Card>
+              ))
+            : SAMPLE_PREVIEW_STORIES.map((story) => (
+                <Card key={story.id} className="p-6">
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-1 text-[#E47B00]">
+                      {Array.from({ length: story.rating }).map((_, i) => (
+                        <Star key={i} className="h-4 w-4 fill-current" />
+                      ))}
+                    </div>
+                    <Badge variant="amber">Sample Preview</Badge>
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#173C3A]">{story.quote}</p>
+                  <p className="mt-4 text-xs font-semibold text-[#526A68]">{story.label}</p>
+                </Card>
+              ))}
         </div>
-      </section>
+      </RevealSection>
 
-      {/* WHY CHOOSE UDYOGAMITRA: WORKERS & ENTREPRENEURS PILLARS */}
-      <section className="border-t border-white/10 bg-[#060916] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="glass-indigo rounded-3xl p-7">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#138985]/25 px-3 py-1 text-xs font-bold text-[#5EEAD4]">
-                <UserCheck className="h-3.5 w-3.5" />
-                For Skilled Workers &amp; Trainees
-              </div>
-              <h3 className="mt-4 font-display text-2xl font-bold text-white">
-                Fair Pay, Direct Connections &amp; Training Growth
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#2AD1CA]" />
-                  <span>Direct employer contact numbers with zero middlemen cut</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#2AD1CA]" />
-                  <span>Verified work completion history &amp; portable QR ID card</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#2AD1CA]" />
-                  <span>Kannada, English, and Hindi AI &amp; voice assistance</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="glass-indigo rounded-3xl p-7">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#E47B00]/20 px-3 py-1 text-xs font-bold text-[#FCD34D]">
-                <TrendingUp className="h-3.5 w-3.5" />
-                For Local Employers &amp; New Entrepreneurs
-              </div>
-              <h3 className="mt-4 font-display text-2xl font-bold text-white">
-                Hire Trusted Local Talent &amp; Scale Your Enterprise
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
-                <li className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-[#F59E0B]" />
-                  <span>Post jobs fast and match tradespeople near your project site</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Award className="h-4 w-4 text-[#F59E0B]" />
-                  <span>Guided Mudra &amp; PM Vishwakarma government scheme support</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-[#F59E0B]" />
-                  <span>Verified company trust badge across district searches</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. SUCCESS STORIES: Rotating 3D Carousel */}
-      <Stories3DSection reviews={reviews} reviewsSource={reviewsSource} />
-
-      {/* FREQUENTLY ASKED QUESTIONS */}
-      <section
-        id="faq"
-        aria-labelledby="faq-heading"
-        className="border-t border-white/10 bg-[#060916] py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#2AD1CA]/35 bg-[#138985]/20 px-3.5 py-1 text-xs font-bold text-[#5EEAD4]">
+      {/* 10. FAQ Accordion */}
+      <RevealSection className="border-t border-[#E5DFD1] bg-white py-14">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="mb-8 text-center">
+            <Badge variant="teal">
               <HelpCircle className="h-3.5 w-3.5" />
-              Questions &amp; Answers
-            </span>
-            <h2
-              id="faq-heading"
-              className="mt-3 font-display text-3xl font-extrabold text-white"
-            >
               Frequently Asked Questions
+            </Badge>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
+              Quick Answers for Workers &amp; Employers
             </h2>
           </div>
 
-          <div className="mt-8 space-y-3">
-            {FAQ_ITEMS.map((item, idx) => {
+          <div className="space-y-3">
+            {FAQ_ITEMS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div
-                  key={item.q}
-                  className="glass-indigo overflow-hidden rounded-2xl border border-white/15"
-                >
+                <Card key={faq.q} className="overflow-hidden bg-[#FAF7F0]">
                   <button
                     type="button"
-                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-white sm:text-base"
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-display text-base font-bold text-[#173C3A] transition hover:bg-white/70"
                   >
-                    <span>{item.q}</span>
+                    <span>{faq.q}</span>
                     <ChevronDown
-                      className={`h-4.5 w-4.5 shrink-0 text-[#2AD1CA] transition-transform ${
+                      className={`h-5 w-5 shrink-0 text-[#0D4946] transition-transform ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="border-t border-white/10 px-5 pb-4 pt-3 text-sm leading-relaxed text-slate-300">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={prefersReduced ? { opacity: 1 } : { opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="border-t border-[#E5DFD1]/80 bg-white px-5 py-4 text-sm leading-relaxed text-[#526A68]"
+                      >
+                        {faq.a}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </Card>
               );
             })}
           </div>
         </div>
-      </section>
+      </RevealSection>
 
-      {/* 6. CONTACT: Glass Form over Calm 3D Animated Background */}
-      <Contact3DSection />
-
-      {/* FINAL CONVERSION BANNER */}
-      <section className="border-t border-white/10 bg-gradient-to-r from-[#0E183C] via-[#13265A] to-[#0E183C] py-14 text-center">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/35 bg-[#E47B00]/15 px-3.5 py-1 text-xs font-bold text-[#FCD34D]">
-            <Sparkles className="h-3.5 w-3.5" />
-            Ready to Take the Next Step?
-          </span>
-          <h2 className="mt-3 font-display text-3xl font-extrabold text-white sm:text-4xl">
-            Build Your Career or Local Enterprise with UdyogaMitra
-          </h2>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/find-jobs"
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#E47B00] to-[#F59E0B] px-7 py-3 text-sm font-extrabold text-[#0B1026] shadow-lg transition hover:brightness-105"
-            >
-              <Briefcase className="h-4 w-4" />
-              <span>Find a Job</span>
+      {/* 11. Final Conversion CTA Section */}
+      <section className="bg-gradient-to-br from-[#0D4946] via-[#0B3C3A] to-[#082E2C] py-16 text-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 px-4 text-center sm:px-6 lg:flex-row lg:text-left">
+          <div className="max-w-2xl">
+            <Badge variant="saffron" className="bg-[#E47B00] text-white">
+              Ready In Minutes
+            </Badge>
+            <h2 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">
+              Start Discovering Nearby Work or Skilled Trades Today.
+            </h2>
+            <p className="mt-3 text-base text-teal-100/85">
+              Join workers and verified local employers on UdyogaMitra with protected mobile OTP login, transparent daily wages, and direct matching.
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3.5">
+            <Link href="/find-jobs">
+              <AccentButton className="px-6 py-3">Find Work Now</AccentButton>
             </Link>
-            <Link
-              href="/register/employer?intent=business"
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-[#2AD1CA]/60 bg-[#138985]/25 px-7 py-3 text-sm font-extrabold text-white transition hover:bg-[#138985]/45"
-            >
-              <Store className="h-4 w-4 text-[#2AD1CA]" />
-              <span>Start a Business</span>
+            <Link href="/register">
+              <SecondaryButton className="border-white/30 bg-white/10 px-6 py-3 text-white hover:bg-white hover:text-[#0D4946]">
+                Get Started Free
+              </SecondaryButton>
             </Link>
           </div>
         </div>
@@ -514,5 +732,3 @@ export function LandingClient({
     </div>
   );
 }
-
-export default LandingClient;

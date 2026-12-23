@@ -20,8 +20,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Inter", "Noto Sans Kannada", "Segoe UI", "Nirmala UI", "Tunga", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Noto Sans Kannada", "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", "Segoe UI", "Nirmala UI", "Noto Sans Kannada", "Tunga", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), "Plus Jakarta Sans", var(--font-inter), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -106,45 +106,10 @@ h1, h2, h3, h4, .font-display {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .skeleton-shimmer,
   .loading-progress-bar {
     animation: none;
   }
-}
-
-/* Deep Obsidian-Indigo Studio 3D Experience & Glassmorphism Utilities */
-.bg-indigo-canvas {
-  background-color: #060916;
-  background-image:
-    radial-gradient(ellipse 75% 48% at 15% 0%, rgba(19, 137, 133, 0.16), transparent 62%),
-    radial-gradient(ellipse 60% 42% at 85% 15%, rgba(228, 123, 0, 0.12), transparent 60%),
-    linear-gradient(180deg, #050814 0%, #091026 52%, #060916 100%);
-}
-
-.bg-indigo-grid {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
-.glass-indigo {
-  background: rgba(10, 16, 36, 0.72);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 24px 60px -18px rgba(2, 4, 14, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-}
-
-.perspective-1200 {
-  perspective: 1200px;
-}
-
-.preserve-3d {
-  transform-style: preserve-3d;
 }
 
 /* Leaflet map container fix for Tailwind v4 */

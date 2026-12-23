@@ -1,319 +1,473 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
   Briefcase,
-  Building2,
   CheckCircle2,
   Compass,
+  Hammer,
   HardHat,
   MapPin,
+  Paintbrush,
+  Ruler,
   ShieldCheck,
   Sparkles,
-  Store,
+  Users,
+  Wrench,
+  Zap,
 } from 'lucide-react';
-import LazyWebGLView from '@/components/three/LazyWebGLView';
-import { useViewportCapability } from '@/components/three/useViewportCapability';
+import { AccentButton, Badge, BrandMark, PrimaryButton, SecondaryButton } from '@/components/ui/Primitives';
+import { RadialProgressRing } from '@/components/charts/AnalyticsCharts';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { PlatformStats } from '@/types/domain';
 
-const HeroCityCanvas = dynamic(
-  () => import('@/components/three/HeroCityCanvas'),
-  { ssr: false }
-);
-
-interface SlideMeta {
-  id: string;
+interface HeroSlideDef {
+  id: number;
   tag: string;
-  tagKn: string;
   headline: string;
-  headlineKn: string;
-  subtext: string;
-  subtextKn: string;
-  districtLabel: string;
-  districtMetric: string;
+  subtitle: string;
+  primaryCta: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
 }
 
-const SLIDE_META: SlideMeta[] = [
+const SLIDE_META: HeroSlideDef[] = [
   {
-    id: 'opportunity-city',
-    tag: 'Karnataka Real-World Opportunity Network',
-    tagKn: 'ಕರ್ನಾಟಕ ನೈಜ ಉದ್ಯೋಗ ಜಾಲ',
+    id: 0,
+    tag: 'Karnataka & India Daily-Wage Employment Portal',
     headline: 'Connecting Skills With Opportunities.',
-    headlineKn: 'ಕೌಶಲ್ಯಗಳನ್ನು ಅವಕಾಶಗಳೊಂದಿಗೆ ಜೋಡಿಸುವ ವೇದಿಕೆ.',
-    subtext:
-      'Discover direct local jobs, technical training labs, government schemes, and entrepreneur growth across real workspaces and neighborhood businesses.',
-    subtextKn:
-      'ಕಚೇರಿಗಳು, ಕಾರ್ಯಾಗಾರಗಳು ಮತ್ತು ಸ್ಥಳೀಯ ಉದ್ಯಮಗಳಲ್ಲಿ ನೇರ ಉದ್ಯೋಗ, ತರಬೇತಿ ಮತ್ತು ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಬೆಂಬಲ ಪಡೆಯಿರಿ.',
-    districtLabel: 'Central Hub • Offices, Workshops & Storefronts',
-    districtMetric: 'Zero Middlemen',
+    subtitle:
+      'UdyogaMitra connects skilled daily-wage workers with nearby verified employers, helping workers discover transparent daily wages and employers hire faster.',
+    primaryCta: { label: 'Find Work', href: '/find-jobs' },
+    secondaryCta: { label: 'Hire Workers', href: '/find-workers' },
   },
   {
-    id: 'nearby-radius',
-    tag: 'Precision Industrial & Trade Discovery',
-    tagKn: 'ಸ್ಥಳೀಯ ಕಾರ್ಯಾಗಾರಗಳ ಶೋಧ',
+    id: 1,
+    tag: 'Hyperlocal Radius & Google Maps Discovery',
     headline: 'Your Next Opportunity Is Closer Than You Think.',
-    headlineKn: 'ನಿಮ್ಮ ಮುಂದಿನ ಉದ್ಯೋಗಾವಕಾಶ ನಿಮಗೆ ಅತ್ಯಂತ ಹತ್ತಿರದಲ್ಲಿದೆ.',
-    subtext:
-      'Locate manufacturing bays, electrical commissioning teams, construction contractors, and skilling centers within a practical commute.',
-    subtextKn:
-      'ನಿಮ್ಮ ಜಿಲ್ಲೆ ಮತ್ತು ತಾಲೂಕಿನ ಹತ್ತಿರವೇ ಕಾರ್ಖಾನೆಗಳು, ತಾಂತ್ರಿಕ ಕೆಲಸಗಳು ಮತ್ತು ತರಬೇತಿ ಕೇಂದ್ರಗಳನ್ನು ಹುಡುಕಿ.',
-    districtLabel: 'Industrial Pavilions & Vocational Labs',
-    districtMetric: '5 km – 25 km Radius',
+    subtitle:
+      'Explore nearby daily-wage sites with interactive district pins, travel-radius matching, food & accommodation badges, and direct directions.',
+    primaryCta: { label: 'Explore Nearby Jobs', href: '/find-jobs?view=map' },
+    secondaryCta: { label: 'Open Interactive Map', href: '/find-jobs' },
   },
   {
-    id: 'right-people',
-    tag: 'Verified Employers & Skilled Workforce',
-    tagKn: 'ನಂಬಿಕಸ್ತ ಉದ್ಯೋಗದಾತರು ಮತ್ತು ಕಾರ್ಮಿಕರು',
+    id: 2,
+    tag: 'Verified Trade Workforce',
     headline: 'The Right Skills. The Right People. The Right Job.',
-    headlineKn: 'ಸರಿಯಾದ ಕೌಶಲ್ಯ. ಸರಿಯಾದ ಜನರು. ಸರಿಯಾದ ಉದ್ಯೋಗ.',
-    subtext:
-      'Offices, logistics hubs, and MSMEs verify requirements via mobile OTP so skilled tradespeople connect safely with transparent pay.',
-    subtextKn:
-      'OTP ಪರಿಶೀಲಿತ ಕಂಪನಿಗಳು ಮತ್ತು ಉದ್ಯಮಿಗಳು ನೇರವಾಗಿ ನುರಿತ ಕೆಲಸಗಾರರನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಾರೆ.',
-    districtLabel: 'Glass Enterprise Towers & Logistics Corridor',
-    districtMetric: 'OTP Verified Direct Pay',
+    subtitle:
+      'Connect with electricians, plumbers, masons, painters, and carpenters backed by clear skill tags, experience profiles, and work completion records.',
+    primaryCta: { label: 'Find Skilled Workers', href: '/find-workers' },
+    secondaryCta: { label: 'Post a Requirement', href: '/register?role=employer' },
   },
   {
-    id: 'start-business',
-    tag: 'Jobs, Schemes & Entrepreneurship',
-    tagKn: 'ಉದ್ಯೋಗ, ಯೋಜನೆಗಳು ಮತ್ತು ಸ್ವಂತ ಉದ್ಯಮ',
+    id: 3,
+    tag: 'AI Skill Matching & Career Readiness',
     headline: 'Your Skills Deserve Better Opportunities.',
-    headlineKn: 'ನಿಮ್ಮ ಕೌಶಲ್ಯಕ್ಕೆ ಉತ್ತಮ ಅವಕಾಶಗಳು ಸಿಗಬೇಕು.',
-    subtext:
-      'Step up with PM Vishwakarma & Mudra scheme guidance or open your own verified service studio and hire apprentices locally.',
-    subtextKn:
-      'ಪಿಎಂ ವಿಶ್ವಕರ್ಮ, ಮುದ್ರಾ ಸಾಲ ಮಾರ್ಗದರ್ಶನದೊಂದಿಗೆ ನಿಮ್ಮದೇ ಸ್ವಂತ ವ್ಯಾಪಾರ ಅಥವಾ ಸೇವಾ ಕೇಂದ್ರವನ್ನು ಪ್ರಾರಂಭಿಸಿ.',
-    districtLabel: 'Independent Studios & MSME Row',
-    districtMetric: 'Entrepreneur Desk Ready',
+    subtitle:
+      'Build your mobile-friendly worker profile in minutes, view AI compatibility percentages, apply in one tap, and confirm completed payouts securely.',
+    primaryCta: { label: 'Join UdyogaMitra', href: '/register' },
+    secondaryCta: { label: 'How It Works', href: '/how-it-works' },
+  },
+];
+
+const SHOWCASE_TRADES = [
+  {
+    role: 'Electrician',
+    experience: '4+ yrs • House Wiring',
+    wage: '₹900–₹1,100/day',
+    area: 'Vijayanagar • Sample Preview',
+    icon: Zap,
+    accent: 'text-[#E47B00] bg-[#FFF5E8]',
+  },
+  {
+    role: 'Plumber',
+    experience: '5+ yrs • Pipe Fitting',
+    wage: '₹850–₹1,050/day',
+    area: 'Rajajinagar • Sample Preview',
+    icon: Wrench,
+    accent: 'text-[#138985] bg-[#EEF8F7]',
+  },
+  {
+    role: 'Mason',
+    experience: '6+ yrs • Brick & Plaster',
+    wage: '₹900–₹1,200/day',
+    area: 'Yelahanka • Sample Preview',
+    icon: Hammer,
+    accent: 'text-[#0D4946] bg-[#0D4946]/10',
+  },
+  {
+    role: 'Painter',
+    experience: '7+ yrs • Waterproofing',
+    wage: '₹800–₹950/day',
+    area: 'Hubballi • Sample Preview',
+    icon: Paintbrush,
+    accent: 'text-[#E47B00] bg-[#FFF5E8]',
+  },
+  {
+    role: 'Carpenter',
+    experience: '5+ yrs • Wood Shuttering',
+    wage: '₹950–₹1,150/day',
+    area: 'Peenya • Sample Preview',
+    icon: Ruler,
+    accent: 'text-[#138985] bg-[#EEF8F7]',
   },
 ];
 
 export function HeroSlider({ stats }: { stats: PlatformStats }) {
-  const { language, t } = useLanguage();
-  const isKn = language === 'kn';
-  const { isMobile, prefersReduced } = useViewportCapability();
-
+  const { t } = useLanguage();
+  const prefersReduced = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [tapImpulse, setTapImpulse] = useState(0);
-  const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const sectionRef = useRef<HTMLElement>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (prefersReduced) return;
+    if (paused || prefersReduced) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % SLIDE_META.length);
-    }, 8000);
+    }, 5000);
     return () => window.clearInterval(timer);
-  }, [prefersReduced]);
+  }, [paused, prefersReduced]);
 
-  const goToSlide = (nextIdx: number) => {
-    const normalized = ((nextIdx % SLIDE_META.length) + SLIDE_META.length) % SLIDE_META.length;
-    setActiveIndex(normalized);
+  const goToSlide = (idx: number) => {
+    setActiveIndex((idx + SLIDE_META.length) % SLIDE_META.length);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (isMobile || prefersReduced || !sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-    const ny = -(((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1);
-    pointerRef.current.x = Math.max(-1, Math.min(1, nx));
-    pointerRef.current.y = Math.max(-1, Math.min(1, ny));
+  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x < -55) {
+      goToSlide(activeIndex + 1);
+    } else if (info.offset.x > 55) {
+      goToSlide(activeIndex - 1);
+    }
   };
 
-  const handlePointerLeave = () => {
-    pointerRef.current.x = 0;
-    pointerRef.current.y = 0;
-  };
-
-  const currentSlide = SLIDE_META[activeIndex] ?? SLIDE_META[0];
+  const slide = SLIDE_META[activeIndex];
+  const displayHeadline = activeIndex === 0 ? t.hero.title : slide.headline;
+  const displayPrimaryLabel = activeIndex === 0 ? t.hero.workerCta : slide.primaryCta.label;
+  const displaySecondaryLabel =
+    activeIndex === 0 ? t.hero.employerCta : slide.secondaryCta?.label;
 
   return (
     <section
-      ref={sectionRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      aria-label="UdyogaMitra 3D City of Opportunity"
-      className="bg-indigo-canvas relative overflow-hidden border-b border-white/10 text-white"
+      className="relative overflow-hidden border-b border-[#E5DFD1] bg-gradient-to-br from-[#FAF7F0] via-white to-[#EEF7F6]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      aria-roledescription="carousel"
+      aria-label="UdyogaMitra Platform Highlights"
     >
-      {/* Subtle Photographic Atmospheric Ambient Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20"
-        style={{
-          background:
-            'radial-gradient(ellipse 60% 50% at 72% 45%, rgba(42, 209, 202, 0.22), transparent 70%), radial-gradient(ellipse 50% 45% at 25% 30%, rgba(245, 158, 11, 0.16), transparent 68%)',
-        }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060916]/80 via-[#060916]/65 to-[#060916]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-0 bg-indigo-grid opacity-50"
-        aria-hidden="true"
-      />
+      {/* Subtle Architectural Backdrop */}
+      <div className="bg-saas-grid pointer-events-none absolute inset-0 opacity-65" />
+      <div className="pointer-events-none absolute -top-28 -right-24 h-80 w-80 rounded-full bg-[#138985]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#E47B00]/10 blur-3xl" />
 
-      <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
-          {/* Left Content & Action Controls */}
-          <div className="lg:col-span-5">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#2AD1CA]/35 bg-[#0C172B]/80 px-3.5 py-1.5 text-xs font-semibold text-[#5EEAD4]">
-              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
-              <span>{isKn ? currentSlide.tagKn : currentSlide.tag}</span>
-            </div>
+      <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:pb-16">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={slide.id}
+            drag={prefersReduced ? false : 'x'}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.12}
+            onDragEnd={handleDragEnd}
+            initial={prefersReduced ? false : { opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={prefersReduced ? { opacity: 1 } : { opacity: 0, x: -18 }}
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="grid items-center gap-10 lg:grid-cols-12"
+          >
+            {/* Left Content Column */}
+            <div className="lg:col-span-6">
+              <div className="mb-4 flex flex-wrap items-center gap-2.5">
+                <BrandMark size="md" />
+                <Badge variant="teal">
+                  <Sparkles className="h-3.5 w-3.5 text-[#E47B00]" />
+                  {slide.tag}
+                </Badge>
+              </div>
 
-            <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-              {isKn ? currentSlide.headlineKn : currentSlide.headline}
-            </h1>
-            {!isKn && (
-              <p className="mt-2.5 text-sm font-semibold text-[#5EEAD4]/95">
-                {currentSlide.headlineKn}
+              {activeIndex === 0 ? (
+                <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#173C3A] sm:text-5xl">
+                  {displayHeadline}
+                </h1>
+              ) : (
+                <h2 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#173C3A] sm:text-5xl">
+                  {displayHeadline}
+                </h2>
+              )}
+
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#526A68] sm:text-lg">
+                {activeIndex === 0 ? t.hero.subtitle : slide.subtitle}
               </p>
-            )}
 
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              {isKn ? currentSlide.subtextKn : currentSlide.subtext}
-            </p>
-
-            {/* Primary Required CTAs: Find a Job & Start a Business */}
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/find-jobs"
-                className="inline-flex min-h-12 items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#E47B00] to-[#F59E0B] px-6 py-3 text-sm font-extrabold text-[#060916] shadow-[0_14px_34px_-8px_rgba(245,158,11,0.55)] transition hover:-translate-y-0.5 hover:brightness-105"
-              >
-                <Briefcase className="h-4.5 w-4.5" />
-                <span>{isKn ? 'ಉದ್ಯೋಗ ಹುಡುಕಿ' : 'Find a Job'}</span>
-              </Link>
-
-              <Link
-                href="/register/employer?intent=business"
-                className="glass-indigo inline-flex min-h-12 items-center gap-2.5 rounded-2xl border border-white/25 px-6 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:border-[#2AD1CA] hover:bg-[#138985]/30"
-              >
-                <Store className="h-4.5 w-4.5 text-[#2AD1CA]" />
-                <span>{isKn ? 'ಉದ್ಯಮ ಪ್ರಾರಂಭಿಸಿ' : 'Start a Business'}</span>
-              </Link>
-            </div>
-
-            {/* Preserved Direct Role Onboarding Links */}
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold">
-              <Link
-                href="/register/worker"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/6 px-3.5 py-2 text-slate-200 transition hover:border-[#2AD1CA]/60 hover:bg-white/12 hover:text-white"
-              >
-                <HardHat className="h-3.5 w-3.5 text-[#F59E0B]" />
-                <span>{t.hero.workerCta}</span>
-              </Link>
-              <Link
-                href="/register/employer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/6 px-3.5 py-2 text-slate-200 transition hover:border-[#2AD1CA]/60 hover:bg-white/12 hover:text-white"
-              >
-                <Building2 className="h-3.5 w-3.5 text-[#2AD1CA]" />
-                <span>{t.hero.employerCta}</span>
-              </Link>
-              <Link
-                href="#services"
-                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-[#5EEAD4] transition hover:text-white"
-              >
-                <span>{isKn ? 'ತರಬೇತಿ ಮತ್ತು ಯೋಜನೆಗಳು' : 'Schemes & Training'}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            {/* Live Database Quick Telemetry Glass Strip */}
-            <div className="mt-7 grid grid-cols-3 gap-3 sm:max-w-lg">
-              <div className="glass-indigo rounded-2xl px-3.5 py-3">
-                <p className="text-[11px] font-semibold text-slate-400">Open Roles</p>
-                <p className="mt-0.5 font-display text-xl font-extrabold text-[#5EEAD4]">
-                  {stats.active_jobs.toLocaleString('en-IN')}
-                </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                <Link href={slide.primaryCta.href}>
+                  <PrimaryButton className="px-6 py-3 text-sm sm:text-base">
+                    {displayPrimaryLabel}
+                    <ArrowRight className="h-4 w-4" />
+                  </PrimaryButton>
+                </Link>
+                {slide.secondaryCta && displaySecondaryLabel && (
+                  <Link href={slide.secondaryCta.href}>
+                    <AccentButton className="px-6 py-3 text-sm sm:text-base">
+                      {displaySecondaryLabel}
+                    </AccentButton>
+                  </Link>
+                )}
               </div>
-              <div className="glass-indigo rounded-2xl px-3.5 py-3">
-                <p className="text-[11px] font-semibold text-slate-400">Skilled Talent</p>
-                <p className="mt-0.5 font-display text-xl font-extrabold text-[#FCD34D]">
-                  {stats.total_workers.toLocaleString('en-IN')}
-                </p>
-              </div>
-              <div className="glass-indigo rounded-2xl px-3.5 py-3">
-                <p className="text-[11px] font-semibold text-slate-400">Employers</p>
-                <p className="mt-0.5 font-display text-xl font-extrabold text-white">
-                  {stats.total_employers.toLocaleString('en-IN')}
-                </p>
-              </div>
-            </div>
-          </div>
 
-          {/* Right Cinema Real-World Spatial 3D Stage */}
-          <div className="lg:col-span-7">
-            <div
-              onClick={() => isMobile && setTapImpulse((prev) => prev + 1)}
-              className="glass-indigo relative overflow-hidden rounded-3xl border border-white/15 shadow-[0_36px_80px_-20px_rgba(2,5,18,0.95)]"
-            >
-              {/* Top City HUD Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#060916]/88 px-4 py-3 text-xs">
-                <div className="flex items-center gap-2 font-bold text-white">
-                  <Compass className="h-4 w-4 text-[#2AD1CA]" />
-                  <span>City of Opportunity 3D</span>
-                  <span className="hidden rounded-md bg-white/8 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300 sm:inline">
-                    Real-Time Spatial View
-                  </span>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/35 bg-[#E47B00]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FCD34D]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {currentSlide.districtMetric}
+              {/* Trust Strip */}
+              <div className="mt-7 flex flex-wrap items-center gap-4 text-xs font-semibold text-[#526A68] sm:text-sm">
+                <span className="inline-flex items-center gap-1.5 text-[#0D4946]">
+                  <ShieldCheck className="h-4 w-4 text-[#138985]" />
+                  Mobile OTP &amp; Verified Accounts
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-4 w-4 text-[#E47B00]" />
+                  {stats.total_workers} Registered Workers
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Briefcase className="h-4 w-4 text-[#138985]" />
+                  {stats.active_jobs} Active Jobs
                 </span>
               </div>
+            </div>
 
-              {/* 3D WebGL Spatial Architectural Scene */}
-              <LazyWebGLView
-                ariaLabel="Interactive 3D architectural view of offices, workshops, and shops connected across UdyogaMitra"
-                className="relative h-72 w-full bg-[#060916] sm:h-[420px]"
-                fallback={
-                  <div className="relative h-full w-full overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/renders/hero-city-cinema.jpg"
-                      alt="Photorealistic twilight architectural view of UdyogaMitra offices, workshops, and shops"
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#060916] via-transparent to-transparent" />
+            {/* Right Interactive Visual Canvas */}
+            <div className="lg:col-span-6">
+              {/* SLIDE 1 VISUAL: Floating Job Cards & Brand Hub */}
+              {activeIndex === 0 && (
+                <div className="relative rounded-3xl border border-[#E5DFD1] bg-white/90 p-5 shadow-[0_20px_50px_-22px_rgba(13,73,70,0.22)] backdrop-blur-sm sm:p-6">
+                  <div className="mb-4 flex items-center justify-between border-b border-[#E5DFD1]/80 pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <BrandMark size="sm" />
+                      <div>
+                        <p className="font-display text-sm font-bold text-[#173C3A]">
+                          Live Daily-Wage Match Feed
+                        </p>
+                        <p className="text-[11px] text-[#526A68]">
+                          Sample Preview • Direct Employer Pay
+                        </p>
+                      </div>
+                    </div>
+                    <Badge variant="saffron">Zero Fees</Badge>
                   </div>
-                }
-              >
-                <HeroCityCanvas
-                  pointerRef={pointerRef}
-                  tapImpulse={tapImpulse}
-                  isMobile={isMobile}
-                  prefersReduced={prefersReduced}
-                  activeDistrict={activeIndex}
-                />
-              </LazyWebGLView>
 
-              {/* Floating District Caption Overlay */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#060916]/90 px-4 py-3 text-xs">
-                <div className="flex items-center gap-2 text-slate-200">
-                  <MapPin className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  <span className="font-semibold">{currentSlide.districtLabel}</span>
+                  <div className="space-y-3">
+                    {[
+                      {
+                        title: 'Site Mason & Plastering Helper',
+                        area: 'Yelahanka, Bengaluru Urban',
+                        wage: '₹850 – ₹950 / day',
+                        badge: 'Food Included',
+                        icon: HardHat,
+                      },
+                      {
+                        title: 'Residential Electrical Wiring Support',
+                        area: 'Vijayanagar, Mysuru',
+                        wage: '₹900 – ₹1,100 / day',
+                        badge: 'Urgent Hiring',
+                        icon: Zap,
+                      },
+                      {
+                        title: 'Warehouse Packaging & Dispatch Assistant',
+                        area: 'Peenya Industrial Area',
+                        wage: '₹700 – ₹800 / day',
+                        badge: 'Daily Settlement',
+                        icon: Briefcase,
+                      },
+                    ].map((card, i) => {
+                      const CardIcon = card.icon;
+                      return (
+                        <motion.div
+                          key={card.title}
+                          initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.08, duration: 0.25 }}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5DFD1] bg-[#FAF7F0] px-4 py-3 transition hover:border-[#138985]/45 hover:bg-white"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D4946]/10 text-[#0D4946]">
+                              <CardIcon className="h-5 w-5" />
+                            </span>
+                            <div>
+                              <p className="text-sm font-bold text-[#173C3A]">{card.title}</p>
+                              <p className="flex items-center gap-1 text-xs text-[#526A68]">
+                                <MapPin className="h-3 w-3 text-[#E47B00]" />
+                                {card.area}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-display text-sm font-extrabold text-[#0D4946]">
+                              {card.wage}
+                            </p>
+                            <span className="text-[11px] font-semibold text-[#138985]">
+                              {card.badge}
+                            </span>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5EEAD4]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {prefersReduced
-                    ? 'Reduced motion active'
-                    : isMobile
-                      ? 'Tap 3D view to pulse lighting'
-                      : 'Move cursor for 3D camera shift'}
-                </span>
-              </div>
+              )}
+
+              {/* SLIDE 2 VISUAL: Interactive Radius Map */}
+              {activeIndex === 1 && (
+                <div className="relative overflow-hidden rounded-3xl border border-[#E5DFD1] bg-[#0D4946] p-5 text-white shadow-[0_20px_50px_-22px_rgba(13,73,70,0.35)] sm:p-6">
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Compass className="h-5 w-5 text-[#E47B00]" />
+                      <span className="font-display text-sm font-bold">
+                        Nearby Opportunity Radar (Sample View)
+                      </span>
+                    </div>
+                    <span className="rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-semibold">
+                      5 km – 15 km Radius
+                    </span>
+                  </div>
+
+                  {/* Interactive Vector Neighborhood Map Canvas */}
+                  <div className="relative h-60 overflow-hidden rounded-2xl border border-white/15 bg-[#093634]">
+                    <svg viewBox="0 0 400 220" className="h-full w-full opacity-45" aria-hidden="true">
+                      <defs>
+                        <pattern id="mapGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#138985" strokeWidth="0.8" />
+                        </pattern>
+                      </defs>
+                      <rect width="400" height="220" fill="url(#mapGrid)" />
+                      <circle cx="200" cy="110" r="48" fill="none" stroke="#138985" strokeDasharray="4 4" />
+                      <circle cx="200" cy="110" r="88" fill="none" stroke="#E47B00" strokeDasharray="5 5" opacity="0.65" />
+                      <path d="M 20 160 Q 150 90 380 120" fill="none" stroke="#14a39e" strokeWidth="2.5" opacity="0.6" />
+                      <path d="M 110 15 Q 200 110 265 210" fill="none" stroke="#14a39e" strokeWidth="2" opacity="0.45" />
+                    </svg>
+
+                    {/* Center Pin */}
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#E47B00] text-white shadow-lg ring-4 ring-[#E47B00]/30">
+                        <MapPin className="h-5 w-5" />
+                      </span>
+                      <span className="mt-1 block rounded-md bg-black/50 px-2 py-0.5 text-[10px] font-bold text-white">
+                        Your Location
+                      </span>
+                    </div>
+
+                    {/* Surrounding Job Pins */}
+                    <div className="absolute left-6 top-6 rounded-xl border border-white/20 bg-white/95 px-3 py-2 text-[#173C3A] shadow-md">
+                      <p className="text-xs font-bold">Plumbing • 1.8 km</p>
+                      <p className="text-[11px] font-semibold text-[#138985]">₹900/day</p>
+                    </div>
+                    <div className="absolute right-6 top-8 rounded-xl border border-white/20 bg-white/95 px-3 py-2 text-[#173C3A] shadow-md">
+                      <p className="text-xs font-bold">Masonry • 3.2 km</p>
+                      <p className="text-[11px] font-semibold text-[#E47B00]">₹950/day</p>
+                    </div>
+                    <div className="absolute bottom-5 left-10 rounded-xl border border-white/20 bg-white/95 px-3 py-2 text-[#173C3A] shadow-md">
+                      <p className="text-xs font-bold">Warehouse • 4.6 km</p>
+                      <p className="text-[11px] font-semibold text-[#0D4946]">₹750/day</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* SLIDE 3 VISUAL: 5 Trade Showcase Cards */}
+              {activeIndex === 2 && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {SHOWCASE_TRADES.map((trade) => {
+                    const TradeIcon = trade.icon;
+                    return (
+                      <div
+                        key={trade.role}
+                        className="rounded-2xl border border-[#E5DFD1] bg-white p-4 shadow-xs transition hover:border-[#138985]/45 hover:shadow-md"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${trade.accent}`}>
+                              <TradeIcon className="h-4.5 w-4.5" />
+                            </span>
+                            <div>
+                              <p className="font-display text-sm font-bold text-[#173C3A]">
+                                {trade.role}
+                              </p>
+                              <p className="text-[11px] text-[#526A68]">{trade.experience}</p>
+                            </div>
+                          </div>
+                          <span className="rounded-full bg-[#FAF7F0] px-2 py-0.5 text-[10px] font-semibold text-[#0D4946]">
+                            Available
+                          </span>
+                        </div>
+                        <div className="mt-2.5 flex items-center justify-between text-xs">
+                          <span className="font-bold text-[#0D4946]">{trade.wage}</span>
+                          <span className="text-[11px] text-[#526A68]">{trade.area}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* SLIDE 4 VISUAL: Profile Ring + AI Match + 5-Step Progress */}
+              {activeIndex === 3 && (
+                <div className="rounded-3xl border border-[#E5DFD1] bg-white p-6 shadow-[0_20px_50px_-22px_rgba(13,73,70,0.22)]">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5DFD1] pb-4">
+                    <RadialProgressRing
+                      percentage={92}
+                      label="Worker Profile Strength"
+                      sublabel="Verified skills & location ready"
+                      accentColor="#138985"
+                    />
+                    <div className="rounded-2xl bg-[#EEF8F7] px-4 py-2.5 text-right">
+                      <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#526A68]">
+                        AI Skill Match
+                      </span>
+                      <span className="font-display text-2xl font-extrabold text-[#0D4946]">
+                        94% Fit
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {['House Wiring', 'Electrical Maintenance', 'Kannada & Hindi', 'Bengaluru Urban'].map(
+                      (chip) => (
+                        <span
+                          key={chip}
+                          className="rounded-full border border-[#138985]/30 bg-[#FAF7F0] px-3 py-1 text-xs font-semibold text-[#0D4946]"
+                        >
+                          {chip}
+                        </span>
+                      )
+                    )}
+                  </div>
+
+                  <div className="mt-5">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#526A68]">
+                      Hiring Progress Tracker
+                    </p>
+                    <div className="grid grid-cols-5 gap-1.5 text-center text-[11px] font-semibold">
+                      {['Profile', 'AI Match', 'Applied', 'Hired', 'Paid'].map((step, idx) => (
+                        <div
+                          key={step}
+                          className={`rounded-xl px-1.5 py-2 ${
+                            idx < 4
+                              ? 'bg-[#0D4946] text-white'
+                              : 'border border-[#E47B00]/40 bg-[#FFF5E8] text-[#B85F00]'
+                          }`}
+                        >
+                          <CheckCircle2 className="mx-auto mb-0.5 h-3.5 w-3.5" />
+                          {step}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </AnimatePresence>
 
         {/* Bottom Slider Controls: Dots + Arrows */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DFD1]/80 pt-5">
           <div className="flex items-center gap-2" role="tablist" aria-label="Choose slide">
             {SLIDE_META.map((item, idx) => {
               const active = idx === activeIndex;
@@ -326,38 +480,36 @@ export function HeroSlider({ stats }: { stats: PlatformStats }) {
                   aria-label={`Slide ${idx + 1}: ${item.headline}`}
                   onClick={() => goToSlide(idx)}
                   className={`h-2.5 rounded-full transition-all ${
-                    active ? 'w-9 bg-[#F59E0B]' : 'w-2.5 bg-white/25 hover:bg-[#2AD1CA]'
+                    active ? 'w-9 bg-[#0D4946]' : 'w-2.5 bg-[#0D4946]/25 hover:bg-[#138985]'
                   }`}
                 />
               );
             })}
-            <span className="ml-2 text-xs font-semibold text-slate-300">
+            <span className="ml-2 text-xs font-semibold text-[#526A68]">
               {activeIndex + 1} / {SLIDE_META.length}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:pr-40 lg:pr-44">
-            <button
+          <div className="flex items-center gap-2">
+            <SecondaryButton
               type="button"
               onClick={() => goToSlide(activeIndex - 1)}
               aria-label="Previous slide"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:border-[#2AD1CA] hover:bg-white/20"
+              className="min-h-9 w-9 rounded-full px-0"
             >
               <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
+            </SecondaryButton>
+            <SecondaryButton
               type="button"
               onClick={() => goToSlide(activeIndex + 1)}
               aria-label="Next slide"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:border-[#2AD1CA] hover:bg-white/20"
+              className="min-h-9 w-9 rounded-full px-0"
             >
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </SecondaryButton>
           </div>
         </div>
       </div>
     </section>
   );
 }
-
-export default HeroSlider;

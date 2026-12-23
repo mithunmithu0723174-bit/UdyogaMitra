@@ -1,17 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import React, { Suspense } from 'react';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/plus-jakarta-sans/500.css';
-import '@fontsource/plus-jakarta-sans/600.css';
-import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/plus-jakarta-sans/800.css';
-import '@fontsource/noto-sans-kannada/400.css';
-import '@fontsource/noto-sans-kannada/500.css';
-import '@fontsource/noto-sans-kannada/600.css';
-import '@fontsource/noto-sans-kannada/700.css';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { NavbarServer } from '@/components/layout/NavbarServer';
@@ -22,7 +11,18 @@ import { SplashLogoScreen } from '@/components/ui/LogoLoader';
 import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import { PageTransition } from '@/components/layout/PageTransition';
 
-// Local @fontsource fonts bundled above for offline & cloud build reliability.
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
 
 const appUrl =
   process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://udyogamitra.vercel.app';
@@ -72,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`${inter.variable} ${plusJakarta.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[#FAF7F0] text-[#0F2928]">
         <LanguageProvider>
           <Suspense fallback={null}>
