@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
 import {
   ArrowRight,
   Bell,
@@ -49,6 +49,21 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
     }
     await fetch('/api/auth/logout', { method: 'POST' });
     navigateHard('/');
+  };
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [mobileOpen]);
+
+  const handleDrawerDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x > 65 || info.velocity.x > 380) {
+      setMobileOpen(false);
+    }
   };
 
   const navItems = [
@@ -199,122 +214,161 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
         </div>
       </div>
 
-      {/* Animated Mobile Drawer */}
+      {/* Slide-In App Navigation Drawer (<lg) */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
-            transition={{ duration: 0.22 }}
-            className="overflow-hidden border-t border-[#E5DFD1] bg-white px-4 py-4 shadow-lg lg:hidden"
+          <div
+            className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation Drawer"
           >
-            <div className="flex flex-col gap-1.5">
-              {navItems.map((item) => {
-                const active =
-                  item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                      active
-                        ? 'bg-[#0D4946]/8 text-[#0D4946]'
-                        : 'text-[#0F2928] hover:bg-[#FAF7F0]'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-              <div className="grid grid-cols-2 gap-1.5 pt-1">
-                <Link
-                  href="/assistant"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3 py-2 text-center text-xs font-semibold text-[#0F2928]"
-                >
-                  AI Assistant
-                </Link>
-                <Link
-                  href="/help"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3 py-2 text-center text-xs font-semibold text-[#0F2928]"
-                >
-                  {t.nav.help}
-                </Link>
-              </div>
-              <div className="my-2 border-t border-[#E5DFD1]" />
-              {user.authenticated ? (
-                <>
-                  <Link
-                    href={dashboardHref}
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-xl bg-[#0D4946] px-4 py-3 text-center text-sm font-semibold text-white"
-                  >
-                    {t.nav.dashboard} ({user.fullName ?? user.role})
-                  </Link>
-                  <div className="grid grid-cols-3 gap-2">
-                    <Link
-                      href="/saved-jobs"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center justify-center gap-1 rounded-xl border border-[#E5DFD1] py-2.5 text-xs font-semibold text-[#0F2928]"
-                    >
-                      <Bookmark className="h-3.5 w-3.5" /> Saved
-                    </Link>
-                    <Link
-                      href="/notifications"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center justify-center gap-1 rounded-xl border border-[#E5DFD1] py-2.5 text-xs font-semibold text-[#0F2928]"
-                    >
-                      <Bell className="h-3.5 w-3.5" /> Alerts
-                    </Link>
-                    <Link
-                      href="/settings"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center justify-center gap-1 rounded-xl border border-[#E5DFD1] py-2.5 text-xs font-semibold text-[#0F2928]"
-                    >
-                      <Settings className="h-3.5 w-3.5" /> Settings
-                    </Link>
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label="Close side menu"
+              onClick={() => setMobileOpen(false)}
+              className="absolute inset-0 cursor-default"
+            />
+            <motion.aside
+              drag={prefersReduced ? false : 'x'}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={{ left: 0, right: 0.45 }}
+              onDragEnd={handleDrawerDragEnd}
+              initial={prefersReduced ? false : { x: '100%' }}
+              animate={{ x: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { x: '100%' }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex h-full w-[84vw] max-w-sm flex-col justify-between overflow-y-auto bg-white p-5 shadow-2xl"
+            >
+              <div>
+                <div className="mb-4 flex items-center justify-between border-b border-[#E5DFD1] pb-3.5">
+                  <div className="flex items-center gap-2.5">
+                    <BrandMark size="sm" />
+                    <span className="font-display text-base font-extrabold text-[#0D4946]">
+                      {t.brandName}
+                    </span>
                   </div>
                   <button
                     type="button"
-                    onClick={handleLogout}
-                    className="mt-1 rounded-xl border border-red-200 bg-red-50 py-2.5 text-xs font-semibold text-[#D9383A]"
+                    onClick={() => setMobileOpen(false)}
+                    aria-label="Close Menu"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] text-[#0D4946]"
                   >
-                    {t.nav.logout}
+                    <X className="h-5 w-5" />
                   </button>
-                </>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  <div className="grid grid-cols-2 gap-2">
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  {navItems.map((item) => {
+                    const active =
+                      item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={`flex min-h-11 items-center rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                          active
+                            ? 'bg-[#0D4946] text-white shadow-2xs'
+                            : 'text-[#0F2928] hover:bg-[#FAF7F0]'
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                  <div className="grid grid-cols-2 gap-2 pt-2">
                     <Link
-                      href="/login"
+                      href="/assistant"
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-xl border border-[#E5DFD1] bg-white py-2.5 text-center text-sm font-semibold text-[#0F2928]"
+                      className="flex min-h-10 items-center justify-center rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3 py-2 text-xs font-semibold text-[#0F2928]"
                     >
-                      {t.nav.login}
+                      AI Assistant
                     </Link>
+                    <Link
+                      href="/help"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex min-h-10 items-center justify-center rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3 py-2 text-xs font-semibold text-[#0F2928]"
+                    >
+                      {t.nav.help}
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 border-t border-[#E5DFD1] pt-4">
+                {user.authenticated ? (
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      href={dashboardHref}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex min-h-11 items-center justify-center rounded-xl bg-[#0D4946] px-4 py-3 text-center text-sm font-semibold text-white"
+                    >
+                      {t.nav.dashboard} ({user.fullName ?? user.role})
+                    </Link>
+                    <div className="grid grid-cols-3 gap-2">
+                      <Link
+                        href="/saved-jobs"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-[#E5DFD1] text-xs font-semibold text-[#0F2928]"
+                      >
+                        <Bookmark className="h-3.5 w-3.5" /> Saved
+                      </Link>
+                      <Link
+                        href="/notifications"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-[#E5DFD1] text-xs font-semibold text-[#0F2928]"
+                      >
+                        <Bell className="h-3.5 w-3.5" /> Alerts
+                      </Link>
+                      <Link
+                        href="/settings"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-10 items-center justify-center gap-1 rounded-xl border border-[#E5DFD1] text-xs font-semibold text-[#0F2928]"
+                      >
+                        <Settings className="h-3.5 w-3.5" /> Settings
+                      </Link>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="mt-1 min-h-10 rounded-xl border border-red-200 bg-red-50 py-2.5 text-xs font-semibold text-[#D9383A]"
+                    >
+                      {t.nav.logout}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        href="/login"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-11 items-center justify-center rounded-xl border border-[#E5DFD1] bg-white text-sm font-semibold text-[#0F2928]"
+                      >
+                        {t.nav.login}
+                      </Link>
+                      <Link
+                        href="/register"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-11 items-center justify-center rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] text-sm font-semibold text-[#0F2928]"
+                      >
+                        {t.nav.register}
+                      </Link>
+                    </div>
                     <Link
                       href="/register"
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] py-2.5 text-center text-sm font-semibold text-[#0F2928]"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#E47B00] text-center text-sm font-semibold text-white shadow-xs"
                     >
-                      {t.nav.register}
+                      {t.nav.getStarted}
+                      <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
-                  <Link
-                    href="/register"
-                    onClick={() => setMobileOpen(false)}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E47B00] py-3 text-center text-sm font-semibold text-white shadow-xs"
-                  >
-                    {t.nav.getStarted}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              )}
-            </div>
-          </motion.div>
+                )}
+              </div>
+            </motion.aside>
+          </div>
         )}
       </AnimatePresence>
     </header>

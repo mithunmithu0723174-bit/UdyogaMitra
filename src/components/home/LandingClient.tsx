@@ -32,9 +32,15 @@ import {
   Zap,
 } from 'lucide-react';
 import { AccentButton, Badge, Card, PrimaryButton, SecondaryButton } from '@/components/ui/Primitives';
+import {
+  FeedbackBanner,
+  HorizontalCardCarousel,
+  PullToRefresh,
+} from '@/components/ui/AppShellPrimitives';
 import { AnimatedCounter, RevealSection, StaggerGrid, StaggerItem } from '@/components/ui/MotionPrimitives';
 import { JobCard } from '@/components/jobs/JobCard';
 import { HeroSlider } from '@/components/home/HeroSlider';
+import { WelcomeSlides } from '@/components/home/WelcomeSlides';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getCategoryLabel } from '@/lib/data/seed-taxonomy';
 import type { HomepageReviewItem } from '@/lib/data/jobs-repository';
@@ -142,6 +148,43 @@ export function LandingClient({
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [feedback, setFeedback] = useState<{ tone: 'success' | 'error' | 'info'; message: string } | null>(null);
+
+  const handleToggleSave = async (jobId: string) => {
+    const currentlySaved = savedIds.has(jobId);
+    try {
+      const res = await fetch(
+        currentlySaved ? `/api/saved-jobs?jobId=${encodeURIComponent(jobId)}` : '/api/saved-jobs',
+        {
+          method: currentlySaved ? 'DELETE' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: currentlySaved ? undefined : JSON.stringify({ jobId }),
+        }
+      );
+      if (res.status === 401 || res.status === 403) {
+        setFeedback({ tone: 'info', message: 'Sign in as a Worker to save jobs to your Saved Jobs list.' });
+        return;
+      }
+      if (!res.ok) {
+        setFeedback({ tone: 'error', message: 'Could not update saved job. Please try again.' });
+        return;
+      }
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (currentlySaved) next.delete(jobId);
+        else next.add(jobId);
+        return next;
+      });
+      setFeedback({
+        tone: 'success',
+        message: currentlySaved ? 'Removed from Saved Jobs.' : 'Job saved to your Saved Jobs list.',
+      });
+    } catch {
+      setFeedback({ tone: 'error', message: 'Network error while saving job.' });
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,13 +235,32 @@ export function LandingClient({
     recognition.start();
   };
 
-  const featuredJobs = jobs.slice(0, 3);
-  const recentJobs = jobs.length > 3 ? jobs.slice(3, 6) : jobs.slice(0, 3);
+  const featuredJobs = jobs.slice(0, 6);
+  const communityItems =
+    reviewsSource === 'supabase' && reviews.length > 0
+      ? reviews.map((rev) => ({
+          id: rev.id,
+          rating: rev.rating,
+          text: rev.comment,
+          footerLabel: `Verified Completion Review • ${new Date(rev.created_at).toLocaleDateString()}`,
+          isSample: false,
+        }))
+      : SAMPLE_PREVIEW_STORIES.map((story) => ({
+          id: story.id,
+          rating: story.rating,
+          text: story.quote,
+          footerLabel: story.label,
+          isSample: true,
+        }));
 
   return (
-    <div className="bg-[#FAF7F0] text-[#173C3A]">
-      {/* 1. 4-Slide Full-Width Cinematic Hero Carousel */}
-      <HeroSlider stats={stats} />
+    <PullToRefresh onRefresh={() => router.refresh()}>
+      <div className="bg-[#FAF7F0] text-[#173C3A]">
+        {/* 0. First-Time User 3-Slide Welcome Tour */}
+        <WelcomeSlides manualOpen={tourOpen} onDismiss={() => setTourOpen(false)} />
+
+        {/* 1. Swiper Image Banner Slider */}
+        <HeroSlider stats={stats} onOpenTour={() => setTourOpen(true)} />
 
       {/* 2. Advanced Search Bar */}
       <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
@@ -391,104 +453,108 @@ export function LandingClient({
         </div>
       </RevealSection>
 
-      {/* 5. Popular Job Categories */}
+      {/* 5. Popular Job Categories — Sideways-Swiping Carousel */}
       <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Badge variant="teal">{t.sections.popularCategories}</Badge>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
-              Explore Skilled &amp; Daily-Wage Trades
-            </h2>
-          </div>
-          <Link href="/find-jobs" className="text-sm font-semibold text-[#0D4946] hover:text-[#138985]">
-            Browse all {categories.length} categories →
-          </Link>
-        </div>
-
-        <StaggerGrid className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {categories.slice(0, 10).map((cat) => {
+        <HorizontalCardCarousel
+          items={categories.slice(0, 10)}
+          keyExtractor={(cat) => cat.id}
+          badge={<Badge variant="teal">{t.sections.popularCategories}</Badge>}
+          title="Explore Skilled & Daily-Wage Trades"
+          actionSlot={
+            <Link href="/find-jobs" className="text-sm font-semibold text-[#0D4946] hover:text-[#138985]">
+              Browse all {categories.length} →
+            </Link>
+          }
+          slidesPerViewMobile={1.4}
+          slidesPerViewTablet={3}
+          slidesPerViewDesktop={5}
+          ariaLabel="Popular Trade Categories"
+          renderItem={(cat) => {
             const Icon = resolveCategoryIcon(cat.slug);
             return (
-              <StaggerItem key={cat.id}>
-                <Link href={`/find-jobs?category=${encodeURIComponent(cat.slug)}`} className="block">
-                  <Card className="group flex h-full flex-col justify-between p-4 hover:-translate-y-0.5 hover:border-[#138985]">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF8F7] text-[#0D4946] transition group-hover:bg-[#0D4946] group-hover:text-white">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div className="mt-4">
-                      <p className="font-display text-sm font-bold text-[#173C3A]">
-                        {getCategoryLabel(cat, language)}
-                      </p>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-[#526A68]">{cat.description}</p>
-                    </div>
-                  </Card>
-                </Link>
-              </StaggerItem>
+              <Link href={`/find-jobs?category=${encodeURIComponent(cat.slug)}`} className="block h-full">
+                <Card className="group flex h-full flex-col justify-between p-4 transition hover:-translate-y-0.5 hover:border-[#138985]">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF8F7] text-[#0D4946] transition group-hover:bg-[#0D4946] group-hover:text-white">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="mt-4">
+                    <p className="font-display text-sm font-bold text-[#173C3A]">
+                      {getCategoryLabel(cat, language)}
+                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-[#526A68]">{cat.description}</p>
+                  </div>
+                </Card>
+              </Link>
             );
-          })}
-        </StaggerGrid>
+          }}
+        />
       </RevealSection>
 
-      {/* 6. Featured & Recently Posted Jobs */}
+      {/* 6. Featured & Recently Posted Jobs — Sideways-Swiping Carousel */}
       <RevealSection className="border-y border-[#E5DFD1] bg-white py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-5">
+          {feedback && (
+            <FeedbackBanner
+              tone={feedback.tone}
+              message={feedback.message}
+              onDismiss={() => setFeedback(null)}
+            />
+          )}
+
+          <HorizontalCardCarousel
+            items={featuredJobs}
+            keyExtractor={(job) => job.id}
+            badge={
               <Badge variant={jobsSource === 'supabase' ? 'green' : 'amber'}>
                 {jobsSource === 'supabase' ? 'Live Database Listings' : 'Sample Preview Listings'}
               </Badge>
-              <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
-                Featured &amp; Recently Posted Jobs
-              </h2>
-            </div>
-            <Link href="/find-jobs">
-              <PrimaryButton>View All Open Jobs</PrimaryButton>
-            </Link>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {featuredJobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
-          </div>
-
-          {recentJobs.length > 0 && jobs.length > 3 && (
-            <div className="mt-8">
-              <h3 className="mb-4 font-display text-lg font-bold text-[#173C3A]">
-                Recently Posted Opportunities
-              </h3>
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {recentJobs.map((job) => (
-                  <JobCard key={`recent-${job.id}`} job={job} />
-                ))}
-              </div>
-            </div>
-          )}
+            }
+            title="Featured & Recently Posted Jobs"
+            actionSlot={
+              <Link href="/find-jobs">
+                <PrimaryButton>View All Open Jobs</PrimaryButton>
+              </Link>
+            }
+            slidesPerViewMobile={1.12}
+            slidesPerViewTablet={2}
+            slidesPerViewDesktop={3}
+            showDots
+            ariaLabel="Featured Jobs"
+            renderItem={(job) => (
+              <JobCard
+                job={job}
+                isSaved={savedIds.has(job.id)}
+                onToggleSave={handleToggleSave}
+              />
+            )}
+          />
         </div>
       </RevealSection>
 
-      {/* 7. Recommended Skilled Workers Showcase */}
+      {/* 7. Recommended Skilled Workers Showcase — Sideways-Swiping Carousel */}
       <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
+        <HorizontalCardCarousel
+          items={workers.slice(0, 6)}
+          keyExtractor={(w) => w.id}
+          badge={
             <Badge variant={workersSource === 'supabase' ? 'green' : 'amber'}>
               {workersSource === 'supabase' ? 'Verified Local Talent' : 'Sample Skilled Worker Previews'}
             </Badge>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
-              Recommended Skilled Tradespeople
-            </h2>
-            <p className="mt-1 text-sm text-[#526A68]">
-              Electricians, plumbers, masons, painters, and carpenters ready for verified hiring.
-            </p>
-          </div>
-          <Link href="/find-workers">
-            <AccentButton>Browse All Workers</AccentButton>
-          </Link>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {workers.slice(0, 6).map((w) => (
-            <Card key={w.id} className="flex flex-col justify-between p-5">
+          }
+          title="Recommended Skilled Tradespeople"
+          subtitle="Electricians, plumbers, masons, painters, and carpenters ready for verified hiring."
+          actionSlot={
+            <Link href="/find-workers">
+              <AccentButton>Browse All Workers</AccentButton>
+            </Link>
+          }
+          slidesPerViewMobile={1.12}
+          slidesPerViewTablet={2}
+          slidesPerViewDesktop={3}
+          showDots
+          ariaLabel="Recommended Skilled Workers"
+          renderItem={(w) => (
+            <Card className="flex h-full flex-col justify-between p-5">
               <div>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <Badge variant={w.isDemo ? 'amber' : 'teal'}>
@@ -530,8 +596,8 @@ export function LandingClient({
                 </Link>
               </div>
             </Card>
-          ))}
-        </div>
+          )}
+        />
       </RevealSection>
 
       {/* 8. Benefits & Platform Trust Pillars */}
@@ -607,49 +673,38 @@ export function LandingClient({
 
       {/* 9. Community Reviews / Sample Experience Previews */}
       <RevealSection className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
+        <HorizontalCardCarousel
+          items={communityItems}
+          keyExtractor={(item) => item.id}
+          badge={
             <Badge variant={reviewsSource === 'supabase' && reviews.length > 0 ? 'green' : 'amber'}>
               {reviewsSource === 'supabase' && reviews.length > 0
                 ? 'Verified Work Completion Reviews'
                 : 'Sample Experience Previews'}
             </Badge>
-            <h2 className="mt-2 font-display text-2xl font-extrabold text-[#173C3A] sm:text-3xl">
-              Trusted Across Local Communities
-            </h2>
-          </div>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          {reviewsSource === 'supabase' && reviews.length > 0
-            ? reviews.map((rev) => (
-                <Card key={rev.id} className="p-6">
-                  <div className="mb-3 flex items-center gap-1 text-[#E47B00]">
-                    {Array.from({ length: Math.max(1, Math.min(5, rev.rating)) }).map((_, i) => (
+          }
+          title="Trusted Across Local Communities"
+          slidesPerViewMobile={1.1}
+          slidesPerViewTablet={2}
+          slidesPerViewDesktop={3}
+          ariaLabel="Community Stories"
+          renderItem={(item) => (
+            <Card className="flex h-full flex-col justify-between p-6">
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <div className="flex items-center gap-1 text-[#E47B00]">
+                    {Array.from({ length: Math.max(1, Math.min(5, item.rating)) }).map((_, i) => (
                       <Star key={i} className="h-4 w-4 fill-current" />
                     ))}
                   </div>
-                  <p className="text-sm leading-relaxed text-[#173C3A]">{rev.comment}</p>
-                  <p className="mt-4 text-xs font-semibold text-[#526A68]">
-                    Verified Completion Review • {new Date(rev.created_at).toLocaleDateString()}
-                  </p>
-                </Card>
-              ))
-            : SAMPLE_PREVIEW_STORIES.map((story) => (
-                <Card key={story.id} className="p-6">
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="flex items-center gap-1 text-[#E47B00]">
-                      {Array.from({ length: story.rating }).map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-current" />
-                      ))}
-                    </div>
-                    <Badge variant="amber">Sample Preview</Badge>
-                  </div>
-                  <p className="text-sm leading-relaxed text-[#173C3A]">{story.quote}</p>
-                  <p className="mt-4 text-xs font-semibold text-[#526A68]">{story.label}</p>
-                </Card>
-              ))}
-        </div>
+                  {item.isSample && <Badge variant="amber">Sample Preview</Badge>}
+                </div>
+                <p className="text-sm leading-relaxed text-[#173C3A]">{item.text}</p>
+              </div>
+              <p className="mt-4 text-xs font-semibold text-[#526A68]">{item.footerLabel}</p>
+            </Card>
+          )}
+        />
       </RevealSection>
 
       {/* 10. FAQ Accordion */}
@@ -729,6 +784,7 @@ export function LandingClient({
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </PullToRefresh>
   );
 }

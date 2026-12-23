@@ -7,7 +7,6 @@ import { NavbarServer } from '@/components/layout/NavbarServer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { FloatingAssistant } from '@/components/chatbot/FloatingAssistant';
-import { SplashLogoScreen } from '@/components/ui/LogoLoader';
 import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import { PageTransition } from '@/components/layout/PageTransition';
 
@@ -78,7 +77,6 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <RouteProgressBar />
           </Suspense>
-          <SplashLogoScreen />
           <Suspense fallback={<Navbar user={{ authenticated: false }} />}>
             <NavbarServer />
           </Suspense>

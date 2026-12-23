@@ -17,6 +17,13 @@ import {
   RadialProgressRing,
   VerticalColumnChart,
 } from '@/components/charts/AnalyticsCharts';
+import {
+  BottomSheet,
+  EmptyState,
+  FeedbackBanner,
+  StepWizard,
+} from '@/components/ui/AppShellPrimitives';
+import { WelcomeSlides } from '@/components/home/WelcomeSlides';
 import { buildGoogleMapsDirectionsUrl } from '@/components/maps/JobMap';
 
 describe('UdyogaMitra SaaS UI & Navigation', () => {
@@ -231,5 +238,59 @@ describe('UdyogaMitra SaaS UI & Navigation', () => {
 
     const rowsHtml = renderToStaticMarkup(React.createElement(ListRowsSkeleton, { count: 2 }));
     expect(rowsHtml).toContain('aria-busy="true"');
+  });
+
+  it('renders WelcomeSlides onboarding, StepWizard, BottomSheet, FeedbackBanner, and EmptyState', () => {
+    const welcomeHtml = renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        null,
+        React.createElement(WelcomeSlides, { manualOpen: true })
+      )
+    );
+    expect(welcomeHtml).toContain('Fair Daily-Wage Work Nearby');
+    expect(welcomeHtml).toContain('Skip');
+    expect(welcomeHtml).toContain('Next');
+
+    const wizardHtml = renderToStaticMarkup(
+      React.createElement(StepWizard, {
+        onSubmit: () => {},
+        steps: [
+          { id: 's1', title: 'Basic Details', content: React.createElement('span', null, 'Step 1 Content') },
+          { id: 's2', title: 'Wage & Location', content: React.createElement('span', null, 'Step 2 Content') },
+        ],
+      })
+    );
+    expect(wizardHtml).toContain('Step 1 of 2');
+    expect(wizardHtml).toContain('50%');
+
+    const sheetHtml = renderToStaticMarkup(
+      React.createElement(
+        BottomSheet,
+        { open: true, onClose: () => {}, title: 'Filter Work' },
+        React.createElement('span', null, 'Filter body')
+      )
+    );
+    expect(sheetHtml).toContain('Filter Work');
+    expect(sheetHtml).toContain('Filter body');
+
+    const bannerHtml = renderToStaticMarkup(
+      React.createElement(FeedbackBanner, {
+        tone: 'error',
+        message: 'Could not reach database',
+        onRetry: () => {},
+      })
+    );
+    expect(bannerHtml).toContain('Could not reach database');
+    expect(bannerHtml).toContain('Retry');
+
+    const emptyHtml = renderToStaticMarkup(
+      React.createElement(EmptyState, {
+        icon: React.createElement('span', null, '!'),
+        title: 'Nothing Saved Yet',
+        description: 'Bookmark shifts to revisit them quickly.',
+      })
+    );
+    expect(emptyHtml).toContain('Nothing Saved Yet');
   });
 });

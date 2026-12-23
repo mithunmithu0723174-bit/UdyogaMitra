@@ -22,6 +22,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), "Inter", "Segoe UI", "Nirmala UI", "Noto Sans Kannada", "Tunga", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --font-display: var(--font-jakarta), "Plus Jakarta Sans", var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), "Plus Jakarta Sans", var(--font-inter), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -215,4 +216,34 @@ h1, h2, h3, h4, .font-display {
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 36px 36px;
+}
+
+/* App-like touch carousel ergonomics & Android back-gesture safety */
+.um-swiper {
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+}
+
+.um-swiper-safe-edges {
+  padding-inline: 10px;
+}
+
+@media (min-width: 640px) {
+  .um-swiper-safe-edges {
+    padding-inline: 0;
+  }
+}
+
+.um-swiper .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(13, 73, 70, 0.25);
+  opacity: 1;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.um-swiper .swiper-pagination-bullet-active {
+  width: 24px;
+  background: #e47b00;
 }
