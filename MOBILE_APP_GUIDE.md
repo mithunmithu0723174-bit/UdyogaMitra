@@ -33,7 +33,7 @@ If you want to build `.apk` or `.aab` files directly on your Windows computer, i
    - Open **SDK Manager** → **SDK Platforms** → install **Android API 37** (matching `android/variables.gradle`).
    - Open **SDK Manager** → **SDK Tools** → check **Android SDK Build-Tools**, **Android SDK Platform-Tools** (`adb`), and **Android Emulator**.
    - Set environment variables: `JAVA_HOME` (to your JDK 21 folder) and `ANDROID_HOME` (usually `%LOCALAPPDATA%\Android\Sdk`), and add `%ANDROID_HOME%\platform-tools` to `PATH`.
-3. **Node.js 20+** (already installed on this PC).
+3. **Node.js 24+** (already installed on this PC — required by `@capacitor/cli@9.2.1`).
 
 > **Don't want to install Android Studio right now?** Use Option A below to download a ready-to-install Debug APK straight from GitHub Actions!
 
