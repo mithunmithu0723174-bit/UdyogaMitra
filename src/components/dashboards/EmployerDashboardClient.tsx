@@ -8,6 +8,7 @@ import {
   AlertCircle,
   BarChart3,
   Briefcase,
+  Camera,
   CheckCircle2,
   ClipboardCheck,
   Edit3,
@@ -27,6 +28,7 @@ import { LogoLoader } from '@/components/ui/LogoLoader';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { HorizontalBarChart, VerticalColumnChart } from '@/components/charts/AnalyticsCharts';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { capturePhotoAsFile } from '@/lib/capacitor/native-bridge';
 import type {
   EmployerProfile,
   Job,
@@ -489,41 +491,42 @@ export function EmployerDashboardClient({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#E5DFD1] bg-gradient-to-br from-white via-[#FAF7F0] to-[#138985]/10 p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Premium Emerald Employer Hero Header */}
+      <div className="bg-hero-mesh relative overflow-hidden rounded-[2rem] p-6 text-white shadow-[0_24px_60px_-22px_rgba(3,31,28,0.5)] sm:p-8">
+        <div className="bg-aurora-grid pointer-events-none absolute inset-0 opacity-30" />
+        <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
                 {employer.business_name}
               </h1>
               {employer.verification_badge ? (
-                <Badge variant="teal">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Verified Employer
+                <Badge variant="glass">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#34D399]" /> Verified Employer
                 </Badge>
               ) : (
-                <Badge variant="saffron">
+                <Badge variant="saffron" className="bg-[#F97316] text-white border-transparent">
                   Status: {employer.verification_status.toUpperCase()}
                 </Badge>
               )}
             </div>
-            <p className="mt-1 text-sm text-[#526A68]">
-              Owner: <span className="font-semibold text-[#0F2928]">{employer.owner_name}</span> •{' '}
+            <p className="mt-1.5 text-sm text-emerald-100/80">
+              Owner: <span className="font-bold text-white">{employer.owner_name}</span> •{' '}
               {employer.business_category} • {employer.business_location}
             </p>
           </div>
 
           <Link
             href="/profile/employer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E5DFD1] bg-white px-4 py-2 text-sm font-semibold text-[#0D4946] shadow-sm transition hover:border-[#138985] hover:bg-[#FAF7F0]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur-md transition hover:bg-white hover:text-[#064E46]"
           >
-            <Edit3 className="h-4 w-4 text-[#138985]" /> Edit Business Profile
+            <Edit3 className="h-4 w-4 text-[#FDBA74]" /> Edit Business Profile
           </Link>
         </div>
       </div>
 
       {banner && (
-        <div className="mt-4 rounded-xl border border-[#138985]/30 bg-[#138985]/10 px-4 py-3 text-sm font-semibold text-[#0D4946]">
+        <div className="mt-4 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5] px-4 py-3 text-sm font-bold text-[#065F46]">
           {banner}
         </div>
       )}
@@ -576,48 +579,56 @@ export function EmployerDashboardClient({
             </Card>
           </div>
 
-          {/* Tabs */}
-          <div className="mt-6 flex flex-wrap gap-2 border-b border-[#E5DFD1] pb-3">
-            {[
-              { id: 'jobs', label: `Post & Manage Jobs (${jobs.length})`, icon: Briefcase },
-              {
-                id: 'applications',
-                label: `Applications (${applications.length})`,
-                icon: ClipboardCheck,
-              },
-              { id: 'workers', label: 'Find Workers', icon: Users },
-              { id: 'history', label: 'Hiring History', icon: BarChart3 },
-              { id: 'messages', label: `Messages (${conversations.length})`, icon: MessageSquare },
-              { id: 'verification', label: 'Verification Docs', icon: ShieldCheck },
-            ].map((item) => {
-              const active = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleTabSwitch(item.id as EmployerTab)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
-                    active
-                      ? 'bg-[#0D4946] text-white shadow-sm'
-                      : 'border border-[#E5DFD1] bg-white text-[#526A68] hover:border-[#138985]/40 hover:bg-[#FAF7F0] hover:text-[#0D4946]'
-                  }`}
-                >
-                  <item.icon className={`h-4 w-4 ${active ? 'text-[#E47B00]' : ''}`} />
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
+          {/* Modern SaaS Sidebar + Employer Workspace Content */}
+          <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
+            <aside className="rounded-3xl border border-[#D8E5E2] bg-white p-3 shadow-sm lg:sticky lg:top-24">
+              <p className="mb-2 hidden px-3 pt-1 text-[11px] font-extrabold uppercase tracking-widest text-[#647E7A] lg:block">
+                Employer Console
+              </p>
+              <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+                {[
+                  { id: 'jobs', label: `Post & Manage Jobs (${jobs.length})`, icon: Briefcase },
+                  {
+                    id: 'applications',
+                    label: `Applications (${applications.length})`,
+                    icon: ClipboardCheck,
+                  },
+                  { id: 'workers', label: 'Find Workers', icon: Users },
+                  { id: 'history', label: 'Hiring History', icon: BarChart3 },
+                  { id: 'messages', label: `Messages (${conversations.length})`, icon: MessageSquare },
+                  { id: 'verification', label: 'Verification Docs', icon: ShieldCheck },
+                ].map((item) => {
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleTabSwitch(item.id as EmployerTab)}
+                      className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-xs font-bold transition lg:w-full lg:text-sm ${
+                        active
+                          ? 'bg-gradient-to-r from-[#064E46] to-[#0F766E] text-white shadow-sm'
+                          : 'text-[#46635F] hover:bg-[#F2F7F6] hover:text-[#064E46]'
+                      }`}
+                    >
+                      <item.icon
+                        className={`h-4 w-4 shrink-0 ${active ? 'text-[#FDBA74]' : 'text-[#0D9488]'}`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={tab}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.22 }}
-              className="mt-6"
-            >
+            <div className="min-w-0">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                  animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22 }}
+                >
               {tab === 'jobs' && (
                 <div className="grid gap-8 lg:grid-cols-12">
                   {/* Post/Edit Job Form */}
@@ -1417,16 +1428,34 @@ export function EmployerDashboardClient({
                         placeholder="Document Number (stored masked)"
                         className="min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
                       />
-                      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E5DFD1] bg-[#FAF7F0]/60 p-4 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]">
-                        <Upload className="h-4 w-4 text-[#138985]" />
-                        {verFile ? verFile.name : 'Choose PDF, JPEG, PNG or WebP (≤ 5MB)'}
-                        <input
-                          type="file"
-                          accept=".pdf,image/jpeg,image/png,image/webp"
-                          onChange={(e) => setVerFile(e.target.files?.[0] ?? null)}
-                          className="hidden"
-                        />
-                      </label>
+                      <div className="space-y-2">
+                        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E5DFD1] bg-[#FAF7F0]/60 p-4 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]">
+                          <Upload className="h-4 w-4 text-[#138985]" />
+                          {verFile ? verFile.name : 'Choose PDF, JPEG, PNG or WebP (≤ 5MB)'}
+                          <input
+                            type="file"
+                            accept=".pdf,image/jpeg,image/png,image/webp"
+                            onChange={(e) => setVerFile(e.target.files?.[0] ?? null)}
+                            className="hidden"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void capturePhotoAsFile('kyc-document.jpg')
+                              .then((file) => {
+                                if (file) setVerFile(file);
+                              })
+                              .catch(() => {
+                                setBanner('Could not open camera. Choose a file above instead.');
+                              });
+                          }}
+                          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#138985]/35 bg-white px-3 py-2 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#EEF8F7]"
+                        >
+                          <Camera className="h-4 w-4 text-[#138985]" />
+                          Capture Document Photo with Camera
+                        </button>
+                      </div>
                       <PrimaryButton type="submit" className="w-full">
                         Submit for Verification
                       </PrimaryButton>
@@ -1477,6 +1506,8 @@ export function EmployerDashboardClient({
               )}
             </motion.div>
           </AnimatePresence>
+            </div>
+          </div>
         </>
       )}
     </div>

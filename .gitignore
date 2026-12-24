@@ -38,3 +38,22 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Capacitor / Android / iOS generated build outputs & signing secrets
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+ios/App/Pods/
+ios/App/build/
+ios/App/CapApp-SPM/symlinks/
+*.apk
+*.aab
+*.keystore
+*.jks
+*keystore*.properties
+*signing*.properties
+google-services.json
+GoogleService-Info.plist

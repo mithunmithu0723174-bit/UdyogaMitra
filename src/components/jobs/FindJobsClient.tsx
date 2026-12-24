@@ -138,24 +138,27 @@ export function FindJobsClient({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-extrabold text-[#0D4946]">{t.nav.findJobs}</h1>
-          <p className="mt-1 text-sm text-[#526A68]">
-            Search daily-wage opportunities by skill, district, PIN code, Google Maps proximity, or voice.
-          </p>
-        </div>
+      <div className="bg-hero-mesh relative overflow-hidden rounded-[2rem] p-6 text-white shadow-[0_24px_60px_-24px_rgba(3,31,28,0.5)] sm:p-8">
+        <div className="bg-aurora-grid pointer-events-none absolute inset-0 opacity-30" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Badge variant="glass" className="mb-3">
+              {dataSource === 'supabase' ? 'Live Database Listings' : 'Sample Preview Data'}
+            </Badge>
+            <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
+              {t.nav.findJobs}
+            </h1>
+            <p className="mt-1.5 max-w-xl text-sm text-emerald-100/80">
+              Search daily-wage opportunities by skill, district, PIN code, Google Maps proximity, or voice.
+            </p>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <Badge variant={dataSource === 'supabase' ? 'teal' : 'amber'}>
-            {dataSource === 'supabase' ? 'Live Database' : 'Sample Preview Data'}
-          </Badge>
-          <div className="inline-flex rounded-xl border border-[#E5DFD1] bg-white p-1 shadow-2xs">
+          <div className="inline-flex rounded-2xl border border-white/20 bg-white/10 p-1 backdrop-blur-md">
             <button
               type="button"
               onClick={() => setViewMode('list')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                viewMode === 'list' ? 'bg-[#0D4946] text-white shadow-2xs' : 'text-[#526A68] hover:text-[#0D4946]'
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                viewMode === 'list' ? 'bg-white text-[#064E46] shadow-sm' : 'text-emerald-100 hover:text-white'
               }`}
             >
               <List className="h-4 w-4" /> List ({filteredJobs.length})
@@ -163,8 +166,8 @@ export function FindJobsClient({
             <button
               type="button"
               onClick={() => setViewMode('map')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                viewMode === 'map' ? 'bg-[#0D4946] text-white shadow-2xs' : 'text-[#526A68] hover:text-[#0D4946]'
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                viewMode === 'map' ? 'bg-white text-[#064E46] shadow-sm' : 'text-emerald-100 hover:text-white'
               }`}
             >
               <MapIcon className="h-4 w-4" /> Map View

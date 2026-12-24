@@ -20,10 +20,10 @@ export function RevealSection({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.52, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -48,12 +48,12 @@ export function StaggerGrid({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 0.08 }}
       variants={{
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.06,
+            staggerChildren: 0.065,
           },
         },
       }}
@@ -80,13 +80,44 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 16 },
+        hidden: { opacity: 0, y: 18, scale: 0.98 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+          scale: 1,
+          transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
         },
       }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function FloatingCard({
+  children,
+  className = '',
+  amplitude = 8,
+  duration = 5.2,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  amplitude?: number;
+  duration?: number;
+  delay?: number;
+}) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      animate={{ y: [0, -amplitude, 0] }}
+      transition={{ duration, delay, repeat: Infinity, ease: 'easeInOut' }}
       className={className}
     >
       {children}
@@ -105,7 +136,7 @@ export function AnimatedCounter({
 }) {
   const prefersReduced = useReducedMotion();
   const ref = useRef<HTMLSpanElement | null>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const inView = useInView(ref, { once: true, amount: 0.4 });
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
@@ -114,7 +145,7 @@ export function AnimatedCounter({
     }
 
     let rafId = 0;
-    const duration = 680;
+    const duration = 760;
     const start = performance.now();
 
     const tick = (now: number) => {

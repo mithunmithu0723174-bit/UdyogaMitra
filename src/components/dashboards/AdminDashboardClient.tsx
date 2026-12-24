@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { AnimatedCounter } from '@/components/ui/MotionPrimitives';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
+import { downloadCsvEndpoint, isNativeApp } from '@/lib/capacitor/native-bridge';
 import { HorizontalBarChart, VerticalColumnChart } from '@/components/charts/AnalyticsCharts';
 import { ADMIN_THEMES, useAdminTheme } from '@/lib/admin/theme';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
@@ -924,6 +925,12 @@ export function AdminDashboardClient({
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href="/api/admin/export?type=jobs"
+                  onClick={(e) => {
+                    if (isNativeApp()) {
+                      e.preventDefault();
+                      void downloadCsvEndpoint('/api/admin/export?type=jobs', 'udyogamitra-jobs.csv');
+                    }
+                  }}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--ad-border)] bg-[var(--ad-card-alt)] px-3 text-xs font-semibold text-[var(--ad-text)] transition hover:border-[var(--ad-primary)]/50 hover:text-[var(--ad-primary)]"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -931,6 +938,12 @@ export function AdminDashboardClient({
                 </a>
                 <a
                   href="/api/admin/export?type=users"
+                  onClick={(e) => {
+                    if (isNativeApp()) {
+                      e.preventDefault();
+                      void downloadCsvEndpoint('/api/admin/export?type=users', 'udyogamitra-users.csv');
+                    }
+                  }}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--ad-border)] bg-[var(--ad-card-alt)] px-3 text-xs font-semibold text-[var(--ad-text)] transition hover:border-[var(--ad-primary)]/50 hover:text-[var(--ad-primary)]"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -938,6 +951,12 @@ export function AdminDashboardClient({
                 </a>
                 <a
                   href="/api/admin/export?type=applications"
+                  onClick={(e) => {
+                    if (isNativeApp()) {
+                      e.preventDefault();
+                      void downloadCsvEndpoint('/api/admin/export?type=applications', 'udyogamitra-applications.csv');
+                    }
+                  }}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--ad-border)] bg-[var(--ad-card-alt)] px-3 text-xs font-semibold text-[var(--ad-text)] transition hover:border-[var(--ad-primary)]/50 hover:text-[var(--ad-primary)]"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -2426,6 +2445,12 @@ export function AdminDashboardClient({
                           </div>
                           <a
                             href="/api/admin/export?type=audit_logs"
+                            onClick={(e) => {
+                              if (isNativeApp()) {
+                                e.preventDefault();
+                                void downloadCsvEndpoint('/api/admin/export?type=audit_logs', 'udyogamitra-audit-logs.csv');
+                              }
+                            }}
                             className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--ad-border)] bg-[var(--ad-card-alt)] px-3 text-xs font-semibold text-[var(--ad-text)] transition hover:border-[var(--ad-primary)]/50 hover:text-[var(--ad-primary)]"
                           >
                             <Download className="h-3.5 w-3.5" />

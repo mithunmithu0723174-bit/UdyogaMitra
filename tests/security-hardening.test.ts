@@ -8,7 +8,7 @@ import {
   uuidParamSchema,
 } from '@/lib/security/validation';
 import { getClientIdentifier } from '@/lib/utils/rate-limit';
-import { isAllowedOrigin } from '@/proxy';
+import { isAllowedOrigin, isNativeCapacitorOrigin } from '@/proxy';
 import { POST as loginPost } from '@/app/api/auth/login/route';
 import { PATCH as jobPatch } from '@/app/api/jobs/[id]/route';
 
@@ -38,6 +38,11 @@ describe('Professional Security & Protection Hardening', () => {
       isAllowedOrigin('https://evil-phishing.vercel.app', 'https://udyogamitra.vercel.app')
     ).toBe(false);
     expect(isAllowedOrigin('https://attacker.com', 'https://udyogamitra.vercel.app')).toBe(false);
+    expect(isNativeCapacitorOrigin('https://localhost')).toBe(true);
+    expect(isNativeCapacitorOrigin('capacitor://localhost')).toBe(true);
+    expect(isAllowedOrigin('https://localhost', 'https://udyogamitra.vercel.app')).toBe(true);
+    expect(isAllowedOrigin('capacitor://localhost', 'https://udyogamitra.vercel.app')).toBe(true);
+    expect(isNativeCapacitorOrigin('https://attacker.com')).toBe(false);
   });
 
   it('prioritizes trusted edge IP headers over spoofable x-forwarded-for', () => {

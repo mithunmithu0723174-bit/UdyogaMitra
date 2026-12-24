@@ -90,33 +90,35 @@ export default function AssistantPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0D4946] px-6 py-4 text-white">
-          <div className="flex items-center gap-3">
-            <Bot className="h-7 w-7 text-[#E47B00]" />
+      <Card className="overflow-hidden border-[#D8E5E2] shadow-[0_24px_60px_-24px_rgba(6,78,70,0.28)]">
+        <div className="bg-hero-mesh flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-white">
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/12 ring-1 ring-white/20 backdrop-blur-md">
+              <Bot className="h-6 w-6 text-[#FDBA74]" />
+            </span>
             <div>
-              <h1 className="font-heading text-xl font-extrabold">{t.chatbot.title}</h1>
-              <p className="text-xs text-[#FAF7F0]/80">{t.chatbot.subtitle}</p>
+              <h1 className="font-display text-xl font-extrabold">{t.chatbot.title}</h1>
+              <p className="text-xs text-emerald-100/80">{t.chatbot.subtitle}</p>
             </div>
           </div>
           <select
             aria-label="Assistant Language"
             value={language}
             onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-            className="rounded-xl bg-white/15 px-3 py-1.5 text-xs font-bold text-white"
+            className="rounded-xl border border-white/20 bg-white/15 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md"
           >
-            <option value="en" className="text-[#0F2928]">English</option>
-            <option value="kn" className="text-[#0F2928]">ಕನ್ನಡ</option>
-            <option value="hi" className="text-[#0F2928]">हिन्दी</option>
+            <option value="en" className="text-[#0B2421]">English</option>
+            <option value="kn" className="text-[#0B2421]">ಕನ್ನಡ</option>
+            <option value="hi" className="text-[#0B2421]">हिन्दी</option>
           </select>
         </div>
 
-        <div className="flex items-center gap-2 border-b border-[#138985]/25 bg-[#138985]/10 px-5 py-2 text-xs font-semibold text-[#0D4946]">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-[#138985]" />
+        <div className="flex items-center gap-2 border-b border-[#10B981]/20 bg-[#ECFDF5] px-5 py-2.5 text-xs font-bold text-[#065F46]">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#059669]" />
           <span>{t.chatbot.disclaimer}</span>
         </div>
 
-        <div className="h-[440px] space-y-4 overflow-y-auto bg-[#FAF7F0]/35 p-5">
+        <div className="h-[440px] space-y-4 overflow-y-auto bg-[#F4F8F7]/70 p-5">
           {messages.map((m, i) => (
             <div
               key={i}

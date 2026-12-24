@@ -1,9 +1,13 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DICTIONARIES } from '@/lib/i18n/dictionaries';
 import { SAMPLE_PREVIEW_JOBS, SEED_CATEGORIES } from '@/lib/data/seed-taxonomy';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
+import { Navbar } from '@/components/layout/Navbar';
+import { CapacitorAppBridge } from '@/components/mobile/CapacitorAppBridge';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { isNativeApp, getNativePlatform } from '@/lib/capacitor/native-bridge';
 import { JobCard } from '@/components/jobs/JobCard';
 import { FindWorkersClient } from '@/components/workers/FindWorkersClient';
 import { LogoLoader } from '@/components/ui/LogoLoader';
@@ -17,7 +21,20 @@ import {
   RadialProgressRing,
   VerticalColumnChart,
 } from '@/components/charts/AnalyticsCharts';
+import {
+  BottomSheet,
+  EmptyState,
+  FeedbackBanner,
+  StepWizard,
+} from '@/components/ui/AppShellPrimitives';
+import { WelcomeSlides } from '@/components/home/WelcomeSlides';
 import { buildGoogleMapsDirectionsUrl } from '@/components/maps/JobMap';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn(), back: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 describe('UdyogaMitra SaaS UI & Navigation', () => {
   it('includes required English copy and full EN/KN/HI dictionary keys', () => {
@@ -231,5 +248,84 @@ describe('UdyogaMitra SaaS UI & Navigation', () => {
 
     const rowsHtml = renderToStaticMarkup(React.createElement(ListRowsSkeleton, { count: 2 }));
     expect(rowsHtml).toContain('aria-busy="true"');
+  });
+
+  it('renders WelcomeSlides onboarding, StepWizard, BottomSheet, FeedbackBanner, and EmptyState', () => {
+    const welcomeHtml = renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        null,
+        React.createElement(WelcomeSlides, { manualOpen: true })
+      )
+    );
+    expect(welcomeHtml).toContain('Fair Daily-Wage Work Nearby');
+    expect(welcomeHtml).toContain('Skip');
+    expect(welcomeHtml).toContain('Next');
+
+    const wizardHtml = renderToStaticMarkup(
+      React.createElement(StepWizard, {
+        onSubmit: () => {},
+        steps: [
+          { id: 's1', title: 'Basic Details', content: React.createElement('span', null, 'Step 1 Content') },
+          { id: 's2', title: 'Wage & Location', content: React.createElement('span', null, 'Step 2 Content') },
+        ],
+      })
+    );
+    expect(wizardHtml).toContain('Step 1 of 2');
+    expect(wizardHtml).toContain('50%');
+
+    const sheetHtml = renderToStaticMarkup(
+      React.createElement(
+        BottomSheet,
+        { open: true, onClose: () => {}, title: 'Filter Work' },
+        React.createElement('span', null, 'Filter body')
+      )
+    );
+    expect(sheetHtml).toContain('Filter Work');
+    expect(sheetHtml).toContain('Filter body');
+
+    const bannerHtml = renderToStaticMarkup(
+      React.createElement(FeedbackBanner, {
+        tone: 'error',
+        message: 'Could not reach database',
+        onRetry: () => {},
+      })
+    );
+    expect(bannerHtml).toContain('Could not reach database');
+    expect(bannerHtml).toContain('Retry');
+
+    const emptyHtml = renderToStaticMarkup(
+      React.createElement(EmptyState, {
+        icon: React.createElement('span', null, '!'),
+        title: 'Nothing Saved Yet',
+        description: 'Bookmark shifts to revisit them quickly.',
+      })
+    );
+    expect(emptyHtml).toContain('Nothing Saved Yet');
+  });
+
+  it('renders mobile bottom navigation bar and Capacitor native bridge safely', () => {
+    const navHtml = renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        null,
+        React.createElement(Navbar, {
+          user: { authenticated: true, fullName: 'Ramesh', role: 'worker', unreadNotifications: 2 },
+        })
+      )
+    );
+    expect(navHtml).toContain('Mobile Bottom Navigation');
+    expect(navHtml).toContain('/find-jobs');
+    expect(navHtml).toContain('/find-workers');
+    expect(navHtml).toContain('/notifications');
+    expect(navHtml).toContain('/worker');
+
+    const bridgeHtml = renderToStaticMarkup(React.createElement(CapacitorAppBridge));
+    expect(typeof bridgeHtml).toBe('string');
+
+    const googleHtml = renderToStaticMarkup(React.createElement(GoogleSignInButton));
+    expect(typeof googleHtml).toBe('string');
+    expect(isNativeApp()).toBe(false);
+    expect(getNativePlatform()).toBe('web');
   });
 });

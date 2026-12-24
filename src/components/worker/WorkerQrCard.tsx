@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import QRCode from 'qrcode';
 import { Download, QrCode, Share2 } from 'lucide-react';
+import { downloadTextOrCsvFile } from '@/lib/capacitor/native-bridge';
 
 export function WorkerQrCard({
   fullName,
@@ -38,7 +39,7 @@ export function WorkerQrCard({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDownloadSummary = () => {
+  const handleDownloadSummary = async () => {
     const content = [
       'UDYOGAMITRA WORKER PROFILE CARD',
       '================================',
@@ -51,13 +52,11 @@ export function WorkerQrCard({
       'Note: Private financial details and exact street addresses are intentionally excluded.',
     ].join('\n');
 
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `udyogamitra-worker-${shareToken}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await downloadTextOrCsvFile({
+      filename: `udyogamitra-worker-${shareToken}.txt`,
+      content,
+      mimeType: 'text/plain;charset=utf-8',
+    });
   };
 
   return (
