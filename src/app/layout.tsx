@@ -9,6 +9,7 @@ import { Footer } from '@/components/layout/Footer';
 import { FloatingAssistant } from '@/components/chatbot/FloatingAssistant';
 import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { CapacitorAppBridge } from '@/components/mobile/CapacitorAppBridge';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -74,6 +75,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[#FAF7F0] text-[#0F2928]">
         <LanguageProvider>
+          <CapacitorAppBridge />
           <Suspense fallback={null}>
             <RouteProgressBar />
           </Suspense>

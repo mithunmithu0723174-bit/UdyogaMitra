@@ -8,6 +8,7 @@ import {
   AlertCircle,
   BarChart3,
   Briefcase,
+  Camera,
   CheckCircle2,
   ClipboardCheck,
   Edit3,
@@ -27,6 +28,7 @@ import { LogoLoader } from '@/components/ui/LogoLoader';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { HorizontalBarChart, VerticalColumnChart } from '@/components/charts/AnalyticsCharts';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { capturePhotoAsFile } from '@/lib/capacitor/native-bridge';
 import type {
   EmployerProfile,
   Job,
@@ -1417,16 +1419,34 @@ export function EmployerDashboardClient({
                         placeholder="Document Number (stored masked)"
                         className="min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/40 px-3 text-sm focus:border-[#138985] focus:bg-white focus:outline-none"
                       />
-                      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E5DFD1] bg-[#FAF7F0]/60 p-4 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]">
-                        <Upload className="h-4 w-4 text-[#138985]" />
-                        {verFile ? verFile.name : 'Choose PDF, JPEG, PNG or WebP (≤ 5MB)'}
-                        <input
-                          type="file"
-                          accept=".pdf,image/jpeg,image/png,image/webp"
-                          onChange={(e) => setVerFile(e.target.files?.[0] ?? null)}
-                          className="hidden"
-                        />
-                      </label>
+                      <div className="space-y-2">
+                        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E5DFD1] bg-[#FAF7F0]/60 p-4 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#FAF7F0]">
+                          <Upload className="h-4 w-4 text-[#138985]" />
+                          {verFile ? verFile.name : 'Choose PDF, JPEG, PNG or WebP (≤ 5MB)'}
+                          <input
+                            type="file"
+                            accept=".pdf,image/jpeg,image/png,image/webp"
+                            onChange={(e) => setVerFile(e.target.files?.[0] ?? null)}
+                            className="hidden"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void capturePhotoAsFile('kyc-document.jpg')
+                              .then((file) => {
+                                if (file) setVerFile(file);
+                              })
+                              .catch(() => {
+                                setBanner('Could not open camera. Choose a file above instead.');
+                              });
+                          }}
+                          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#138985]/35 bg-white px-3 py-2 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#EEF8F7]"
+                        >
+                          <Camera className="h-4 w-4 text-[#138985]" />
+                          Capture Document Photo with Camera
+                        </button>
+                      </div>
                       <PrimaryButton type="submit" className="w-full">
                         Submit for Verification
                       </PrimaryButton>

@@ -23,14 +23,19 @@ const EXPLOIT_PROBE_PATTERNS = [
 ];
 
 const OWN_VERCEL_ORIGIN_REGEX = /^https:\/\/udyogamitra(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+const CAPACITOR_NATIVE_ORIGINS = new Set([
+  'https://localhost',
+  'capacitor://localhost',
+  'ionic://localhost',
+]);
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com https://unpkg.com",
+  "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com https://unpkg.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://maps.googleapis.com https://maps.gstatic.com https://challenges.cloudflare.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://maps.googleapis.com https://maps.gstatic.com https://challenges.cloudflare.com https://accounts.google.com https://oauth2.googleapis.com",
   "frame-src 'self' https://challenges.cloudflare.com",
   "frame-ancestors 'self'",
   "object-src 'none'",
@@ -39,6 +44,10 @@ const CONTENT_SECURITY_POLICY = [
   'upgrade-insecure-requests',
 ].join('; ');
 
+export function isNativeCapacitorOrigin(origin: string | null): boolean {
+  return Boolean(origin && CAPACITOR_NATIVE_ORIGINS.has(origin.toLowerCase()));
+}
+
 export function isAllowedOrigin(
   origin: string | null,
   requestOrigin: string,
@@ -46,6 +55,7 @@ export function isAllowedOrigin(
 ): boolean {
   if (!origin) return true;
   if (origin === requestOrigin) return true;
+  if (isNativeCapacitorOrigin(origin)) return true;
   if (configuredAppUrl) {
     try {
       if (origin === new URL(configuredAppUrl).origin) return true;
@@ -71,7 +81,7 @@ function applySecurityHeaders(response: NextResponse) {
   response.headers.set('X-DNS-Prefetch-Control', 'off');
   response.headers.set(
     'Permissions-Policy',
-    'camera=(), geolocation=(self), microphone=(self), payment=(), usb=()'
+    'camera=(self), geolocation=(self), microphone=(self), payment=(), usb=()'
   );
   return response;
 }
@@ -92,9 +102,10 @@ export async function proxy(request: NextRequest) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
     const requestOrigin = request.nextUrl.origin;
     const isAllowed = isAllowedOrigin(origin, requestOrigin, appUrl);
+    const isNativeOrigin = isNativeCapacitorOrigin(origin);
     const isMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method);
 
-    if (isMutating && (!isAllowed || secFetchSite === 'cross-site')) {
+    if (isMutating && (!isAllowed || (secFetchSite === 'cross-site' && !isNativeOrigin))) {
       return applySecurityHeaders(
         NextResponse.json(
           { error: 'Cross-origin state-changing request rejected.' },
@@ -107,6 +118,7 @@ export async function proxy(request: NextRequest) {
       const preflight = new NextResponse(null, { status: isAllowed ? 204 : 403 });
       if (isAllowed && origin) {
         preflight.headers.set('Access-Control-Allow-Origin', origin);
+        preflight.headers.set('Access-Control-Allow-Credentials', 'true');
         preflight.headers.set('Vary', 'Origin');
       }
       preflight.headers.set(
@@ -123,6 +135,7 @@ export async function proxy(request: NextRequest) {
     const res = NextResponse.next();
     if (isAllowed && origin) {
       res.headers.set('Access-Control-Allow-Origin', origin);
+      res.headers.set('Access-Control-Allow-Credentials', 'true');
       res.headers.set('Vary', 'Origin');
     }
     if (pathname !== '/api/health' && pathname !== '/api/categories') {

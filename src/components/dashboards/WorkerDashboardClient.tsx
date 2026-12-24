@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Award,
   Briefcase,
+  Camera,
   CheckCircle2,
   ClipboardList,
   IndianRupee,
@@ -30,6 +31,7 @@ import {
 import { JobCard } from '@/components/jobs/JobCard';
 import { WorkerQrCard } from '@/components/worker/WorkerQrCard';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { capturePhotoAsFile } from '@/lib/capacitor/native-bridge';
 import type {
   Job,
   JobApplication,
@@ -332,9 +334,7 @@ export function WorkerDashboardClient({
     }
   };
 
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const uploadAvatarFile = async (file: File) => {
     const fd = new FormData();
     fd.append('file', file);
     const res = await fetch('/api/account/upload-photo', { method: 'POST', body: fd });
@@ -344,6 +344,21 @@ export function WorkerDashboardClient({
       setBannerMsg('Profile photo uploaded!');
     } else {
       setBannerMsg(data.error || 'Photo upload failed.');
+    }
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadAvatarFile(file);
+  };
+
+  const handleNativeCameraUpload = async () => {
+    try {
+      const file = await capturePhotoAsFile('worker-avatar.jpg');
+      if (file) await uploadAvatarFile(file);
+    } catch {
+      setBannerMsg('Could not capture photo. Please use Upload Photo instead.');
     }
   };
 
@@ -880,16 +895,26 @@ export function WorkerDashboardClient({
                         <h2 className="font-heading text-lg font-extrabold text-[#0F2928]">
                           Personal & Work Details
                         </h2>
-                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3.5 py-2 text-xs font-bold text-[#0D4946] transition hover:border-[#138985]">
-                          <Upload className="h-4 w-4 text-[#138985]" />
-                          Upload Photo (≤ 2MB)
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            onChange={handlePhotoUpload}
-                            className="hidden"
-                          />
-                        </label>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void handleNativeCameraUpload()}
+                            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#138985]/40 bg-white px-3.5 py-2 text-xs font-bold text-[#0D4946] transition hover:border-[#138985] hover:bg-[#EEF8F7]"
+                          >
+                            <Camera className="h-4 w-4 text-[#138985]" />
+                            Take Photo
+                          </button>
+                          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[#E5DFD1] bg-[#FAF7F0] px-3.5 py-2 text-xs font-bold text-[#0D4946] transition hover:border-[#138985]">
+                            <Upload className="h-4 w-4 text-[#138985]" />
+                            Upload Photo (≤ 2MB)
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              onChange={handlePhotoUpload}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
                       </div>
 
                       <div className="mt-4 grid gap-4 sm:grid-cols-2">

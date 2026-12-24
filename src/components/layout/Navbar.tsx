@@ -8,12 +8,16 @@ import {
   ArrowRight,
   Bell,
   Bookmark,
+  Briefcase,
   Globe,
+  Home,
   LogOut,
   Menu,
   Settings,
   Shield,
+  Sparkles,
   UserCheck,
+  Users,
   X,
 } from 'lucide-react';
 import { BrandMark } from '@/components/ui/Primitives';
@@ -75,8 +79,27 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
     { href: '/contact', label: t.nav.contact },
   ];
 
+  const isAdminRoute = pathname.startsWith('/admin');
+  const bottomNavItems = [
+    { href: '/', label: t.nav.home, icon: Home, badgeCount: 0 },
+    { href: '/find-jobs', label: 'Jobs', icon: Briefcase, badgeCount: 0 },
+    { href: '/find-workers', label: 'Workers', icon: Users, badgeCount: 0 },
+    user.authenticated
+      ? {
+          href: '/notifications',
+          label: 'Alerts',
+          icon: Bell,
+          badgeCount: user.unreadNotifications ?? 0,
+        }
+      : { href: '/assistant', label: 'AI Help', icon: Sparkles, badgeCount: 0 },
+    user.authenticated
+      ? { href: dashboardHref, label: 'Account', icon: UserCheck, badgeCount: 0 }
+      : { href: '/login', label: t.nav.login, icon: UserCheck, badgeCount: 0 },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5DFD1]/90 bg-[#FAF7F0]/92 backdrop-blur-md">
+    <>
+      <header className="sticky top-0 z-40 border-b border-[#E5DFD1]/90 bg-[#FAF7F0]/92 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           <BrandMark size="md" />
@@ -371,6 +394,43 @@ export function Navbar({ user }: { user: NavbarUserSummary }) {
           </div>
         )}
       </AnimatePresence>
-    </header>
+      </header>
+
+      {!isAdminRoute && (
+        <nav
+          aria-label="Mobile Bottom Navigation"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5DFD1] bg-[#FAF7F0]/95 px-1.5 pt-1 pb-[calc(0.35rem+env(safe-area-inset-bottom))] backdrop-blur-md shadow-[0_-6px_20px_-10px_rgba(13,73,70,0.2)] lg:hidden"
+        >
+          <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
+            {bottomNavItems.map((item) => {
+              const Icon = item.icon;
+              const active =
+                item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-bold transition ${
+                    active
+                      ? 'bg-[#0D4946]/10 text-[#0D4946]'
+                      : 'text-[#526A68] hover:text-[#0D4946]'
+                  }`}
+                >
+                  <span className="relative">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    {item.badgeCount > 0 && (
+                      <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E47B00] px-1 text-[9px] font-extrabold text-white">
+                        {item.badgeCount > 9 ? '9+' : item.badgeCount}
+                      </span>
+                    )}
+                  </span>
+                  <span className="max-w-full truncate leading-none">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </>
   );
 }

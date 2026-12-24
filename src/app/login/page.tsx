@@ -7,6 +7,7 @@ import { Eye, EyeOff, KeyRound, Smartphone } from 'lucide-react';
 import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { LogoLoader } from '@/components/ui/LogoLoader';
 import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { navigateHard } from '@/lib/utils/navigation';
 
@@ -199,6 +200,10 @@ function LoginFormInner() {
             />
           </div>
         )}
+
+        <div className="mt-4">
+          <GoogleSignInButton redirectPath={nextPath ?? '/'} />
+        </div>
 
         <p className="mt-6 text-center text-sm text-[#526A68]">
           New to UdyogaMitra?{' '}

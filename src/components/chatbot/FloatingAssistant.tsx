@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Bot, Mic, Send, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { LogoLoader } from '@/components/ui/LogoLoader';
@@ -23,6 +24,8 @@ interface ChatMessage {
 
 export function FloatingAssistant() {
   const { language, setLanguage, t } = useLanguage();
+  const pathname = usePathname();
+  const isAdminRoute = pathname.startsWith('/admin');
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -106,6 +109,17 @@ export function FloatingAssistant() {
     rec.start();
   };
 
+  const hideFloatingAssistant =
+    pathname.startsWith('/assistant') ||
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/register') ||
+    pathname.startsWith('/forgot-password') ||
+    pathname.startsWith('/reset-password');
+
+  if (hideFloatingAssistant) {
+    return null;
+  }
+
   return (
     <>
       {!open && (
@@ -115,10 +129,13 @@ export function FloatingAssistant() {
           whileHover={prefersReduced ? undefined : { scale: 1.04 }}
           whileTap={prefersReduced ? undefined : { scale: 0.97 }}
           aria-label={t.chatbot.buttonLabel}
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-full bg-[#0D4946] px-5 py-3.5 text-sm font-bold text-white shadow-xl ring-4 ring-[#FAF7F0] transition hover:bg-[#093533]"
+          className={`fixed right-4 z-50 flex items-center gap-2 rounded-full bg-[#0D4946] px-3.5 py-3 text-xs font-bold text-white shadow-xl ring-4 ring-[#FAF7F0] transition hover:bg-[#093533] sm:gap-2.5 sm:px-5 sm:py-3.5 sm:text-sm lg:bottom-5 lg:right-5 ${
+            isAdminRoute ? 'bottom-5' : 'bottom-20'
+          }`}
         >
           <Sparkles className="h-4 w-4 text-[#E47B00]" />
-          <span>{t.chatbot.buttonLabel}</span>
+          <span className="sm:hidden">AI</span>
+          <span className="hidden sm:inline">{t.chatbot.buttonLabel}</span>
         </motion.button>
       )}
 
@@ -130,7 +147,9 @@ export function FloatingAssistant() {
             exit={prefersReduced ? undefined : { opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.2 }}
             aria-label="UdyogaMitra Assistant"
-            className="fixed bottom-4 right-4 z-50 flex h-[540px] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-[#E5DFD1] bg-white shadow-2xl"
+            className={`fixed right-4 z-50 flex h-[540px] max-h-[calc(100dvh-6rem)] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-[#E5DFD1] bg-white shadow-2xl lg:bottom-4 ${
+              isAdminRoute ? 'bottom-4' : 'bottom-20'
+            }`}
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-[#0D4946] px-4 py-3 text-white">

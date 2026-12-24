@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Briefcase, HardHat, ShieldCheck } from 'lucide-react';
 import { BrandMark, Card } from '@/components/ui/Primitives';
 import { RevealSection } from '@/components/ui/MotionPrimitives';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 
 export default function RegisterRoleSelectPage() {
   return (
@@ -63,6 +64,10 @@ export default function RegisterRoleSelectPage() {
             Register as Employer <ArrowRight className="h-4 w-4 text-[#E47B00]" />
           </Link>
         </Card>
+      </div>
+
+      <div className="mx-auto mt-6 max-w-md">
+        <GoogleSignInButton redirectPath="/" label="Quick Continue with Google" />
       </div>
 
       <div className="mt-8 flex items-center justify-center gap-2 text-sm text-[#526A68]">
