@@ -92,19 +92,36 @@ function resolveCategoryImage(slug: string): string {
   switch (slug) {
     case 'construction':
       return '/images/cat-construction.jpg';
-    case 'electrical-work':
-      return '/images/cat-electrical.jpg';
-    case 'plumbing':
-      return '/images/cat-plumbing.jpg';
+    case 'masonry':
+      return '/images/hero-slide-2.jpg';
     case 'painting':
       return '/images/cat-painting.jpg';
-    case 'masonry':
-    case 'general-labour':
-      return '/images/hero-slide-2.jpg';
+    case 'plumbing':
+      return '/images/cat-plumbing.jpg';
+    case 'electrical-work':
+      return '/images/cat-electrical.jpg';
+    case 'agriculture':
+    case 'gardening':
+      return '/images/cat-agriculture.jpg';
+    case 'cleaning':
+    case 'housekeeping':
+    case 'restaurant-work':
+      return '/images/cat-cleaning.jpg';
+    case 'driving':
+    case 'loading-unloading':
+      return '/images/cat-driving.jpg';
+    case 'delivery':
+      return '/images/cat-delivery.jpg';
+    case 'security':
+      return '/images/cat-security.jpg';
     case 'carpenter':
+    case 'welding':
+    case 'factory-work':
       return '/images/hero-slide-3.jpg';
-    default:
+    case 'mechanic':
       return '/images/hero-slide-1.jpg';
+    default:
+      return '/images/hero-workforce.jpg';
   }
 }
 
@@ -571,7 +588,7 @@ export function LandingClient({
                       src={imgSrc}
                       alt={getCategoryLabel(cat, language)}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-110"
                     />
                     <div
                       aria-hidden="true"

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import React, { Suspense } from 'react';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { DM_Sans, Noto_Sans_Devanagari, Noto_Sans_Kannada, Outfit } from 'next/font/google';
 import './globals.css';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { NavbarServer } from '@/components/layout/NavbarServer';
@@ -11,16 +11,31 @@ import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import { PageTransition } from '@/components/layout/PageTransition';
 import { CapacitorAppBridge } from '@/components/mobile/CapacitorAppBridge';
 
-const inter = Inter({
+const dmSans = DM_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-dm-sans',
   display: 'swap',
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const outfit = Outfit({
   subsets: ['latin'],
   weight: ['500', '600', '700', '800'],
-  variable: '--font-jakarta',
+  variable: '--font-outfit',
+  display: 'swap',
+});
+
+const notoKannada = Noto_Sans_Kannada({
+  subsets: ['kannada'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-kannada',
+  display: 'swap',
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-devanagari',
   display: 'swap',
 });
 
@@ -72,7 +87,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakarta.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${dmSans.variable} ${outfit.variable} ${notoKannada.variable} ${notoDevanagari.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col bg-[#F4F8F7] text-[#0B2421]">
         <LanguageProvider>
           <CapacitorAppBridge />
