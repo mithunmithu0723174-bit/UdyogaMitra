@@ -17,6 +17,8 @@ jobs:
   build-android-debug:
     name: Assemble UdyogaMitra Debug APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -67,3 +69,18 @@ jobs:
           name: UdyogaMitra-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish direct APK download on GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk UdyogaMitra-debug.apk
+          if gh release view android-debug-latest > /dev/null 2>&1; then
+            gh release upload android-debug-latest UdyogaMitra-debug.apk --clobber
+          else
+            gh release create android-debug-latest UdyogaMitra-debug.apk \
+              --title "UdyogaMitra Android Debug APK (Latest)" \
+              --notes "Latest automated Android debug APK build from branch ${{ github.ref_name }}." \
+              --prerelease \
+              --target "${{ github.sha }}"
+          fi
