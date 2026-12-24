@@ -170,11 +170,11 @@ export function JobDetailsClient({
             </p>
 
             {/* Wage Banner */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#138985]/25 bg-gradient-to-r from-[#FAF7F0] to-[#EEF8F7] p-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#10B981]/25 bg-gradient-to-r from-[#ECFDF5] via-[#F2FBF8] to-[#FFF7ED] p-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#138985]">Offered Daily Wage</p>
-                <p className="mt-0.5 flex items-center gap-1 font-display text-2xl font-extrabold tabular-nums text-[#0D4946]">
-                  <IndianRupee className="h-5 w-5 text-[#E47B00]" />
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#059669]">Offered Daily Wage</p>
+                <p className="mt-1 flex items-center gap-1 font-display text-2xl font-extrabold tabular-nums text-[#064E46]">
+                  <IndianRupee className="h-5 w-5 text-[#F97316]" />
                   ₹{job.daily_wage_min} – ₹{job.daily_wage_max} / day
                 </p>
               </div>

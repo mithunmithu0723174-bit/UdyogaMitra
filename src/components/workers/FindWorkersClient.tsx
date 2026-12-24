@@ -64,22 +64,25 @@ export function FindWorkersClient({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl font-extrabold text-[#0F2928]">Find Workers</h1>
-          <p className="mt-1 text-sm text-[#526A68]">
-            Search skilled daily-wage workers by trade skill, district, availability, and expected daily pay.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant={dataSource === 'supabase' ? 'teal' : 'saffron'}>
-            {dataSource === 'supabase' ? 'Live Employer Directory' : 'Sample Preview Data'}
-          </Badge>
+      <div className="bg-hero-mesh relative overflow-hidden rounded-[2rem] p-6 text-white shadow-[0_24px_60px_-24px_rgba(3,31,28,0.5)] sm:p-8">
+        <div className="bg-aurora-grid pointer-events-none absolute inset-0 opacity-30" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Badge variant="glass" className="mb-3">
+              {dataSource === 'supabase' ? 'Live Employer Directory' : 'Sample Preview Data'}
+            </Badge>
+            <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
+              Find Workers
+            </h1>
+            <p className="mt-1.5 max-w-xl text-sm text-emerald-100/80">
+              Search skilled daily-wage workers by trade skill, district, availability, and expected daily pay.
+            </p>
+          </div>
           <Link
             href="/employer"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#0D4946] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#093533]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#F97316] to-[#EA580C] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:brightness-105"
           >
-            Post a Job <ArrowRight className="h-3.5 w-3.5 text-[#E47B00]" />
+            Post a Job <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

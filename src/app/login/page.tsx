@@ -73,14 +73,36 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       {!supabase && (
         <div className="mb-6">
           <SetupRequiredBanner />
         </div>
       )}
 
-      <Card className="p-6 sm:p-8">
+      <div className="grid overflow-hidden rounded-[2rem] border border-[#D8E5E2] bg-white shadow-[0_28px_70px_-24px_rgba(6,78,70,0.22)] lg:grid-cols-12">
+        <div className="bg-hero-mesh relative hidden flex-col justify-between p-9 text-white lg:col-span-5 lg:flex">
+          <div className="bg-aurora-grid pointer-events-none absolute inset-0 opacity-30" />
+          <div className="relative">
+            <BrandMark size="lg" surface="dark" />
+            <h2 className="mt-6 font-display text-3xl font-extrabold leading-tight text-white">
+              Welcome Back to <span className="text-gradient-emerald">UdyogaMitra</span>
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-emerald-100/80">
+              Manage your daily-wage job matches, verified employer posts, QR worker card, and direct conversations securely.
+            </p>
+          </div>
+          <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-1.5 backdrop-blur-md">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/hero-slide-1.jpg"
+              alt="Skilled Indian electrician holding blueprints"
+              className="aspect-[16/10] w-full rounded-xl object-cover object-top"
+            />
+          </div>
+        </div>
+
+        <Card className="rounded-none border-0 p-6 shadow-none hover:shadow-none sm:p-9 lg:col-span-7">
         <div className="mb-4 flex items-center gap-3">
           <BrandMark size="lg" />
           <div>
@@ -212,6 +234,7 @@ function LoginFormInner() {
           </Link>
         </p>
       </Card>
+      </div>
     </div>
   );
 }

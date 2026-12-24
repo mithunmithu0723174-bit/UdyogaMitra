@@ -1,20 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f0;
-  --foreground: #173c3a;
+  --background: #f4f8f7;
+  --foreground: #0b2421;
   --surface: #ffffff;
-  --surface-warm: #f5efe2;
-  --primary: #0d4946;
-  --primary-hover: #093533;
-  --turquoise: #138985;
-  --turquoise-light: #14a39e;
+  --surface-soft: #ecf4f2;
+  --surface-dark: #042b27;
+  --surface-deep: #031e1b;
+  --primary: #064e46;
+  --primary-hover: #043832;
+  --emerald: #059669;
+  --emerald-bright: #10b981;
+  --teal: #0f766e;
+  --teal-bright: #14b8a6;
+  --accent: #f97316;
+  --accent-hover: #ea580c;
   --saffron: #e47b00;
-  --saffron-hover: #c96a00;
-  --secondary-text: #526a68;
-  --warning: #e47b00;
-  --error: #d9383a;
-  --border: #e5dfd1;
+  --secondary-text: #46635f;
+  --muted-text: #647e7a;
+  --error: #dc2626;
+  --border: #d8e5e2;
+  --border-subtle: #e7efed;
 }
 
 @theme inline {
@@ -36,35 +42,79 @@ body {
   font-family: var(--font-sans);
   line-height: 1.6;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, .font-display {
+h1, h2, h3, h4, .font-display, .font-heading {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
-/* Accessible high-contrast focus outlines for low-literacy & keyboard navigation */
+/* High-contrast accessible focus ring */
 *:focus-visible {
-  outline: 2.5px solid #138985;
+  outline: 2.5px solid #0f766e;
   outline-offset: 2px;
 }
 
-/* Subtle warm architectural grid background for hero & section framing */
+/* Architectural Grid & Dot Matrix Backgrounds */
 .bg-saas-grid {
   background-image:
-    linear-gradient(to right, rgba(13, 73, 70, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(13, 73, 70, 0.045) 1px, transparent 1px);
-  background-size: 38px 38px;
+    linear-gradient(to right, rgba(6, 78, 70, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 78, 70, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 .bg-aurora-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-/* Subtle shimmering skeleton surface matching Warm Cream palette */
+.bg-dot-matrix {
+  background-image: radial-gradient(rgba(16, 185, 129, 0.16) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+.bg-hero-mesh {
+  background-color: #03211e;
+  background-image:
+    radial-gradient(at 12% 18%, rgba(16, 185, 129, 0.28) 0px, transparent 48%),
+    radial-gradient(at 88% 12%, rgba(20, 184, 166, 0.25) 0px, transparent 46%),
+    radial-gradient(at 78% 88%, rgba(249, 115, 22, 0.22) 0px, transparent 44%),
+    radial-gradient(at 18% 85%, rgba(6, 78, 70, 0.6) 0px, transparent 55%);
+}
+
+/* Glassmorphism utilities */
+.glass-dark {
+  background: rgba(6, 46, 42, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+}
+
+.text-gradient-emerald {
+  background: linear-gradient(120deg, #34d399 0%, #2dd4bf 55%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-brand {
+  background: linear-gradient(120deg, #064e46 0%, #0d9488 60%, #f97316 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Animations */
 @keyframes udyogaShimmer {
   0% {
     background-position: -200% 0;
@@ -83,12 +133,44 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
+@keyframes udyogaFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes udyogaPulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.animate-float-slow {
+  animation: udyogaFloatSlow 5.6s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: udyogaPulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #f1eadc 0%,
-    #fdfaf3 45%,
-    #f1eadc 90%
+    #e8f1ef 0%,
+    #f7fbfa 45%,
+    #e8f1ef 90%
   );
   background-size: 200% 100%;
   animation: udyogaShimmer 1.45s infinite linear;
@@ -97,10 +179,10 @@ h1, h2, h3, h4, .font-display {
 .loading-progress-bar {
   background: linear-gradient(
     90deg,
-    #0d4946 0%,
-    #138985 40%,
-    #e47b00 72%,
-    #14a39e 100%
+    #064e46 0%,
+    #10b981 35%,
+    #f97316 70%,
+    #14b8a6 100%
   );
   background-size: 200% 100%;
   animation: udyogaProgressFlow 1.4s infinite linear;
@@ -108,7 +190,9 @@ h1, h2, h3, h4, .font-display {
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer,
-  .loading-progress-bar {
+  .loading-progress-bar,
+  .animate-float-slow,
+  .animate-pulse-ring {
     animation: none;
   }
 }
@@ -238,12 +322,12 @@ h1, h2, h3, h4, .font-display {
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: rgba(13, 73, 70, 0.25);
+  background: rgba(6, 78, 70, 0.24);
   opacity: 1;
-  transition: width 200ms ease, background-color 200ms ease;
+  transition: width 220ms ease, background-color 220ms ease;
 }
 
 .um-swiper .swiper-pagination-bullet-active {
-  width: 24px;
-  background: #e47b00;
+  width: 28px;
+  background: linear-gradient(90deg, #059669 0%, #f97316 100%);
 }

@@ -73,7 +73,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#FAF7F0] text-[#0F2928]">
+      <body className="min-h-full flex flex-col bg-[#F4F8F7] text-[#0B2421]">
         <LanguageProvider>
           <CapacitorAppBridge />
           <Suspense fallback={null}>

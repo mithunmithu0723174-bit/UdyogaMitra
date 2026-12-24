@@ -52,18 +52,21 @@ export default function SavedJobsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E47B00]/12 text-[#E47B00]">
-          <Bookmark className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="font-heading text-2xl font-extrabold text-[#0F2928]">
-            Saved Favourite Jobs
-          </h1>
-          <p className="text-sm text-[#526A68]">
-            Quickly revisit daily-wage opportunities you bookmarked.
-          </p>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="bg-hero-mesh relative overflow-hidden rounded-[2rem] p-7 text-white shadow-[0_24px_60px_-24px_rgba(3,31,28,0.5)]">
+        <div className="bg-aurora-grid pointer-events-none absolute inset-0 opacity-30" />
+        <div className="relative flex items-center gap-4">
+          <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-white/12 text-[#FDBA74] ring-1 ring-white/20 backdrop-blur-md">
+            <Bookmark className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+              Saved Favourite Jobs
+            </h1>
+            <p className="text-sm text-emerald-100/80">
+              Quickly revisit daily-wage opportunities you bookmarked.
+            </p>
+          </div>
         </div>
       </div>
 

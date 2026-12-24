@@ -41,6 +41,7 @@ next-env.d.ts
 
 # Capacitor / Android / iOS generated build outputs & signing secrets
 android/.gradle/
+android/.kotlin/
 android/build/
 android/app/build/
 android/local.properties
