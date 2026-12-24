@@ -94,7 +94,7 @@ export default function EmployerRegisterPage() {
 
       setSuccess(
         data.requiresEmailConfirmation
-          ? 'Employer account created! Please verify your email link and then sign in.'
+          ? 'Employer account created! Open the confirmation link sent to your email inbox — it will verify your email and sign you in automatically.'
           : 'Employer account created! Sign in to post jobs and upload verification documents.'
       );
     } catch {
@@ -405,13 +405,26 @@ export default function EmployerRegisterPage() {
             </div>
 
             {error && (
-              <div className="rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-sm font-semibold text-[#D9383A]">
-                {error}
+              <div className="space-y-2 rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-sm font-semibold text-[#D9383A]">
+                <p>{error}</p>
+                {error.toLowerCase().includes('already') && (
+                  <div className="flex flex-wrap gap-3 text-xs">
+                    <Link href="/login" className="font-bold text-[#0D4946] underline">
+                      Sign In Now →
+                    </Link>
+                    <Link href="/forgot-password" className="font-bold text-[#E47B00] underline">
+                      Forgot / Reset Password →
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
             {success && (
-              <div className="rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-sm font-semibold text-[#0D4946]">
-                {success}
+              <div className="space-y-2 rounded-xl border border-[#138985]/30 bg-[#138985]/10 p-3 text-sm font-semibold text-[#0D4946]">
+                <p>{success}</p>
+                <Link href="/login" className="inline-block text-xs font-bold text-[#0D4946] underline">
+                  Go to Sign In →
+                </Link>
               </div>
             )}
 

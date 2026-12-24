@@ -354,6 +354,14 @@ describe('Admin Access RBAC Security & Enterprise Frontend', () => {
     expect(openRedirectRes.status).toBe(307);
     expect(openRedirectRes.headers.get('location')).not.toContain('evil.com');
 
+    const expiredLinkRes = await authCallbackGet(
+      new Request('http://localhost:3000/auth/callback?error=access_denied&error_code=otp_expired&next=/employer')
+    );
+    expect(expiredLinkRes.status).toBe(307);
+    expect(expiredLinkRes.headers.get('location')).toBe(
+      'http://localhost:3000/login?error=link_expired&next=%2Femployer'
+    );
+
     const twilioErr = mapSupabaseOtpError(
       'Error sending confirmation OTP to provider: Invalid template name. Trial accounts can only use predefined SMS templates. (572006)'
     );

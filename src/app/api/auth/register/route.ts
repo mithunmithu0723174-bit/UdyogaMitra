@@ -6,6 +6,7 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/env';
 import { logAuditEvent } from '@/lib/auth/session';
+import { isAllowedOrigin } from '@/proxy';
 
 export async function POST(request: Request) {
   try {
@@ -59,8 +60,12 @@ export async function POST(request: Request) {
     const metadata = {
       role: data.role,
       full_name: sanitizeText(data.fullName, 120),
+      owner_name: data.ownerName ? sanitizeText(data.ownerName, 120) : undefined,
       mobile_number: normalizedPhone,
       preferred_language: data.preferredLanguage,
+      state: data.state ? sanitizeText(data.state, 80) : 'Karnataka',
+      district: data.district ? sanitizeText(data.district, 80) : '',
+      city_or_village: data.cityOrVillage ? sanitizeText(data.cityOrVillage, 100) : '',
       business_name: data.businessName ? sanitizeText(data.businessName, 160) : undefined,
       business_category: data.businessCategory
         ? sanitizeText(data.businessCategory, 80)
@@ -132,16 +137,24 @@ export async function POST(request: Request) {
       }
 
       const requestOrigin = new URL(request.url).origin;
+      const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+      const headerOrigin = request.headers.get('origin');
+      const preferredOrigin =
+        headerOrigin && isAllowedOrigin(headerOrigin, requestOrigin, configuredAppUrl)
+          ? headerOrigin
+          : requestOrigin;
       const appUrl =
-        process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-        (requestOrigin.startsWith('https://') ? requestOrigin : 'http://localhost:3000');
+        preferredOrigin.startsWith('https://') || preferredOrigin.startsWith('http://localhost')
+          ? preferredOrigin
+          : configuredAppUrl || 'http://localhost:3000';
+      const targetDashboard = data.role === 'employer' ? '/employer' : '/worker';
 
       const { data: signedUp, error: signUpErr } = await supabase.auth.signUp({
         email: cleanEmail,
         password: data.password,
         options: {
           data: metadata,
-          emailRedirectTo: `${appUrl.replace(/\/$/, '')}/auth/callback?next=/login`,
+          emailRedirectTo: `${appUrl.replace(/\/$/, '')}/auth/callback?next=${encodeURIComponent(targetDashboard)}`,
         },
       });
 
@@ -149,6 +162,17 @@ export async function POST(request: Request) {
         return NextResponse.json(
           { error: signUpErr?.message ?? 'Unable to create account.' },
           { status: 400 }
+        );
+      }
+
+      // Supabase returns HTTP 200 with empty identities array for existing emails (user_repeated_signup)
+      if (Array.isArray(signedUp.user.identities) && signedUp.user.identities.length === 0) {
+        return NextResponse.json(
+          {
+            error:
+              'An account with this email is already registered. Please sign in with your password, or click Forgot Password to reset it.',
+          },
+          { status: 409 }
         );
       }
 

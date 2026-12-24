@@ -8,12 +8,15 @@ import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/component
 import { LogoLoader } from '@/components/ui/LogoLoader';
 import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { savePersistedSessionTokens } from '@/lib/capacitor/native-bridge';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { navigateHard } from '@/lib/utils/navigation';
 
 function LoginFormInner() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next');
+  const verifiedParam = searchParams.get('verified');
+  const callbackError = searchParams.get('error');
   const supabase = getSupabaseBrowserClient();
 
   const [authTab, setAuthTab] = useState<'password' | 'otp'>('password');
@@ -21,8 +24,20 @@ function LoginFormInner() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [resendInfo, setResendInfo] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    if (callbackError === 'link_expired') {
+      return 'That verification link has expired. Enter your email below and resend a fresh confirmation link, or sign in if already confirmed.';
+    }
+    if (callbackError === 'auth_callback_failed') {
+      return 'Could not auto-complete email verification in this browser. If you already clicked the confirmation link, enter your registered email and password below to sign in.';
+    }
+    return null;
+  });
+  const [resendInfo, setResendInfo] = useState<string | null>(() =>
+    verifiedParam === '1'
+      ? 'Your email address is verified! Sign in below with your registered email and password to open your dashboard.'
+      : null
+  );
 
   const handleResendConfirmation = async () => {
     if (!supabase || !identifier.includes('@')) return;
@@ -61,10 +76,20 @@ function LoginFormInner() {
         return;
       }
 
-      navigateHard(
-        nextPath ?? data.redirectTo ?? '/worker',
-        data.redirectTo ?? '/worker'
-      );
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData.session?.access_token && sessionData.session.refresh_token) {
+        await savePersistedSessionTokens(
+          sessionData.session.access_token,
+          sessionData.session.refresh_token
+        );
+      }
+
+      const fallbackRoleHome = data.redirectTo ?? '/worker';
+      const targetPath =
+        nextPath && nextPath !== '/' && nextPath !== '/login'
+          ? nextPath
+          : fallbackRoleHome;
+      navigateHard(targetPath, fallbackRoleHome);
     } catch {
       setError('Sign-in failed. Please try again.');
     } finally {
@@ -146,14 +171,14 @@ function LoginFormInner() {
           <form onSubmit={handlePasswordLogin} className="mt-5 space-y-4">
             <div>
               <label className="block text-sm font-bold text-[#0F2928]">
-                Mobile Number or Email
+                Registered Email Address (or Phone-Only Mobile)
               </label>
               <input
                 required
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="e.g. 9876543210 or name@example.com"
+                placeholder="e.g. business@example.com or 9876543210"
                 className="mt-1 min-h-11 w-full rounded-xl border border-[#E5DFD1] bg-[#FAF7F0]/50 px-3 text-sm text-[#0F2928] focus:border-[#138985] focus:bg-white focus:outline-none"
               />
             </div>
@@ -189,15 +214,17 @@ function LoginFormInner() {
             {error && (
               <div className="space-y-2 rounded-xl border border-[#D9383A]/30 bg-[#D9383A]/10 p-3 text-xs font-semibold text-[#D9383A]">
                 <p>{error}</p>
-                {error.toLowerCase().includes('email') && identifier.includes('@') && (
-                  <button
-                    type="button"
-                    onClick={() => void handleResendConfirmation()}
-                    className="font-bold text-[#0D4946] underline"
-                  >
-                    Resend email confirmation link
-                  </button>
-                )}
+                {(error.toLowerCase().includes('confirm your email') ||
+                  error.toLowerCase().includes('link has expired')) &&
+                  identifier.includes('@') && (
+                    <button
+                      type="button"
+                      onClick={() => void handleResendConfirmation()}
+                      className="font-bold text-[#0D4946] underline"
+                    >
+                      Resend email confirmation link
+                    </button>
+                  )}
               </div>
             )}
             {resendInfo && (

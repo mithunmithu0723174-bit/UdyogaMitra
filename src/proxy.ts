@@ -95,6 +95,19 @@ export async function proxy(request: NextRequest) {
     );
   }
 
+  // Forward fallback Supabase auth verification params landing on "/" directly to /auth/callback
+  if (
+    pathname === '/' &&
+    request.method === 'GET' &&
+    (request.nextUrl.searchParams.has('code') ||
+      (request.nextUrl.searchParams.has('token_hash') &&
+        request.nextUrl.searchParams.has('type')))
+  ) {
+    const callbackUrl = new URL('/auth/callback', request.url);
+    callbackUrl.search = request.nextUrl.search;
+    return applySecurityHeaders(NextResponse.redirect(callbackUrl));
+  }
+
   // Strict origin/CSRF + CORS checks for API endpoints
   if (pathname.startsWith('/api/')) {
     const origin = request.headers.get('origin');
