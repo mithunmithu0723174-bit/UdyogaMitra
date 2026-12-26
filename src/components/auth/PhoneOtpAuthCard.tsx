@@ -58,11 +58,25 @@ interface PhoneAuthStatusState {
 export function mapSupabaseOtpError(message: string): string {
   const lower = message.toLowerCase();
   if (
+    lower.includes('572002') ||
+    lower.includes('no twilio trial phone number') ||
+    lower.includes('verified recipient') ||
+    lower.includes('21608')
+  ) {
+    return 'Twilio Trial restriction (Error 572002): Your Twilio Trial account only delivers SMS to verified recipient numbers unless you upgrade Twilio / buy a dedicated number, or switch Supabase Phone Provider to Twilio Verify (VA... Service SID). Verify this number in Twilio Console → Verified Caller IDs, or sign in with Email & Password.';
+  }
+  if (
     lower.includes('572006') ||
     lower.includes('invalid template name') ||
     lower.includes('predefined sms templates')
   ) {
     return 'Twilio Trial restriction (Error 572006): Trial accounts only permit Twilio predefined OTP/Verify templates instead of custom SMS body text. Use Twilio Verify or select a predefined template under Twilio & Supabase Dashboard → Authentication → Providers → Phone.';
+  }
+  if (lower.includes('30007') || lower.includes('30008') || lower.includes('dlt')) {
+    return 'India carrier / DLT SMS delivery filter triggered (Error 30007). Ensure your Twilio/MSG91 account has TRAI DLT Entity & Template ID approved for +91 SMS, or switch Supabase to Twilio Verify.';
+  }
+  if (lower.includes('signups not allowed for otp') || lower.includes('otp_disabled')) {
+    return 'OTP signup is disabled in Supabase Auth settings for new mobile numbers. Register with Email & Password first or enable "Allow new users to sign up" in Supabase Dashboard → Authentication → Providers → Phone.';
   }
   if (
     lower.includes('phone') &&
@@ -484,11 +498,18 @@ export function PhoneOtpAuthCard({
 
   const renderErrorBanner = () => {
     if (!error) return null;
+    const isTwilioSetupError =
+      error.includes('572002') ||
+      error.includes('572006') ||
+      error.includes('30007') ||
+      error.includes('21608') ||
+      error.toLowerCase().includes('sms provider error');
     const showPasswordFallback = Boolean(
       onSwitchToPassword &&
-        (error.includes('572006') ||
+        (isTwilioSetupError ||
           error.toLowerCase().includes('sms') ||
           error.toLowerCase().includes('twilio') ||
+          error.toLowerCase().includes('otp signup') ||
           error.toLowerCase().includes('provider') ||
           error.toLowerCase().includes('rate limit'))
     );
@@ -498,13 +519,13 @@ export function PhoneOtpAuthCard({
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
-        {error.includes('572006') && (
+        {isTwilioSetupError && (
           <p className="rounded-lg bg-white/85 px-2.5 py-2 text-[11px] font-medium leading-relaxed text-[#0F2928]">
-            <strong>Fix SMS permanently:</strong> In Twilio Console create a{' '}
+            <strong>Fix SMS permanently:</strong> In Twilio Console, add this destination number under{' '}
+            <strong>Verified Caller IDs</strong> (for Trial) or create a{' '}
             <strong>Verify Service</strong> (SID starting with{' '}
-            <code className="font-mono font-bold">VA...</code>), then switch Supabase Dashboard →
-            Authentication → Providers → Phone from <em>Twilio</em> to{' '}
-            <strong>Twilio Verify</strong>.
+            <code className="font-mono font-bold">VA...</code>) and set Supabase Dashboard →
+            Authentication → Providers → Phone to <strong>Twilio Verify</strong>.
           </p>
         )}
         {showPasswordFallback && onSwitchToPassword && (

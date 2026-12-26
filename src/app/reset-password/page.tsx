@@ -13,6 +13,9 @@ function ResetPasswordInner() {
   const supabase = getSupabaseBrowserClient();
   const searchParams = useSearchParams();
   const code = searchParams.get('code');
+  const tokenHash = searchParams.get('token_hash');
+  const linkType = searchParams.get('type');
+  const linkError = searchParams.get('error');
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -33,20 +36,55 @@ function ResetPasswordInner() {
 
     async function initRecoverySession() {
       try {
+        if (linkError === 'pkce_mismatch' && active) {
+          setError(
+            'Open the password reset link in the same browser where you requested it, or request a fresh reset link below.'
+          );
+        }
+
         if (code) {
           const { error: exErr } = await supabase!.auth.exchangeCodeForSession(code);
           if (exErr && active) {
+            const msg = exErr.message.toLowerCase();
+            setError(
+              msg.includes('code verifier') || msg.includes('pkce')
+                ? 'Open this password reset link in the same browser tab where you requested it, or request a new reset link on /forgot-password.'
+                : 'This password reset link is invalid or already expired. Request a new reset link on /forgot-password.'
+            );
+          }
+        } else if (tokenHash && linkType === 'recovery') {
+          const { error: otpErr } = await supabase!.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'recovery',
+          });
+          if (otpErr && active) {
             setError(
               'This password reset link is invalid or already expired. Request a new reset link on /forgot-password.'
             );
           }
+        } else if (typeof window !== 'undefined' && window.location.hash.includes('access_token=')) {
+          const hashParams = new URLSearchParams(window.location.hash.slice(1));
+          const accessToken = hashParams.get('access_token');
+          const refreshToken = hashParams.get('refresh_token');
+          if (accessToken && refreshToken) {
+            const { error: sessErr } = await supabase!.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+            if (!sessErr) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            } else if (active) {
+              setError('Could not restore recovery session from email link. Request a fresh link.');
+            }
+          }
         }
+
         const {
           data: { session },
         } = await supabase!.auth.getSession();
         if (active) {
           setSessionReady(Boolean(session));
-          if (!session && !code) {
+          if (!session && !code && !tokenHash && !linkError) {
             setError(
               'No active password recovery session found. Open the reset link from your email inbox directly.'
             );
@@ -75,7 +113,7 @@ function ResetPasswordInner() {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, [code, supabase]);
+  }, [code, linkError, linkType, supabase, tokenHash]);
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();

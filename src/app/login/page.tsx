@@ -10,7 +10,7 @@ import { PhoneOtpAuthCard } from '@/components/auth/PhoneOtpAuthCard';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { savePersistedSessionTokens } from '@/lib/capacitor/native-bridge';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { navigateHard } from '@/lib/utils/navigation';
+import { getAuthEmailRedirectOrigin, navigateHard } from '@/lib/utils/navigation';
 
 function LoginFormInner() {
   const searchParams = useSearchParams();
@@ -42,14 +42,28 @@ function LoginFormInner() {
   const handleResendConfirmation = async () => {
     if (!supabase || !identifier.includes('@')) return;
     setResendInfo(null);
+    setError(null);
+    const cleanEmail = identifier.trim().toLowerCase();
     const { error: resendErr } = await supabase.auth.resend({
       type: 'signup',
-      email: identifier.trim().toLowerCase(),
+      email: cleanEmail,
+      options: {
+        emailRedirectTo: `${getAuthEmailRedirectOrigin()}/auth/callback?next=/login`,
+      },
     });
     if (resendErr) {
-      setError(resendErr.message);
+      const lower = resendErr.message.toLowerCase();
+      if (lower.includes('rate limit') || lower.includes('429')) {
+        setError(
+          'Supabase email limit reached (free built-in SMTP allows 2 auth emails/hour). Wait 15–60 minutes or configure Custom SMTP in Supabase Dashboard.'
+        );
+      } else {
+        setError(resendErr.message);
+      }
     } else {
-      setResendInfo(`Confirmation link resent to ${identifier.trim().toLowerCase()}. Check inbox/spam and click the link before signing in.`);
+      setResendInfo(
+        `Confirmation link resent to ${cleanEmail}. Check Inbox, Spam & Promotions and click the link before signing in.`
+      );
     }
   };
 

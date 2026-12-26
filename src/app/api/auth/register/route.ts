@@ -6,7 +6,7 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/env';
 import { logAuditEvent } from '@/lib/auth/session';
-import { isAllowedOrigin } from '@/proxy';
+import { isAllowedOrigin, isNativeCapacitorOrigin } from '@/proxy';
 
 export async function POST(request: Request) {
   try {
@@ -143,10 +143,22 @@ export async function POST(request: Request) {
         headerOrigin && isAllowedOrigin(headerOrigin, requestOrigin, configuredAppUrl)
           ? headerOrigin
           : requestOrigin;
-      const appUrl =
-        preferredOrigin.startsWith('https://') || preferredOrigin.startsWith('http://localhost')
-          ? preferredOrigin
-          : configuredAppUrl || 'http://localhost:3000';
+
+      let appUrl = configuredAppUrl?.replace(/\/$/, '') || 'http://localhost:3000';
+      if (preferredOrigin.startsWith('http://localhost')) {
+        appUrl = preferredOrigin;
+      } else if (preferredOrigin.startsWith('https://') && !isNativeCapacitorOrigin(preferredOrigin)) {
+        // Avoid Vercel Preview SSO gates or native https://localhost links in emailed confirmation URLs
+        if (configuredAppUrl && preferredOrigin.endsWith('.vercel.app')) {
+          try {
+            appUrl = new URL(configuredAppUrl).origin;
+          } catch {
+            appUrl = preferredOrigin;
+          }
+        } else {
+          appUrl = preferredOrigin;
+        }
+      }
       const targetDashboard = data.role === 'employer' ? '/employer' : '/worker';
 
       const { data: signedUp, error: signUpErr } = await supabase.auth.signUp({
@@ -159,6 +171,16 @@ export async function POST(request: Request) {
       });
 
       if (signUpErr || !signedUp.user) {
+        const msg = signUpErr?.message?.toLowerCase() ?? '';
+        if (msg.includes('rate limit') || msg.includes('429')) {
+          return NextResponse.json(
+            {
+              error:
+                'Supabase confirmation email limit reached (default free SMTP allows 2 emails/hour). Wait briefly or configure Custom SMTP in Supabase Dashboard, or use an already-confirmed email.',
+            },
+            { status: 429 }
+          );
+        }
         return NextResponse.json(
           { error: signUpErr?.message ?? 'Unable to create account.' },
           { status: 400 }

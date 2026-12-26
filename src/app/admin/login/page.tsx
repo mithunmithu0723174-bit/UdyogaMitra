@@ -302,16 +302,20 @@ function AdminLoginInner() {
               <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[11px] leading-relaxed text-[var(--ad-muted)]">
                 <li>
                   Open <strong className="text-[var(--ad-text)]">Supabase Dashboard → Authentication → Users → Add user</strong> using
-                  a valid email (e.g.{' '}
-                  <code className="font-mono text-[var(--ad-primary)]">sanika@udyogamitra.in</code>) with{' '}
+                  an admin email (e.g.{' '}
+                  <code className="font-mono text-[var(--ad-primary)]">san@udyogamitra.in</code> or your real email) with{' '}
                   <strong className="text-[var(--ad-text)]">Auto Confirm User</strong> checked.
                 </li>
                 <li>
                   Run{' '}
                   <code className="font-mono text-[var(--ad-primary)]">
-                    SELECT private.grant_admin_access_by_email(&apos;sanika@udyogamitra.in&apos;);
+                    SELECT private.grant_admin_access_by_email(&apos;san@udyogamitra.in&apos;);
                   </code>{' '}
-                  in the SQL Editor.
+                  in the Supabase SQL Editor.
+                </li>
+                <li>
+                  Forgot password on an <code className="font-mono text-[var(--ad-primary)]">@udyogamitra.in</code> account? Update it
+                  directly in <strong className="text-[var(--ad-text)]">Supabase Dashboard → Authentication → Users → Update Password</strong> (internal addresses have no mail inbox).
                 </li>
               </ol>
             </details>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { BrandMark, Card, PrimaryButton, SetupRequiredBanner } from '@/components/ui/Primitives';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { getAuthEmailRedirectOrigin } from '@/lib/utils/navigation';
 
 export default function ForgotPasswordPage() {
   const supabase = getSupabaseBrowserClient();
@@ -23,28 +24,33 @@ export default function ForgotPasswordPage() {
     const cleanEmail = email.trim().toLowerCase();
     if (cleanEmail.endsWith('@udyogamitra.in') || cleanEmail.endsWith('@mobile.udyogamitra.in')) {
       setError(
-        `Addresses on @udyogamitra.in are system/demo accounts without a public inbox, so recovery emails cannot arrive there. Update the password directly in Supabase Dashboard → Authentication → Users, or register/sign in with a real email inbox (e.g. Gmail).`
+        `Addresses on @udyogamitra.in are internal system accounts without a real email inbox, so recovery emails cannot be delivered there. Open Supabase Dashboard → Authentication → Users → click ${cleanEmail} → Reset/Update Password, or sign up with a real Gmail/email address.`
       );
       setLoading(false);
       return;
     }
 
     try {
+      const redirectOrigin = getAuthEmailRedirectOrigin();
       const { error: resetErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${redirectOrigin}/reset-password`,
       });
       if (resetErr) {
         const lower = resetErr.message.toLowerCase();
-        if (lower.includes('rate limit') || lower.includes('429')) {
+        if (lower.includes('rate limit') || lower.includes('429') || lower.includes('too many')) {
           setError(
-            'Too many reset emails sent recently. Please wait a couple of minutes before requesting another reset link.'
+            'Supabase email limit reached (default free plan built-in SMTP allows only 2 auth emails/hour across all users). Wait 15–60 minutes, or connect Custom SMTP (Resend/Gmail) in Supabase Dashboard → Authentication → SMTP Settings.'
+          );
+        } else if (lower.includes('smtp') || lower.includes('sending recovery')) {
+          setError(
+            `Email delivery failed in Supabase Auth (${resetErr.message}). Check Supabase Dashboard → Authentication → SMTP Settings & Rate Limits.`
           );
         } else {
           setError(resetErr.message);
         }
       } else {
         setMessage(
-          `Password reset link sent to ${cleanEmail}. Open that link in your email inbox (not an email security scanner preview) to set your new password.`
+          `Password reset requested for ${cleanEmail}. Check Inbox, Spam & Promotions within 1–2 minutes. Note: if Supabase uses its built-in free mailer (capped at 2 emails/hour) or no user matches that email, configure Custom SMTP in Supabase Dashboard for reliable delivery.`
         );
       }
     } finally {

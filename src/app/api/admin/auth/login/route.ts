@@ -154,8 +154,7 @@ export async function POST(request: Request) {
       });
       return NextResponse.json(
         {
-          error:
-            'Unauthorized: Only explicitly authorized UdyogaMitra administrators can access the Admin Portal.',
+          error: `Unauthorized: Account ${email} currently has role '${profile?.role ?? 'none'}' and is not authorized in public.admin_roles. Grant Admin RBAC in Supabase SQL Editor: SELECT private.grant_admin_access_by_email('${email}', 'super_admin');`,
         },
         { status: 403 }
       );

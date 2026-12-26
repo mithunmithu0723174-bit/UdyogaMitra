@@ -13,8 +13,13 @@ const VALID_OTP_TYPES = new Set<EmailOtpType>([
 
 async function resolveVerifiedRedirectPath(
   supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
-  requestedNext: string
+  requestedNext: string,
+  otpType?: EmailOtpType | null
 ): Promise<string> {
+  if (otpType === 'recovery' || requestedNext === '/reset-password') {
+    return '/reset-password';
+  }
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -130,13 +135,16 @@ export async function GET(request: Request) {
     if (code) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
-        const target = await resolveVerifiedRedirectPath(supabase, safeNext);
+        const target = await resolveVerifiedRedirectPath(supabase, safeNext, otpTypeRaw);
         return NextResponse.redirect(new URL(target, origin));
       }
 
       // Cross-device/email-client clicks verify email on Supabase before redirecting without local PKCE verifier.
       const msg = error.message.toLowerCase();
       if (msg.includes('code verifier') || msg.includes('pkce') || msg.includes('both auth code')) {
+        if (otpTypeRaw === 'recovery' || safeNext === '/reset-password') {
+          return NextResponse.redirect(new URL('/reset-password?error=pkce_mismatch', origin));
+        }
         const dest = new URL('/login', origin);
         dest.searchParams.set('verified', '1');
         if (safeNext !== '/') dest.searchParams.set('next', safeNext);
@@ -148,7 +156,7 @@ export async function GET(request: Request) {
         type: otpTypeRaw,
       });
       if (!error) {
-        const target = await resolveVerifiedRedirectPath(supabase, safeNext);
+        const target = await resolveVerifiedRedirectPath(supabase, safeNext, otpTypeRaw);
         return NextResponse.redirect(new URL(target, origin));
       }
       const dest = new URL('/login', origin);

@@ -107,10 +107,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Authentication service unavailable.' }, { status: 503 });
     }
 
-    const { data, error: signInErr } = await supabase.auth.signInWithPassword({
+    let { data, error: signInErr } = await supabase.auth.signInWithPassword({
       email: loginEmail,
       password: parsed.data.password,
     });
+
+    // Users created via Phone OTP who later set a password authenticate via { phone, password }
+    if (
+      (signInErr || !data.user) &&
+      isPhoneIdentifier &&
+      normalizedPhone &&
+      !signInErr?.message.toLowerCase().includes('email not confirmed')
+    ) {
+      const phoneAttempt = await supabase.auth.signInWithPassword({
+        phone: normalizedPhone,
+        password: parsed.data.password,
+      });
+      if (phoneAttempt.data.user && !phoneAttempt.error) {
+        data = phoneAttempt.data;
+        signInErr = null;
+      }
+    }
 
     if (signInErr || !data.user) {
       await checkRateLimit({
@@ -140,7 +157,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             error:
-              'If you signed up with an Email address (including Employers), please enter your Email address above instead of your mobile number — or sign in using the Mobile OTP tab.',
+              'Could not match that mobile number & password. If you signed up with an Email address (including Employers), enter your Email address above instead — or sign in using the Mobile OTP tab.',
           },
           { status: 401 }
         );

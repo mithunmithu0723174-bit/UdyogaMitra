@@ -32,6 +32,7 @@ import ResetPasswordPage from '@/app/reset-password/page';
 import { GET as authCallbackGet } from '@/app/auth/callback/route';
 import { AdminSwitchAccountButton } from '@/components/auth/AdminSwitchAccountButton';
 import { mapSupabaseOtpError } from '@/components/auth/PhoneOtpAuthCard';
+import { getAuthEmailRedirectOrigin } from '@/lib/utils/navigation';
 import { AdminDashboardClient } from '@/components/dashboards/AdminDashboardClient';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { HeroSlider } from '@/components/home/HeroSlider';
@@ -367,5 +368,16 @@ describe('Admin Access RBAC Security & Enterprise Frontend', () => {
     );
     expect(twilioErr).toContain('Error 572006');
     expect(twilioErr).toContain('predefined');
+
+    const twilioTrialRecipientErr = mapSupabaseOtpError(
+      'Error sending confirmation OTP to provider: No Twilio trial phone number is assigned for messaging to this destination number. Please add the to number as a verified recipient. (572002)'
+    );
+    expect(twilioTrialRecipientErr).toContain('Error 572002');
+    expect(twilioTrialRecipientErr).toContain('Verified Caller IDs');
+
+    const otpDisabledErr = mapSupabaseOtpError('Signups not allowed for otp');
+    expect(otpDisabledErr).toContain('Allow new users to sign up');
+
+    expect(getAuthEmailRedirectOrigin()).toBeTruthy();
   });
 });
